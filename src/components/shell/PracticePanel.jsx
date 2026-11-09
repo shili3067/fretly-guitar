@@ -1,0 +1,283 @@
+import { Choices, Picker } from '../Controls.jsx';
+import { Html, Icon } from '../Icon.jsx';
+import { actions, useUi } from '../ui-store.js';
+
+const Progress = ({ id, label, percent, overtime }) => (
+  <div id={id} className={`progress ribbon${overtime ? ' overtime' : ''}`} role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.floor(percent)}>
+    <div className="progress-bar" style={{ width: `${percent}%` }} />
+  </div>
+);
+
+function Heading() {
+  const panel = useUi('panel');
+  const pill = useUi('pill');
+  const clock = useUi('clock');
+  return (
+    <>
+      <div className="heading">
+        <div>
+          <p id="index" className="eyebrow">{pill && <Html html={pill} />}</p>
+          <h2 id="title">{panel?.title}</h2>
+        </div>
+        <div className="clock">
+          <output id="timer">{clock?.timer}</output>
+          <small id="timerLabel">{clock?.label}</small>
+        </div>
+      </div>
+      <Progress id="ribbon" label="本项已练时间" percent={clock?.percent ?? 0} overtime={clock?.overtime} />
+    </>
+  );
+}
+
+function ScorePosition() {
+  const panel = useUi('panel');
+  const position = useUi('position');
+  if (!panel?.section) return null;
+  return (
+    <div id="scorePosition" className="score-position">
+      <span id="scorePositionText">{position?.text}</span>
+      <Progress id="scoreProgress" label="曲谱位置" percent={position?.percent ?? 0} />
+    </div>
+  );
+}
+
+function EarQuiz() {
+  const ear = useUi('ear');
+  if (!ear) return null;
+  return (
+    <div className="ear-quiz">
+      <h3>{ear.title}</h3>
+      {ear.svg && <Html html={ear.svg} />}
+      {ear.note && <p>{ear.note}</p>}
+      <div className="ear-answers" style={{ '--ear-options': ear.columns }}>
+        {ear.notes.map(note => (
+          <button key={note.pc} className={`btn btn-outline-light ${note.mark}`} disabled={ear.locked} onClick={() => actions.earAnswer(note.pc)}>
+            {note.name}<small>{note.solfege}</small>
+          </button>
+        ))}
+      </div>
+      <p role="status">{ear.feedback}</p>
+      <div className="choices ear-actions">
+        <button className="btn btn-outline-light" disabled={!ear.canReplay} onClick={actions.earReplay}>{ear.replayLabel}</button>
+        {ear.functional && <button className="btn btn-outline-light" disabled={!ear.canNote} onClick={actions.earNote}>只听这个音</button>}
+        <button className="btn btn-warning" disabled={!ear.canNext} onClick={actions.earNext}>下一题 <kbd>Enter</kbd></button>
+      </div>
+      <small>本次 {ear.correct} / {ear.attempted}</small>
+    </div>
+  );
+}
+
+function BeatDots() {
+  const panel = useUi('panel');
+  const beat = useUi('beat');
+  return (
+    <div id="beat" hidden={panel?.beatHidden}>
+      {beat && Array.from({ length: beat.beats }, (_, i) => <span key={i} className={beat.count === i ? 'lit' : ''}>{i + 1}</span>)}
+    </div>
+  );
+}
+
+function TimingMeter() {
+  const meter = useUi('meter');
+  if (!meter) return null;
+  const { recent, last } = meter;
+  const tail = recent.slice(-8);
+  const mean = tail.length ? tail.reduce((a, b) => a + Math.abs(b), 0) / tail.length : null;
+  const bias = tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : 0;
+  const grade = value => value <= 30 ? 'good' : value <= 60 ? 'ok' : 'bad';
+  return (
+    <div id="timingMeter" className="timing-meter">
+      <span className="tm-label">抢</span>
+      <div className="tm-track">
+        <i className="tm-zone" /><i className="tm-center" />
+        {recent.map((ms, i) => <i key={i} className={`tm-dot ${grade(Math.abs(ms))}`} style={{ left: `${50 + Math.max(-1, Math.min(1, ms / 120)) * 50}%`, opacity: 0.25 + 0.75 * (i + 1) / recent.length }} />)}
+      </div>
+      <span className="tm-label">拖</span>
+      <span className={`tm-stat ${mean === null ? '' : grade(mean)}`}>{mean === null ? '— ms' : `±${Math.round(mean)} ms`}</span>
+      {mean !== null && Math.abs(bias) >= 15 && <span className="tm-bias"><Icon name={bias < 0 ? 'up' : 'down'} size={13} />{bias < 0 ? '偏快' : '偏慢'}</span>}
+      {last && <span className={`tm-cycle ${last.clean ? 'good' : 'bad'}`}><Icon name={last.clean ? 'check' : 'x'} size={14} />{last.inTolerance}/{last.expected}</span>}
+      <button className="btn btn-sm btn-outline-light" title="弹 8 下对齐节拍器，测出设备延迟" onClick={actions.calibrate}><Icon name="timer" size={13} /> 校准</button>
+    </div>
+  );
+}
+
+function HintSelect({ id, wrapId, name, value, options, onChange, hidden }) {
+  return (
+    <label id={wrapId} className="hint-select" hidden={hidden}>
+      <span>{name}</span>
+      <select id={id} className="form-select form-select-sm" aria-label={name} value={value} onChange={event => onChange(event.target.value)}>
+        {options.map(([optionValue, text]) => <option key={optionValue} value={optionValue}>{text}</option>)}
+      </select>
+    </label>
+  );
+}
+
+const TONES = [['nylon', '尼龙弦'], ['steel', '钢弦']];
+const CAPOS = [['0', '原调'], ...Array.from({ length: 12 }, (_, i) => [String(i + 1), `${i + 1} 品`])];
+const ACCOMPANIMENT = [['off', '关闭伴奏'], ['strum', '扫弦伴奏'], ['arp', '分解伴奏']];
+
+function Console() {
+  const p = useUi('panel');
+  const playLabel = useUi('playLabel');
+  const micOn = useUi('micOn');
+  if (!p) return null;
+  return (
+    <div className="console">
+      <div className="transport">
+        <button id="play" className="btn btn-warning" onClick={actions.play}>{playLabel} <kbd>Space</kbd></button>
+        <button id="restart" className="btn btn-outline-light" hidden={p.restartHidden} onClick={actions.restart}>重来 <kbd>R</kbd></button>
+        <button id="demo" className="btn btn-outline-light" aria-pressed={p.demoOn} hidden={p.demoHidden} disabled={!p.hasDemo} onClick={actions.demo}>示范声</button>
+        <button id="micToggle" className="btn btn-outline-light" aria-pressed={Boolean(micOn)} hidden={p.listening} title="用麦克风听你弹，自动判断节奏准不准" onClick={actions.micToggle}><Icon name="sing" size={15} /> 听我弹</button>
+        <div id="songMode" hidden={!p.section}>
+          <button id="melodyToggle" className="btn btn-outline-light" aria-pressed={p.melodyOn} hidden={!p.hasMelody} onClick={actions.melodyToggle}>主旋律</button>
+          <select id="songAccompaniment" className="form-select form-select-sm" aria-label="伴奏方式" hidden={!p.hasChords} value={p.accompaniment} onChange={event => actions.songAccompaniment(event.target.value)}>
+            {ACCOMPANIMENT.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+          </select>
+          <button id="loop" className="btn btn-outline-light" aria-pressed={p.loop} onClick={actions.loop}>循环选段</button>
+          <button id="advance" className="btn btn-outline-light" aria-pressed={!p.loop} onClick={actions.advance}>连续播放</button>
+        </div>
+      </div>
+      <HintSelect id="guitarTone" name="音色" value={p.tone} options={TONES} onChange={actions.guitarTone} />
+      <HintSelect id="capo" wrapId="capoWrap" name="变调夹" value={String(p.capo)} options={CAPOS} onChange={actions.capo} hidden={!p.capoVisible} />
+      <HintSelect id="hints" wrapId="hintWrap" name="提示" value={String(p.hint)} options={p.hints.map((text, i) => [String(i), text])} onChange={value => actions.hint(Number(value))} hidden={p.hintHidden} />
+    </div>
+  );
+}
+
+function Ladder() {
+  const p = useUi('panel');
+  const ladder = useUi('ladder');
+  if (!ladder || p?.listening) return null;
+  return (
+    <div id="ladder" className="ladder" aria-label="速度阶梯">
+      <span id="ladderTitle" className={`ladder-best${ladder.best ? ' has-record' : ''}`} title={ladder.best ? `干净纪录 ${ladder.best} BPM` : '还没有干净纪录'}>
+        <Icon name="trophy" size={16} /><b>{ladder.best || '—'}</b><small>BPM</small>
+      </span>
+      <div className="ladder-dots" id="ladderDots" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} className={i < ladder.streak ? 'on' : ''} />)}</div>
+      <button id="cleanRep" className="btn btn-success" title="这一遍弹干净了 (J)" onClick={actions.cleanRep}><Icon name="check" size={16} />干净 <kbd>J</kbd></button>
+      <button id="missRep" className="btn btn-outline-light" title="这一遍有失误 (K)" onClick={actions.missRep}><Icon name="x" size={16} />失误 <kbd>K</kbd></button>
+      {ladder.suggest && <button id="ladderSuggest" className="btn btn-outline-warning" onClick={actions.ladderSuggest}><Icon name={ladder.suggest > ladder.bpm ? 'up' : 'down'} size={14} /> {ladder.suggest}</button>}
+      <button className="ladder-help" id="ladderNote" type="button" aria-label="速度阶梯说明" title={ladder.note}><Icon name="help" size={16} /></button>
+    </div>
+  );
+}
+
+function SectionBar() {
+  const p = useUi('panel');
+  const s = p?.section;
+  if (!s) return null;
+  return (
+    <div id="barsWrap" className="control section-bar">
+      <button id="prevSection" type="button" className="section-nav" aria-label="上一段" disabled={s.prevDisabled} onClick={s.prev}>‹</button>
+      <div className="section-now">
+        <strong id="sectionNow">{s.now}</strong>
+        <small id="sectionNote">{s.note}</small>
+      </div>
+      <button id="nextSection" type="button" className="section-nav" aria-label="下一段" disabled={s.nextDisabled} onClick={s.next}>›</button>
+      <div id="sections" className="section-pills" aria-label="全部段落">
+        {s.pills.map((pill, i) => (
+          <button key={i} type="button" className={`section-pill${pill.done ? ' done' : ''}${pill.current ? ' current' : ''}`} disabled={pill.disabled} title={pill.title} aria-label={pill.title} aria-current={pill.current ? 'true' : undefined} onClick={pill.go} />
+        ))}
+      </div>
+      <button id="barsMore" type="button" className="btn btn-sm btn-link" aria-expanded={s.barsOpen} onClick={s.toggleBars}>细选</button>
+      <button id="masterSection" className="btn btn-sm btn-warning" disabled={s.masterDisabled} onClick={actions.masterSection}>{s.masterLabel}</button>
+      <Choices id="bars" className="choices bar-picks" label="当前段小节" data={s.bars} hidden={!s.barsOpen} />
+    </div>
+  );
+}
+
+function EarStages() {
+  const data = useUi('earStages');
+  if (!data) return null;
+  return (
+    <div id="earStagesWrap" className="control">
+      <Choices id="earModes" label="听音模式" data={data.modes} />
+      <Choices key={data.mode} id="earStages" data={data.stages} collapseLocked />
+      <small id="earStageNote" title="最近 40 题正确率 ≥ 90% 进入下一阶段">{data.note}</small>
+    </div>
+  );
+}
+
+function ControlGrid() {
+  const p = useUi('panel');
+  if (!p) return null;
+  const { chord } = p;
+  return (
+    <div className="control-grid">
+      <div id="levelWrap" className="control" hidden={p.levelHidden}>
+        <div className="control-head">
+          <span id="levelLabel" className="control-title">{chord ? '阶段' : '练习'}</span>
+          {p.warmupModes && (
+            <span id="warmupModeWrap" className="head-tools">
+              <Choices id="warmupModes" className="choices seg" label="拨弦方式" data={p.warmupModes} />
+              <button id="pickLesson" className="btn btn-sm btn-link" onClick={actions.pickLesson}>拨片教程 ↗</button>
+            </span>
+          )}
+        </div>
+        <Picker key={p.slotKey} id="levels" label="练习级别" data={p.levels} />
+        {chord && (
+          <div id="chordTools" className="control-foot">
+            <small id="chordProgression">{chord.progression}</small>
+            <span className="foot-tools">
+              <button id="chordBacking" className="btn btn-sm btn-outline-light" aria-pressed={chord.backing} hidden={chord.muted} onClick={actions.chordBacking}>根音伴奏</button>
+              <button id="singMode" className="btn btn-sm btn-outline-light" aria-pressed={chord.sing} title="边弹边唱，时长计入弹唱" onClick={actions.singMode}><Icon name="sing" size={14} /> 弹唱</button>
+              <button id="openChanges" className="btn btn-sm btn-warning" onClick={actions.openChanges}><Icon name="timer" size={14} /> 一分钟换和弦</button>
+            </span>
+          </div>
+        )}
+      </div>
+      {chord && (
+        <div id="chordRhythmWrap" className="control">
+          <div className="control-head">
+            <span className="control-title">右手</span>
+            <span className="head-tools">
+              <Choices id="chordHands" className="choices seg" label="扫弦或分解" data={chord.hands} disabledIndex={chord.muted ? 1 : undefined} />
+              <button id="noRhythm" className="btn btn-sm btn-outline-light" aria-pressed={chord.noRhythm} hidden={chord.muted} title="不跟节奏型，每小节只扫一下，专心换和弦" onClick={chord.toggleNoRhythm}>只换和弦</button>
+            </span>
+          </div>
+          <Picker id="chordRhythms" label="节奏型" data={chord.rhythms}>
+            {chord.showPhrases && <button type="button" className="pick-more" onClick={chord.showPhrases}>口令节奏（倒车请注意…）▸</button>}
+          </Picker>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Review() {
+  const status = useUi('status');
+  const next = useUi('nextButton');
+  return (
+    <div className="review">
+      <p id="status" role="status">{status}</p>
+      {next && <button id="next" className="btn btn-warning" disabled={next.disabled} onClick={actions.next}>{next.text}</button>}
+    </div>
+  );
+}
+
+// 这一层不订阅状态、不会重渲染：section 的 hidden 和 .stage 的 has-score 由引擎直接切换。
+export function PracticePanel() {
+  return (
+    <>
+      <section id="practicePanel" className="studio">
+        <Heading />
+        <ScorePosition />
+        <div className="stage">
+          <EarQuiz />
+          <div id="visual" />
+        </div>
+        <BeatDots />
+        <TimingMeter />
+        <Console />
+        <Ladder />
+        <SectionBar />
+        <EarStages />
+        <ControlGrid />
+        <Review />
+      </section>
+      <section id="study" className="study-flow" aria-label="必修课程正文" hidden>
+        <div id="studyCourses" />
+      </section>
+    </>
+  );
+}

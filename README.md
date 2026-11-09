@@ -61,7 +61,8 @@ Node 存档服务（server/，零依赖）
 
 | 路径 | 内容 |
 |---|---|
-| `src/app.js` | 页面主逻辑 |
+| `src/main.jsx` · `src/components/` | React 外壳、曲库、课程卡片 |
+| `src/practice-engine.js` | 练习引擎（播放、计时、等级） | |
 | `src/progress/` | 等级定义（`tracks.js`）与引擎（`engine.js`） |
 | `src/planner.js` | 今日课表 |
 | `src/state.js` | 存档格式、旧版迁移、同步 |

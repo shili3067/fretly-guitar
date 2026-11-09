@@ -1,41 +1,36 @@
 <!doctype html>
-<html lang="zh-CN" data-bs-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141516"><link rel="icon" href="./assets/fretly.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./assets/fretly.svg"><meta name="apple-mobile-web-app-capable" content="yes"><title>Fretly · 练琴台</title></head><body>
-<header><a class="brand" href="./"><img src="./assets/fretly.svg" alt="" width="38" height="38">Fretly<span>.</span></a><div id="speedWrap" class="global-tempo"></div><div class="header-controls"><button id="levelChip" class="level-chip" aria-label="我的等级"><span id="levelBadge" class="level-badge"></span><span class="level-text"><strong id="levelTitle">拨弦新手</strong><small id="levelSub">Lv.1</small></span></button><span id="syncStatus" class="sync-status" hidden></span><button id="openSongs" class="btn btn-outline-light">曲库</button><button id="openRecords" class="btn btn-outline-light">记录</button><button id="fullscreen" class="btn btn-outline-light icon-btn" aria-label="全屏" title="全屏 (F)"></button></div></header>
-<main><aside class="workspace-menu">
-<div id="skillStrip" class="skill-strip" aria-label="技能等级"></div>
-<section class="today-card" aria-labelledby="dayTitle"><div class="today-head"><h1 id="dayTitle">今日训练</h1><span id="streakText" class="streak"></span><select id="budget" aria-label="今天练习时长"></select></div>
-<div class="day-progress"><div id="dayRibbon" class="progress ribbon" role="progressbar" aria-label="今日进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="dayFill" class="progress-bar"></div></div><span id="dayNote"></span></div>
-<nav id="lessons" aria-label="今日课表"></nav>
-<button id="startToday" class="btn btn-warning w-100">开始今日训练</button>
-<div id="quests" class="quests" aria-label="每日任务"></div></section>
-<div class="menu-heading study-menu-heading"><h2>必修课</h2><output id="studyTotal"></output></div>
-<nav id="studyMenu" aria-label="必修课程"></nav></aside>
-<div class="workspace-content" id="workspaceContent">
-<section id="practicePanel" class="studio"><div class="heading"><div><p id="index" class="eyebrow"></p><h2 id="title"></h2></div><div class="clock"><output id="timer">05:00</output><small id="timerLabel">剩余练习时间</small></div></div>
-<div id="ribbon" class="progress ribbon" role="progressbar" aria-label="本项已练时间" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="ribbonFill" class="progress-bar"></div></div><div id="scorePosition" class="score-position" hidden><span id="scorePositionText"></span><div id="scoreProgress" class="progress ribbon" role="progressbar" aria-label="曲谱位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="scoreProgressFill" class="progress-bar"></div></div></div><div class="stage"><div id="visual"></div></div><div id="beat"></div><div id="timingMeter" class="timing-meter" hidden></div>
-<div class="console"><div class="transport"><button id="play" class="btn btn-warning">开始跟练 <kbd>Space</kbd></button><button id="restart" class="btn btn-outline-light">重来 <kbd>R</kbd></button><button id="demo" class="btn btn-outline-light" aria-pressed="false">示范声</button><button id="micToggle" class="btn btn-outline-light" aria-pressed="false" title="用麦克风听你弹，自动判断节奏准不准"></button><div id="songMode"><button id="melodyToggle" class="btn btn-outline-light" aria-pressed="true" hidden>主旋律</button><select id="songAccompaniment" class="form-select form-select-sm" aria-label="伴奏方式" hidden><option value="off">关闭伴奏</option><option value="strum">扫弦伴奏</option><option value="arp">分解伴奏</option></select><button id="loop" class="btn btn-outline-light" aria-pressed="true">循环选段</button><button id="advance" class="btn btn-outline-light" aria-pressed="false">连续播放</button></div></div><label class="hint-select"><span>音色</span><select id="guitarTone" class="form-select form-select-sm" aria-label="吉他音色"><option value="nylon">尼龙弦</option><option value="steel">钢弦</option></select></label><label id="capoWrap" class="hint-select" hidden><span>变调夹</span><select id="capo" class="form-select form-select-sm" aria-label="变调夹"></select></label><label id="hintWrap" class="hint-select"><span>提示</span><select id="hints" class="form-select form-select-sm" aria-label="提示级别"></select></label></div>
-<div id="ladder" class="ladder" aria-label="速度阶梯"><span id="ladderTitle" class="ladder-best"></span><div class="ladder-dots" id="ladderDots" aria-hidden="true"><i></i><i></i><i></i></div><button id="cleanRep" class="btn btn-success" title="这一遍弹干净了 (J)">干净 <kbd>J</kbd></button><button id="missRep" class="btn btn-outline-light" title="这一遍有失误 (K)">失误 <kbd>K</kbd></button><button id="ladderSuggest" class="btn btn-outline-warning" hidden></button><button class="ladder-help" id="ladderNote" type="button" aria-label="速度阶梯说明"></button></div>
-<div id="barsWrap" class="control section-bar"><button id="prevSection" type="button" class="section-nav" aria-label="上一段">‹</button><div class="section-now"><strong id="sectionNow"></strong><small id="sectionNote"></small></div><button id="nextSection" type="button" class="section-nav" aria-label="下一段">›</button><div id="sections" class="section-pills" aria-label="全部段落"></div><button id="barsMore" type="button" class="btn btn-sm btn-link" aria-expanded="false">细选</button><button id="masterSection" class="btn btn-sm btn-warning">掌握本段</button><div id="bars" class="choices bar-picks" aria-label="当前段小节" hidden></div></div>
-<div id="earStagesWrap" class="control" hidden><div id="earModes" class="choices" aria-label="听音模式"></div><div id="earStages" class="choices"></div><small id="earStageNote"></small></div>
-<div class="control-grid"><div id="levelWrap" class="control"><div class="control-head"><span id="levelLabel" class="control-title">练习</span><span id="warmupModeWrap" class="head-tools" hidden><div id="warmupModes" class="choices seg" aria-label="拨弦方式"></div><button id="pickLesson" class="btn btn-sm btn-link">拨片教程 ↗</button></span></div><div id="levels" class="picker" aria-label="练习级别"></div><div id="chordTools" class="control-foot" hidden><small id="chordProgression"></small><span class="foot-tools"><button id="chordBacking" class="btn btn-sm btn-outline-light" aria-pressed="true">根音伴奏</button><button id="singMode" class="btn btn-sm btn-outline-light" aria-pressed="false" title="边弹边唱或哼，时长计入弹唱">🎤 弹唱</button><button id="openChanges" class="btn btn-sm btn-warning">⏱ 一分钟换和弦</button></span></div></div>
-<div id="chordRhythmWrap" class="control" hidden><div class="control-head"><span class="control-title">右手</span><span class="head-tools"><div id="chordHands" class="choices seg" aria-label="扫弦或分解"></div><button id="noRhythm" class="btn btn-sm btn-outline-light" aria-pressed="false" title="不跟节奏型，每小节只扫一下，专心换和弦">只换和弦</button></span></div><div id="chordRhythms" class="picker" aria-label="节奏型"></div></div></div>
-<div class="review"><p id="status" role="status"></p><button id="next" class="btn btn-warning" disabled>下一项</button></div></section><section id="study" class="study-flow" aria-label="必修课程正文" hidden><div id="studyCourses"></div></section>
-</div></main>
-<div id="toasts" class="toasts" aria-live="polite"></div>
-<dialog id="alphaTabDialog" class="record-dialog alpha-practice" aria-label="Guitar Pro 跟练"></dialog>
-<dialog id="songLibrary" class="record-dialog song-catalog" aria-labelledby="libraryTitle">
-  <header class="catalog-head">
-    <div><h2 id="libraryTitle">曲库</h2><p id="catalogSummary"></p></div>
-    <div class="catalog-actions"><button id="openAlphaTab" class="btn btn-outline-light">打开 Guitar Pro</button><form method="dialog"><button class="btn btn-outline-light">关闭</button></form></div>
-  </header>
-  <div id="songList"></div>
-</dialog>
-<dialog id="levelDialog" class="record-dialog level-dialog" aria-labelledby="levelDialogTitle"><div class="record-head"><div><p class="eyebrow" id="levelDialogEyebrow">总等级</p><h2 id="levelDialogTitle">我的等级</h2></div><form method="dialog"><button class="btn btn-outline-light">关闭</button></form></div><div id="levelBody"></div></dialog>
-<dialog id="changesDialog" class="record-dialog changes-dialog" aria-labelledby="changesTitle"><div class="record-head"><div><p class="eyebrow">目标 30 · 熟练 60</p><h2 id="changesTitle">一分钟换和弦</h2></div><form method="dialog"><button class="btn btn-outline-light" id="changesClose">关闭</button></form></div><div id="changesBody"></div></dialog>
-<dialog id="records" class="record-dialog" aria-labelledby="recordTitle"><div class="record-head"><div><p id="recordLabel" class="eyebrow">练习日历</p><h2 id="recordTitle">个人记录</h2></div><form method="dialog"><button class="btn btn-outline-light">关闭</button></form></div>
-<div class="record-stats"><div><small>今日练习</small><strong id="recordToday"></strong></div><div><small>累计时长</small><strong id="recordTotal"></strong></div><div><small>打卡天数</small><strong id="recordDays"></strong></div></div>
-<div class="record-goal"><span id="goalText"></span><div id="dailyRibbon" class="progress ribbon" role="progressbar" aria-label="今日打卡进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="dailyFill" class="progress-bar"></div></div></div>
-<h3>最近 18 周</h3><div class="calendar-scroll"><div class="calendar-wrap"><div class="calendar-days" aria-hidden="true"><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div><div><div id="calendarMonths" class="calendar-months" aria-hidden="true"></div><div id="calendar" aria-label="每日练习热力图"></div></div></div></div><div class="calendar-footer"><span id="dayDetail" aria-live="polite"></span><span class="legend">少 <i data-tone="0"></i><i data-tone="1"></i><i data-tone="2"></i><i data-tone="3"></i><i data-tone="4"></i> 多</span></div>
-<h3 id="breakdownTitle">分项时长</h3><ul id="breakdown"></ul>
-<h3>存档</h3><div class="backup"><button id="exportData" class="btn btn-sm btn-outline-light">导出备份</button><label class="btn btn-sm btn-outline-light">导入备份<input id="importData" type="file" accept="application/json,.json" hidden></label><small id="backupNote">进度保存在本机浏览器；用 Docker 启动时会自动同步到电脑上的数据库。</small></div></dialog>
-<script type="module" src="./src/app.js"></script></body></html>
+<html lang="zh-CN" data-bs-theme="dark" class="booting">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#141516">
+  <link rel="icon" href="./assets/fretly.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/fretly.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Fretly · 练琴台</title>
+  <!-- 样式表和脚本加载完之前，只显示这个启动画面。 -->
+  <style>
+    html, body { background: #141516; }
+    #root { display: contents; }
+    html.booting #root { visibility: hidden; }
+    #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; background: #141516; color: #f1f0ea; font: 700 22px system-ui, sans-serif; transition: opacity .22s ease; }
+    #splash.leaving { opacity: 0; pointer-events: none; }
+    #splash .splash-brand { display: flex; align-items: center; gap: 9px; }
+    #splash .splash-brand i { color: #e8b765; font-style: normal; margin-left: -9px; }
+    #splash .splash-bar { width: 132px; height: 3px; overflow: hidden; border-radius: 99px; background: #303235; }
+    #splash .splash-bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: inherit; background: #e8b765; animation: splash-slide 1s ease-in-out infinite alternate; }
+    #splash p { margin: 0; color: #a6a7a4; font-size: 14px; font-weight: 400; }
+    @keyframes splash-slide { from { transform: translateX(-20%); } to { transform: translateX(270%); } }
+    @media (prefers-reduced-motion: reduce) { #splash .splash-bar::after { animation: none; width: 100%; } }
+  </style>
+</head>
+<body>
+  <div id="splash" role="status" aria-label="正在加载">
+    <div class="splash-brand"><img src="./assets/fretly.svg" alt="" width="42" height="42">Fretly<i>.</i></div>
+    <div class="splash-bar"></div>
+  </div>
+  <div id="root"></div>
+  <script type="module" src="./src/main.jsx"></script>
+</body>
+</html>

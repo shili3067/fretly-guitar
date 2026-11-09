@@ -643,3 +643,5 @@ header{--bar-height:64px;position:sticky;top:0;z-index:12;display:grid;grid-temp
 .an-check{fill:none;stroke:#3fa968;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0;animation:an-check 5s infinite}
 @keyframes an-check{0%{opacity:0}4%,88%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.anim *{animation:none!important}}
+
+#visual:empty{display:none}

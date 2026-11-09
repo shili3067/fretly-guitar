@@ -6,7 +6,7 @@ import { timeLabel } from './records.js';
 import { figure } from './study-figures.js';
 import { buildScenes } from './study-scenes.js';
 import { deckCards, studyCards } from './study-cards.js';
-import { mountDeck } from './study-deck.js';
+import { closeDeck, mountDeck } from './components/StudyDeck.jsx';
 
 const DECK_BPM = 72;
 
@@ -166,6 +166,7 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
     onStopDemo();
     selected = id;
     turn = null;
+    closeDeck();
     if (!id) { paint(); return; }
     const lesson = studyLessons.find(item => item.id === id);
     const example = studyExamples[id];
