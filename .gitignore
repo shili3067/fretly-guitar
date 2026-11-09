@@ -1,2 +1,14 @@
 .DS_Store
 __pycache__/
+
+node_modules/
+.pnpm-store/
+dist/
+.idea/
+data/
+.env
+
+/public/font/
+/public/soundfont/
+
+.venv/

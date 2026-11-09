@@ -25,7 +25,12 @@ const verse = [verseA, verseB, verseC, verseD, ...refrain, verseA, verseB, verse
 const bars = [pickup, ...intro, ...verse, [['1', 3], ['5', .5], ['4', .5]],
   ...intro, ...verse, [['1', 3], ['5', .5], ['4', .5]], refrainA, introB, refrainC];
 
+const introChords = ['D', 'G', 'A', 'D'];
+const verseChords = ['D', 'D', 'D', 'A', ...introChords, 'D', 'D', 'D', 'A', ...introChords,
+  'D', 'D', 'D', 'A', 'D', 'G', 'A'];
+
 export const redRiver = {
+  chords: [null, ...introChords, ...verseChords, 'D', ...introChords, ...verseChords, 'D', 'D', 'G', 'A'],
   length: bars.length * 4,
   events: bars.flatMap((bar, index) => {
     let at = index * 4;

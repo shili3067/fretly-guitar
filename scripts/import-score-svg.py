@@ -9,7 +9,7 @@ NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
 ATTRIBUTES = {"class", "x", "y", "width", "height", "fill", "stroke",
               "stroke-width", "d", "text-anchor", "dominant-baseline", "style"}
-GLYPHS = str.maketrans({"\ue859": "×", "\ue06d": "TAB", "\ue084": "4",
+GLYPHS = str.maketrans({"\ue859": "×", "\ue06d": "TAB", "\ue083": "3", "\ue084": "4",
                         "\ue4e6": "𝄾", "\ue4e5": "𝄽", "\ue262": "♯"})
 
 
@@ -52,7 +52,13 @@ for raw in re.findall(r"<svg\b[^>]*>.*?</svg>", source.read_text(), re.S):
     for left, right in zip(starts, starts[1:]):
         if right - left < 8:
             continue  # Double barline.
-        bars.append([filename, round(left, 2), round(right + 1, 2), width, round(height, 2), round(top - 4, 2)])
+        lyric_rows = {}
+        for text in svg.iter(f"{{{NS}}}text"):
+            x, y = float(text.get("x", -1)), float(text.get("y", -1))
+            if left <= x < right and y > top + 72 and re.search(r"[\u3400-\u9fff]", text.text or ""):
+                lyric_rows.setdefault(round(y, 1), []).append((x, text.text))
+        lyrics = ["".join(text for _, text in sorted(row)) for _, row in sorted(lyric_rows.items())]
+        bars.append([filename, round(left, 2), round(right + 1, 2), width, round(height, 2), round(top - 4, 2), lyrics])
     # The final system has a double barline well before the right margin.
     if not 0 <= width - boundaries[-1] <= 2 and width - boundaries[-1] < 100:
         raise ValueError("Unexpected trailing system margin")

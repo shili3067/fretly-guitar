@@ -1,0 +1,10 @@
+{
+  "name": "Fretly 练琴台",
+  "short_name": "Fretly",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#141516",
+  "theme_color": "#141516",
+  "lang": "zh-CN",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

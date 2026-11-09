@@ -1,9 +1,89 @@
+import { bars as newYearIntermediateBars } from '../assets/scores/happy-new-year-intermediate/bars.js';
+import { events as newYearIntermediateEvents } from '../assets/scores/happy-new-year-intermediate/events.js';
+import { bars as twinkleIntermediateBars } from '../assets/scores/twinkle-intermediate/bars.js';
+import { events as twinkleIntermediateEvents } from '../assets/scores/twinkle-intermediate/events.js';
+import { bars as odeToJoyDBars } from '../assets/scores/ode-to-joy-d/bars.js';
+import { events as odeToJoyDEvents } from '../assets/scores/ode-to-joy-d/events.js';
+import { bars as twoTigersABars } from '../assets/scores/two-tigers-a/bars.js';
+import { events as twoTigersAEvents } from '../assets/scores/two-tigers-a/events.js';
+import { bars as birthdayFingerBars } from '../assets/scores/happy-birthday-fingerstyle/bars.js';
+import { events as birthdayFingerEvents } from '../assets/scores/happy-birthday-fingerstyle/events.js';
+import { events as silenceFingerEvents } from '../assets/scores/sound-of-silence-fingerstyle/events.js';
+import { bars as silenceFingerBars } from '../assets/scores/sound-of-silence-fingerstyle/bars.js';
+import { melody as internationaleMelody } from '../assets/scores/internationale/melody.js';
+import { beginnerScores } from './beginner-songs.js';
+import { bars as summerBars } from '../assets/scores/summer-polaroids-guistudy/bars.js';
+import { events as summerEvents } from '../assets/scores/summer-polaroids-guistudy/events.js';
+import { bars as bellsBars } from '../assets/scores/jingle-bells/bars.js';
+import { events as bellsEvents } from '../assets/scores/jingle-bells/events.js';
+import { melody as yiWanCiMelody } from '../assets/scores/yi-wan-ci/melody.js';
+import { melodyScore } from './melody-score.js';
+import { events as fingerstyleEvents } from '../assets/scores/internationale-fingerstyle/events.js';
+import { bars as fingerstyleBars } from '../assets/scores/internationale-fingerstyle/bars.js';
+import { events as congCongEvents } from '../assets/scores/cong-cong/events.js';
+import { bars as congCongBars } from '../assets/scores/cong-cong/bars.js';
+import { events as internationaleEvents } from '../assets/scores/internationale/events.js';
 import { bars as internationaleBars } from '../assets/scores/internationale/bars.js';
+// 以下曲谱来自有谱么（yopu.co），用 scripts/add-yopu.mjs 导入，仅供个人练习。
+import { events as cityOfStarsEvents } from '../assets/scores/city-of-stars-la-la-land/events.js';
+import { bars as cityOfStarsBars } from '../assets/scores/city-of-stars-la-la-land/bars.js';
+import { events as yiWanCiEvents } from '../assets/scores/yi-wan-ci/events.js';
+import { bars as yiWanCiBars } from '../assets/scores/yi-wan-ci/bars.js';
+import { events as shijiazhuangEvents } from '../assets/scores/shijiazhuang-guistudy/events.js';
+import { bars as shijiazhuangBars } from '../assets/scores/shijiazhuang-guistudy/bars.js';
+import { events as soundOfSilenceEvents } from '../assets/scores/sound-of-silence-guistudy/events.js';
+import { bars as soundOfSilenceBars } from '../assets/scores/sound-of-silence-guistudy/bars.js';
+import { events as porUnaCabezaEvents } from '../assets/scores/por-una-cabeza/events.js';
+import { bars as porUnaCabezaBars } from '../assets/scores/por-una-cabeza/bars.js';
+import { events as septemberEvents } from '../assets/scores/september-guistudy/events.js';
+import { bars as septemberBars } from '../assets/scores/september-guistudy/bars.js';
+import { events as castleEvents } from '../assets/scores/castle-in-the-sky/events.js';
+import { bars as castleBars } from '../assets/scores/castle-in-the-sky/bars.js';
+import { events as castleEasyEvents } from '../assets/scores/castle-in-the-sky-easy/events.js';
+import { bars as castleEasyBars } from '../assets/scores/castle-in-the-sky-easy/bars.js';
+import { events as canonCEvents } from '../assets/scores/canon-guistudy/events.js';
+import { bars as canonCBars } from '../assets/scores/canon-guistudy/bars.js';
+import { events as kikujiroEvents } from '../assets/scores/kikujiro-guistudy/events.js';
+import { bars as kikujiroBars } from '../assets/scores/kikujiro-guistudy/bars.js';
+import { events as creepEvents } from '../assets/scores/creep-fingerstyle/events.js';
+import { bars as creepBars } from '../assets/scores/creep-fingerstyle/bars.js';
+import { events as endWorldEvents } from '../assets/scores/end-of-world-guistudy/events.js';
+import { bars as endWorldBars } from '../assets/scores/end-of-world-guistudy/bars.js';
+import { normalizeScoreEvents } from './score-events.js';
 import { redRiver } from './red-river.js';
-import { fretboardPatterns, rhythmPatterns, pickPatterns } from './curriculum.js';
+import { odeToJoy } from './pd-songs.js';
+import { chordPositions, chordRhythmPatterns, fretboardPatterns, rhythmPatterns, pickPatterns } from './curriculum.js';
 export const openStrings = [64, 59, 55, 50, 45, 40];
-export const chords = { C: [0, 1, 0, 2, 3, -1], Am: [0, 1, 2, 2, 0, -1], G: [3, 0, 0, 0, 2, 3], Em: [0, 0, 0, 2, 2, 0] };
-const chordNotes = name => chords[name].flatMap((fret, i) => fret < 0 ? [] : [openStrings[i] + fret]);
+// String order is high e to low E. -1 indicates a muted string.
+const shape = (frets, fingers, start = 1, barre = null) => ({ frets, fingers, start, barre });
+export const chords = {
+  C: shape([0, 1, 0, 2, 3, -1], [0, 1, 0, 2, 3, 0]),
+  Am: shape([0, 1, 2, 2, 0, -1], [0, 1, 3, 2, 0, 0]),
+  G: shape([3, 0, 0, 0, 2, 3], [3, 0, 0, 0, 1, 2]),
+  Em: shape([0, 0, 0, 2, 2, 0], [0, 0, 0, 3, 2, 0]),
+  D: shape([2, 3, 2, 0, -1, -1], [2, 3, 1, 0, 0, 0]),
+  'D (高三弦)': shape([2, 3, 2, -1, -1, -1], [2, 3, 1, 0, 0, 0], 2),
+  'G (高三弦)': shape([3, 3, 4, -1, -1, -1], [2, 1, 3, 0, 0, 0], 2),
+  'C (高三弦)': shape([3, 5, 5, -1, -1, -1], [1, 4, 3, 0, 0, 0], 2),
+  'Em (高三弦)': shape([3, 5, 4, -1, -1, -1], [1, 4, 3, 0, 0, 0], 2),
+  Fmaj7: shape([0, 1, 2, 3, -1, -1], [0, 1, 2, 3, 0, 0]),
+  Cmaj7: shape([0, 0, 0, 2, 3, -1], [0, 0, 0, 2, 3, 0]),
+  C7: shape([0, 1, 3, 2, 3, -1], [0, 1, 4, 2, 3, 0]),
+  Am7: shape([0, 1, 0, 2, 0, -1], [0, 1, 0, 2, 0, 0]),
+  G7: shape([1, 0, 0, 0, 2, 3], [1, 0, 0, 0, 2, 3]),
+  Dm7: shape([1, 1, 2, 0, -1, -1], [1, 1, 2, 0, 0, 0]),
+  Em7: shape([0, 3, 0, 2, 2, 0], [0, 4, 0, 2, 1, 0]),
+  A: shape([0, 2, 2, 2, 0, -1], [0, 3, 2, 1, 0, 0]),
+  'C (三把位)': shape([3, 5, 5, -1, -1, -1], [1, 4, 3, 0, 0, 0], 3),
+  'Am (三把位)': shape([5, 5, 5, -1, -1, -1], [4, 3, 2, 0, 0, 0], 3),
+  'F (三把位)': shape([5, 6, 5, -1, -1, -1], [3, 4, 2, 0, 0, 0], 3),
+  'G (三把位)': shape([3, 3, 4, -1, -1, -1], [2, 1, 3, 0, 0, 0], 3),
+  F: shape([1, 1, 2, 3, 3, 1], [1, 1, 2, 4, 3, 1], 1, { fret: 1, strings: 6 }),
+  Bm: shape([2, 3, 4, 4, 2, -1], [1, 2, 4, 3, 1, 0], 2, { fret: 2, strings: 5 }),
+  'F♯m': shape([2, 2, 2, 4, 4, 2], [1, 1, 1, 4, 3, 1], 2, { fret: 2, strings: 6 }),
+  闷音: shape([-1, -1, -1, -1, -1, -1], [0, 0, 0, 0, 0, 0]),
+};
+const chordNotes = name => chords[name].frets.flatMap((fret, i) => fret < 0 ? [] : [openStrings[i] + fret]);
 const note = (string, fret, at, duration = 1, finger = fret) => ({
   string, fret, at, duration, finger, notes: [openStrings[string - 1] + fret],
 });
@@ -21,49 +101,100 @@ function fingers({ fingers: pattern, strings, shift, subdivision = 1, pick }) {
 
 const patterns = (items, build) => items.map(item => [item.name, build(item), item]);
 
-function rhythm({ strokes, subdivision = 2 }) {
-  return { length: 4, events: strokes.split(' ').map((arrow, slot) => ({
-    at: slot / subdivision, arrow, subdivision, duration: 0.12,
+function rhythm({ strokes, subdivision = 2, syllables, accents, meter = 4 }) {
+  return { length: meter, events: strokes.split(' ').map((arrow, slot) => ({
+    at: slot / subdivision, arrow, subdivision, syllable: syllables?.[slot], duration: 0.12,
+    accent: accents && arrow !== '·' ? accents.includes(slot) : undefined,
     notes: arrow === '·' ? [] : arrow === '×' ? [48] : [48, 55, 60],
   })) };
 }
 
-const changes = names => ({
-  length: names.length * 4,
-  events: names.flatMap((chord, bar) => Array.from({ length: 4 }, (_, beat) => ({
-    at: bar * 4 + beat, duration: 1, chord, next: names[(bar + 1) % names.length], notes: chordNotes(chord),
-  }))),
-});
+function chordStroke(chord, action) {
+  if (chord === '闷音') return action === '·' ? [] : action === '×' ? [48] : [48, 55, 60];
+  const notes = chordNotes(chord);
+  if (action === '·') return [];
+  if (action === '×' || action === '低') return notes.slice(-1);
+  if (action === '低2') return notes.slice(-2, -1);
+  if (['1', '2', '3'].includes(action)) return [notes[Number(action) - 1]];
+  return notes;
+}
 
-function ear(target) {
-  return { length: 8, events: [
-    { at: 0, duration: 1, notes: [60], silentClick: true },
-    { at: 2, duration: 1, notes: [target], silentClick: true },
-  ] };
+export function chordExercise(position, patternIndex) {
+  const { chords: names, progression } = chordPositions[position];
+  const pattern = chordRhythmPatterns[patternIndex];
+  const strokes = pattern ? rhythm(pattern).events : [{ at: 0, arrow: '↓', subdivision: 1 }];
+  const beats = pattern?.meter ?? 4;
+  return {
+    progression,
+    meter: beats,
+    backing: names.map((chord, bar) => ({
+      at: bar * beats, midi: { C: 36, D: 38, Em: 40, F: 41, Fmaj7: 41, 'F♯m': 42, G: 43, A: 45, Am: 45, Bm: 47 }[chord.split(' ')[0]],
+    })).filter(item => item.midi),
+    length: names.length * beats,
+    events: names.flatMap((chord, bar) => strokes.map(stroke => ({
+      ...stroke, at: bar * beats + stroke.at, duration: pattern ? 1 / stroke.subdivision : beats, barBeats: beats,
+      chord, next: names[(bar + 1) % names.length], rhythm: Boolean(pattern),
+      notes: chordStroke(chord, stroke.arrow),
+    }))),
+  };
+}
+
+// 这种版式的符杆画在谱线下方，整行都要显示，不能只留谱线区域
+const fullHeightBars = bars => bars.map(bar => [...bar.slice(0, 7), bar[4]]);
+
+export function svgScore(title, directory, bars, rawEvents, meter = 4, imageBase = null, melody = null, repeats = []) {
+  const events = normalizeScoreEvents(rawEvents);
+  return {
+    title,
+    hints: ['显示原谱', '隐藏原谱'],
+    levels: [[imageBase ? '导入的谱' : '用户提供的 SVG 谱', { length: bars.length * meter, events, svgBars: bars, directory, meter, imageBase, melody, repeats }]],
+  };
 }
 
 export const songScores = {
-  internationale: {
-    title: '国际歌',
-    hints: ['显示原谱', '隐藏原谱'],
-    levels: [['用户提供的 SVG 谱', { length: internationaleBars.length * 4, events: [], svgBars: internationaleBars }]],
+  ...beginnerScores,
+  'happy-new-year-intermediate': svgScore('新年好 · 中级指弹', 'happy-new-year-intermediate', fullHeightBars(newYearIntermediateBars), newYearIntermediateEvents, 3),
+  'twinkle-intermediate': svgScore('小星星 · 中级弹唱', 'twinkle-intermediate', fullHeightBars(twinkleIntermediateBars), twinkleIntermediateEvents, 4),
+  'ode-to-joy-d': svgScore('欢乐颂 · D 调指弹', 'ode-to-joy-d', fullHeightBars(odeToJoyDBars), odeToJoyDEvents, 4),
+  'two-tigers-a': svgScore('两只老虎 · A 调弹唱', 'two-tigers-a', fullHeightBars(twoTigersABars), twoTigersAEvents, 4),
+  'happy-birthday-fingerstyle': svgScore('生日快乐 · 指弹', 'happy-birthday-fingerstyle', fullHeightBars(birthdayFingerBars), birthdayFingerEvents, 3),
+  'sound-of-silence-fs': svgScore('寂静之声 · G♭ 调指弹', 'sound-of-silence-fingerstyle', fullHeightBars(silenceFingerBars), silenceFingerEvents),
+  'summer-polaroids': svgScore('夏日最美的三十张拍立得相片', 'summer-polaroids-guistudy', fullHeightBars(summerBars), summerEvents),
+  'jingle-bells': svgScore('铃儿响叮当 · G 调指弹', 'jingle-bells', bellsBars, bellsEvents),
+  'canon-c': svgScore('卡农 · C 调指弹', 'canon-guistudy', fullHeightBars(canonCBars), canonCEvents),
+  'kikujiro-chords': svgScore('菊次郎的夏天 · 原版指弹', 'kikujiro-guistudy', fullHeightBars(kikujiroBars), kikujiroEvents),
+  'creep-chords': svgScore('Creep · Gabriella Quevedo 指弹', 'creep-fingerstyle', fullHeightBars(creepBars), creepEvents),
+  'end-of-world-chords': svgScore('The End of the World · 原版指弹', 'end-of-world-guistudy', fullHeightBars(endWorldBars), endWorldEvents, 6),
+  'city-of-stars': svgScore('City of Stars · 原版指弹', 'city-of-stars-la-la-land', fullHeightBars(cityOfStarsBars), cityOfStarsEvents, 4, null, null, [{ from: 1, to: 1, times: 4 }]),
+  'yi-wan-ci': svgScore('一万次悲伤 · 弹唱', 'yi-wan-ci', yiWanCiBars, yiWanCiEvents, 4, null, yiWanCiMelody),
+  'shijiazhuang': svgScore('杀死那个石家庄人', 'shijiazhuang-guistudy', fullHeightBars(shijiazhuangBars), shijiazhuangEvents),
+  'sound-of-silence': svgScore('寂静之声 · E 调弹唱', 'sound-of-silence-guistudy', fullHeightBars(soundOfSilenceBars), soundOfSilenceEvents),
+  'por-una-cabeza': svgScore('一步之遥 · 指弹', 'por-una-cabeza', porUnaCabezaBars, porUnaCabezaEvents, 2),
+  'september': svgScore('Wake Me Up When September Ends · 指弹', 'september-guistudy', fullHeightBars(septemberBars), septemberEvents, 4, null, null, [{ from: 1, to: 1, times: 3 }]),
+  'castle-in-the-sky': svgScore('天空之城 · 指弹', 'castle-in-the-sky', castleBars, castleEvents),
+  'castle-in-the-sky-easy': svgScore('天空之城 · 指弹简化版', 'castle-in-the-sky-easy', castleEasyBars, castleEasyEvents),
+  'internationale-fingerstyle': svgScore('国际歌 · 指弹版', 'internationale-fingerstyle', fingerstyleBars, fingerstyleEvents),
+  'cong-cong': svgScore('匆匆那年', 'cong-cong', congCongBars, congCongEvents, 3),
+  internationale: svgScore('国际歌 · 扫弦版', 'internationale', internationaleBars, internationaleEvents, 4, null, internationaleMelody),
+  'ode-to-joy': {
+    title: '欢乐颂',
+    hints: ['显示六线谱', '隐藏六线谱'],
+    levels: [['C 调单音旋律', melodyScore(odeToJoy)]],
   },
   'red-river': {
     title: '红河谷 · 女声版（Capo 2）',
-    hints: ['六线谱与指法', '只看六线谱', '只看当前音', '凭记忆弹'],
-    levels: [['女声版 · D 指法 / Capo 2', redRiver]],
+    hints: ['显示六线谱', '隐藏六线谱'],
+    levels: [['女声版 · D 指法 / Capo 2', melodyScore(redRiver)]],
   },
 };
 
 export const lessons = [
   { title: '指板热身', description: '随拍落指。每个光点对应一根弦和一品，圆内数字是左手手指。', hints: ['整组与指法', '只看当前音', '弦与品文字', '隐藏指板'], levels: patterns(fretboardPatterns, fingers) },
   { title: '跟拍扫弦', hints: ['完整节奏型', '只看当前动作', '只看拍号', '只听节拍'], levels: patterns(rhythmPatterns, rhythm) },
-  { title: '和弦换位', description: '每拍扫一次，第四拍准备换和弦。让右手保持匀速。', hints: ['指法与下一和弦', '当前和弦图', '只看和弦名', '隐藏和弦'], levels: [
-    ['C → Am', changes(['C', 'Am'])], ['C → Am → Em → G', changes(['C', 'Am', 'Em', 'G'])],
-  ] },
+  { title: '和弦节奏', hints: ['指法与下一和弦', '当前和弦图', '只看和弦名', '隐藏和弦'],
+    levels: chordPositions.map((position, i) => [position.name, chordExercise(i, -1), position]) },
   { title: '曲目跟练' },
-  { title: '听音找音', description: '先听主音，再听目标音。哼出目标音，在琴上找，最后核对。', hints: ['显示候选位置', '只显示候选音名', '凭耳朵找音'], levels: [
-    ['主音与五度', ear(67)], ['加入三度', ear(64)],
-  ] },
-  { title: '拨片训练', hints: ['整组与指法', '只看当前音', '弦与品文字', '隐藏指板'], levels: patterns(pickPatterns, fingers) },
+  { title: '听音认音', hints: [], levels: [['单音辨认', { length: 4, events: [] }]] },
 ];
+
+export const pickWarmupLevels = patterns(pickPatterns, fingers);

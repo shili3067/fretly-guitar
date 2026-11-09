@@ -1,0 +1,14 @@
+# 可选：./start.sh 用 Docker 启动。推荐直接 ./local.sh（只需要 Node）。
+services:
+  fretly:
+    build:
+      context: .
+      args:
+        REGISTRY: ${FRETLY_REGISTRY:-}
+        NPM_REGISTRY: ${FRETLY_NPM:-https://registry.npmjs.org}
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+      - "8443:8443"
+    volumes:
+      - ./data:/data          # 存档、快照、证书都在这里，备份它就够了

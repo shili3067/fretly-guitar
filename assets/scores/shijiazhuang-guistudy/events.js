@@ -1,0 +1,25 @@
+// 来源：https://guistudy.com/tabs/1sdcerSC90S
+export const events = [
+  {"at":4.0,"duration":4.0,"x":361.2699454545454,"notes":[64],"letRing":true},
+  {"at":12.0,"duration":4.0,"x":716.0699454545454,"notes":[64],"letRing":true},
+  {"at":20.0,"duration":4.0,"x":161.01494545454545,"notes":[64],"letRing":true},
+  {"at":28.0,"duration":2.6666666666666665,"x":512.8498022547374,"notes":[64],"letRing":true},
+  {"at":30.666666666666668,"duration":1.3333333333333333,"x":548.3958102182778,"notes":[64],"letRing":true},
+  {"at":32.0,"duration":1.3333333333333333,"x":680.9126545454544,"notes":[54],"letRing":true},
+  {"at":33.333333333333336,"duration":1.3333333333333333,"x":720.5272363636361,"notes":[62],"letRing":true},
+  {"at":34.666666666666664,"duration":1.3333333333333333,"x":740.3345272727271,"notes":[64],"letRing":true},
+  {"at":36.0,"duration":4.0,"x":917.7958102182777,"notes":[64],"letRing":true},
+  {"at":44.0,"duration":2.6666666666666665,"x":321.94751623890625,"notes":[64],"letRing":true},
+  {"at":46.666666666666664,"duration":1.3333333333333333,"x":375.6026703765891,"notes":[64],"letRing":true},
+  {"at":48.0,"duration":2.0,"x":549.1272363636364,"notes":[62],"letRing":true},
+  {"at":50.0,"duration":2.0,"x":568.3345272727272,"notes":[64],"letRing":true},
+  {"at":52.0,"duration":4.0,"x":741.4026703765892,"notes":[64],"letRing":true},
+  {"at":60.0,"duration":4.0,"x":145.67265454545452,"notes":[64],"letRing":true},
+  {"at":64.0,"duration":4.0,"x":374.85723636363633,"notes":[64],"letRing":true},
+  {"at":68.0,"duration":4.0,"x":516.001309090909,"notes":[64],"letRing":true},
+  {"at":72.0,"duration":4.0,"x":734.2772363636361,"notes":[64],"letRing":true},
+  {"at":80.0,"duration":4.0,"x":181.45723636363635,"notes":[64],"letRing":true},
+  {"at":88.0,"duration":4.0,"x":532.5272363636362,"notes":[64],"letRing":true},
+  {"at":92.0,"duration":4.0,"x":669.5175960591132,"notes":[64],"letRing":true},
+  {"at":96.0,"duration":4.0,"x":915.8011068361716,"notes":[64],"letRing":true}
+];
