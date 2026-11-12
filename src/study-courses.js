@@ -3,6 +3,7 @@
 // 「讲给别人听」是费曼法的核心：能用自己的话讲清楚，才算真懂。写不出来的地方，就是要回去补的地方。
 // minutes：参考学习时长；requires：前置课程；song：学完可以去练的站内曲目 id。
 
+import { advancedLessons } from './study-advanced.js';
 import { basicChapters } from './study-basics.js';
 
 const lesson = data => data;
@@ -88,7 +89,7 @@ const coreChapters = [
       ],
       pitfalls: [
         ['某根弦发闷', '手指立起来，用指尖按，别让指肚碰到隔壁的弦。'],
-        ['C 和弦扫到 6 弦', '图上标 × 的弦不弹，从 5 弦开始扫。'],
+        ['D 和弦扫到 5、6 弦', '图上标 × 的弦不弹，从第 4 弦开始扫。'],
       ],
       teach: {
         prompt: '用一句话教朋友看六线谱：线是什么，数字是什么？',
@@ -742,5 +743,77 @@ const coreChapters = [
   ] },
 ];
 
-export const chapters = [...basicChapters, ...coreChapters];
+// 学习路线：整条路线只在这里排。章号按位置自动生成，挪章、加章不用手改编号。
+// 排法：先能弹响 → 最少的乐理 → 节拍读谱 → 左右手基本功（初级，是总闸）；
+// 中级是不用拨片也能马上用上的东西：指弹、把位、音色、弹唱、和声入门、听懂风格；
+// 高级从拨片开始，摇滚节奏 → riff → 五声蓝调 → 流行 → 民谣 → 和声进阶；
+// 大师把指板铺满，再上电吉他、主音、雷鬼、乡村，最后是认风格和乐队。
+// 每一课的前置课都排在它前面（tests/course-order.test.js 会检查）。
+const ROUTE = [
+  // 🌱 初级：基础课，全部通过才开高级和大师
+  ['primary', '第一次摸琴', ['hold', 'tuning', 'strings', 'first-pluck', 'first-note', 'first-tune', 'first-fingers', 'first-chord', 'first-change']],
+  ['primary', '最少够用的乐理', ['note-names', 'semitone', 'scale', 'chord-build', 'note-value', 'key']],
+  ['primary', '新手最常问', ['sore-fingers', 'buzz', 'out-of-tune', 'how-long', 'small-hands', 'what-to-buy']],
+  ['primary', '节拍与看谱', ['pulse', 'lost-rhythm', 'spoken-rhythm', 'open', 'score-marks', 'sixteenth', 'triplet', 'pickup']],
+  ['primary', '左右手基本功', ['open-chords', 'chord-grip', 'chord-switch', 'f-chord', 'strum-groove', 'arpeggio', 'palm-mute', 'legato', 'degree']],
+  // 🌿 中级：只看前置课
+  ['intermediate', '右手与指弹', ['fingerstyle', 'pick-basics', 'syncopation', 'melody', 'bass']],
+  ['intermediate', '指板、把位与横按', ['fretboard', 'range', 'capo', 'position2', 'position3', 'barre', 'alt-tuning']],
+  ['intermediate', '音色、演奏与琴的保养', ['harmonics', 'voice-leading', 'articulation', 'performance', 'string-change', 'guitar-care', 'setup-basics']],
+  ['intermediate', '指弹进阶：靠弦、轮指与打击', ['rest-free', 'tremolo', 'percussive']],
+  ['intermediate', '弹唱', ['sing-why', 'sing-speak', 'sing-key', 'sing-steady', 'sing-parts', 'sing-song']],
+  ['intermediate', '和声入门：音程、调与扒歌', ['interval', 'diatonic', 'minor-key', 'circle-fifths', 'cadence', 'sevenths', 'transcribe']],
+  ['intermediate', '耳朵训练', ['ear-interval', 'ear-chord', 'ear-rhythm', 'ear-playback']],
+  ['intermediate', '读谱：五线谱与视奏', ['staff-notes', 'staff-rhythm', 'staff-keys', 'time-signatures', 'sight-reading']],
+  ['intermediate', '听懂音乐：起源与风格', ['origins', 'guitar-history', 'black-music', 'styles', 'emotion']],
+  // 🌳 高级：拨片和摇滚、蓝调、流行、民谣
+  ['advanced', '拨片技巧与基本功', ['pick-grip', 'pick-alternate', 'pick-string-change', 'pick-skip', 'pick-strum', 'pick-mute']],
+  ['advanced', '强力和弦与摇滚节奏', ['rock-origins', 'power-chord', 'power-root5', 'power-move', 'chug', 'rock-accent', 'power-slide', 'rock-rhythm-song']],
+  ['advanced', 'Riff', ['riff-what', 'riff-single', 'riff-power', 'riff-octave', 'riff-double', 'riff-write']],
+  ['advanced', '五声音阶与蓝调即兴', ['blues-origins', 'penta-what', 'penta-box1', 'blues-12bar', 'blues-shuffle', 'bend-half', 'bend-whole', 'vibrato', 'blue-note', 'blues-improv']],
+  ['advanced', '流行伴奏', ['pop-origins', 'pop-progressions', 'pop-16-strum', 'pop-color-chords', 'pop-mute-groove', 'pop-arp-mix', 'pop-fills', 'pop-arrange']],
+  ['advanced', '民谣指弹与伴奏', ['folk-origins', 'travis-thumb', 'travis-pinch', 'travis-melody', 'folk-hammer', 'open-tuning', 'folk-song']],
+  ['advanced', '写歌与录音', ['songwrite-start', 'song-form', 'home-recording', 'self-review']],
+  ['advanced', '和声进阶：更多和弦、转调与调式', ['harmonic-minor', 'aug-dim', 'extended-chords', 'secondary-borrowed', 'modulation', 'modes']],
+  // 👑 大师：指板铺满，再上电吉他、主音和更多风格
+  ['master', '指板系统', ['penta-major', 'penta-boxes', 'penta-five', 'caged', 'major-positions', 'arpeggio-shapes', 'triad-sets', 'any-key']],
+  ['master', '即兴：跟着和弦走', ['chord-tones', 'major-improv', 'chart-improv']],
+  ['master', '电吉他：调音、音色与效果器', ['electric-basics', 'electric-tuning', 'intonation', 'pickups-knobs', 'amp-basics', 'gain-types', 'noise-control', 'fx-order', 'fx-time', 'fx-modulation', 'multi-fx', 'tone-recipes']],
+  ['master', '摇滚主音', ['lick-basic', 'double-stop-bend', 'speed-build', 'three-nps', 'solo-shape', 'solo-song']],
+  ['master', '技巧进阶：拨片与电吉他', ['economy-pick', 'trill', 'tapping', 'sweep', 'pinch-harmonic', 'whammy', 'slide-guitar']],
+  ['master', '雷鬼与斯卡律动', ['reggae-origins', 'reggae-listen', 'skank', 'reggae-triads', 'reggae-changes', 'ska-upstroke', 'reggae-song', 'reggae-picking', 'dub-space']],
+  ['master', '乡村', ['country-origins', 'boom-chick', 'alt-bass-pick', 'bass-run', 'carter-style', 'country-licks', 'hybrid-pick']],
+  ['master', '放克与灵魂乐', ['soul-origins', 'soul-fills', 'soul-groove', 'funk-origins', 'funk-scratch', 'funk-ninth', 'funk-single', 'funk-groove']],
+  ['master', '爵士与波萨诺瓦', ['jazz-origins', 'jazz-chords', 'two-five-one', 'jazz-comp', 'walking-bass', 'jazz-line', 'bossa-origins', 'bossa-pattern', 'bossa-song']],
+  ['master', '金属', ['metal-origins', 'drop-d', 'gallop', 'metal-riff']],
+  ['master', '迷幻与调式摇滚', ['psych-origins', 'drone-jam', 'modal-vamp', 'psych-jam']],
+  ['master', '弗拉门戈入门', ['flamenco-origins', 'rasgueado', 'andalusian']],
+  ['master', '认风格与乐队协作', ['style-what', 'with-drums', 'band-roles', 'leave-space', 'band-volume', 'rehearsal']],
+];
+const PATH = ROUTE.map(([, name, ids], i) => [`${i + 1} · ${name}`, ids]);
+const STAGE_OF = ROUTE.map(([stage]) => stage);
+const span = id => [STAGE_OF.indexOf(id), STAGE_OF.lastIndexOf(id)];
+
+export const STAGES = [
+  { id: 'primary', name: '初级', desc: '摸琴入门 · 基础乐理 · 节奏和弦', icon: 'sprout', range: span('primary') },
+  { id: 'intermediate', name: '中级', desc: '指弹把位 · 弹唱 · 和声入门 · 听懂风格', icon: 'branch', range: span('intermediate') },
+  { id: 'advanced', name: '高级', desc: '拨片 · 摇滚节奏 · 五声蓝调 · 流行民谣 · 写歌录音', icon: 'flame', range: span('advanced') },
+  { id: 'master', name: '大师', desc: '指板系统 · 电吉他 · 主音 · 各种风格 · 乐队', icon: 'crown', range: span('master') },
+];
+export const stageOfChapter = index => STAGE_OF[index] ?? 'master';
+// 总闸：高级、大师两个阶段的课，要等初级基础课全部通过；中级只看前置课
+const GATED = new Set(['advanced', 'master']);
+
+const written = new Map([...basicChapters, ...coreChapters, { lessons: advancedLessons }].flatMap(chapter => chapter.lessons).map(lesson => [lesson.id, lesson]));
+export const chapters = PATH.map(([title, ids], i) => ({ title, stage: stageOfChapter(i), lessons: ids.map(id => written.get(id)) }));
+chapters.forEach(chapter => chapter.lessons.forEach(lesson => { if (lesson) lesson.advanced = GATED.has(chapter.stage); }));
+export const BASIC_IDS = PATH.filter((_, i) => STAGE_OF[i] === 'primary').flatMap(([, ids]) => ids);
+/** 进阶课的总闸：基础课全部通过才开。progress 是 { 课 id: { passed } } */
+export const basicLeft = progress => BASIC_IDS.filter(id => !progress[id]?.passed).length;
+// 新写的课如果忘了排进 PATH，放到最后一章，免得从菜单里消失
+const placed = new Set(PATH.flatMap(([, ids]) => ids));
+const loose = [...written.values()].filter(lesson => !placed.has(lesson.id));
+if (loose.length) chapters.at(-1).lessons.push(...loose);
+// 课号：章.节，比如 9.3。按菜单顺序现算，挪课、加课后自动重排，不存进进度
+chapters.forEach((chapter, i) => chapter.lessons.forEach((lesson, j) => { lesson.no = `${i + 1}.${j + 1}`; }));
 export const studyLessons = chapters.flatMap(chapter => chapter.lessons);

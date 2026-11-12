@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Choices, Picker } from '../Controls.jsx';
 import { Html, Icon } from '../Icon.jsx';
 import { actions, useUi } from '../ui-store.js';
@@ -116,30 +117,42 @@ const TONES = [['nylon', '尼龙弦'], ['steel', '钢弦']];
 const CAPOS = [['0', '原调'], ...Array.from({ length: 12 }, (_, i) => [String(i + 1), `${i + 1} 品`])];
 const ACCOMPANIMENT = [['off', '关闭伴奏'], ['strum', '扫弦伴奏'], ['arp', '分解伴奏']];
 
+// 主行只留每次都要用的：开始、重来、示范声、循环方式。音色、变调夹、提示、伴奏和麦克风收进「更多设置」，展开状态会记住。
+const MORE_KEY = 'fretly-console-more';
+const readMore = () => { try { return localStorage.getItem(MORE_KEY) === '1'; } catch { return false; } };
+
 function Console() {
   const p = useUi('panel');
   const playLabel = useUi('playLabel');
   const micOn = useUi('micOn');
+  const [more, setMore] = useState(readMore);
   if (!p) return null;
+  const toggleMore = () => {
+    try { localStorage.setItem(MORE_KEY, more ? '0' : '1'); } catch { /* 存不了也照常展开 */ }
+    setMore(!more);
+  };
   return (
-    <div className="console">
+    <div className={`console${more ? ' console-open' : ''}`}>
       <div className="transport">
         <button id="play" className="btn btn-warning" onClick={actions.play}>{playLabel} <kbd>Space</kbd></button>
         <button id="restart" className="btn btn-outline-light" hidden={p.restartHidden} onClick={actions.restart}>重来 <kbd>R</kbd></button>
         <button id="demo" className="btn btn-outline-light" aria-pressed={p.demoOn} hidden={p.demoHidden} disabled={!p.hasDemo} onClick={actions.demo}>示范声</button>
-        <button id="micToggle" className="btn btn-outline-light" aria-pressed={Boolean(micOn)} hidden={p.listening} title="用麦克风听你弹，自动判断节奏准不准" onClick={actions.micToggle}><Icon name="sing" size={15} /> 听我弹</button>
         <div id="songMode" hidden={!p.section}>
           <button id="melodyToggle" className="btn btn-outline-light" aria-pressed={p.melodyOn} hidden={!p.hasMelody} onClick={actions.melodyToggle}>主旋律</button>
-          <select id="songAccompaniment" className="form-select form-select-sm" aria-label="伴奏方式" hidden={!p.hasChords} value={p.accompaniment} onChange={event => actions.songAccompaniment(event.target.value)}>
-            {ACCOMPANIMENT.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-          </select>
           <button id="loop" className="btn btn-outline-light" aria-pressed={p.loop} onClick={actions.loop}>循环选段</button>
           <button id="advance" className="btn btn-outline-light" aria-pressed={!p.loop} onClick={actions.advance}>连续播放</button>
         </div>
+        <button id="consoleMore" type="button" className="btn btn-outline-light console-more" aria-expanded={more} aria-controls="consoleExtra" onClick={toggleMore}>更多设置 {more ? '▴' : '▾'}{micOn && !more ? <i className="console-live" title="麦克风开着" /> : null}</button>
       </div>
-      <HintSelect id="guitarTone" name="音色" value={p.tone} options={TONES} onChange={actions.guitarTone} />
-      <HintSelect id="capo" wrapId="capoWrap" name="变调夹" value={String(p.capo)} options={CAPOS} onChange={actions.capo} hidden={!p.capoVisible} />
-      <HintSelect id="hints" wrapId="hintWrap" name="提示" value={String(p.hint)} options={p.hints.map((text, i) => [String(i), text])} onChange={value => actions.hint(Number(value))} hidden={p.hintHidden} />
+      <div id="consoleExtra" className="console-extra" hidden={!more}>
+        <button id="micToggle" className="btn btn-outline-light" aria-pressed={Boolean(micOn)} hidden={p.listening} title="用麦克风听你弹，自动判断节奏准不准" onClick={actions.micToggle}><Icon name="sing" size={15} /> 听我弹</button>
+        {p.section && p.hasChords && (
+          <HintSelect id="songAccompaniment" name="伴奏" value={p.accompaniment} options={ACCOMPANIMENT} onChange={actions.songAccompaniment} />
+        )}
+        <HintSelect id="guitarTone" name="音色" value={p.tone} options={TONES} onChange={actions.guitarTone} />
+        <HintSelect id="capo" wrapId="capoWrap" name="变调夹" value={String(p.capo)} options={CAPOS} onChange={actions.capo} hidden={!p.capoVisible} />
+        <HintSelect id="hints" wrapId="hintWrap" name="提示" value={String(p.hint)} options={p.hints.map((text, i) => [String(i), text])} onChange={value => actions.hint(Number(value))} hidden={p.hintHidden} />
+      </div>
     </div>
   );
 }
@@ -154,6 +167,7 @@ function Ladder() {
         <Icon name="trophy" size={16} /><b>{ladder.best || '—'}</b><small>BPM</small>
       </span>
       <div className="ladder-dots" id="ladderDots" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} className={i < ladder.streak ? 'on' : ''} />)}</div>
+      <span className="ladder-ask">这一遍弹得怎么样？</span>
       <button id="cleanRep" className="btn btn-success" title="这一遍弹干净了 (J)" onClick={actions.cleanRep}><Icon name="check" size={16} />干净 <kbd>J</kbd></button>
       <button id="missRep" className="btn btn-outline-light" title="这一遍有失误 (K)" onClick={actions.missRep}><Icon name="x" size={16} />失误 <kbd>K</kbd></button>
       {ladder.suggest && <button id="ladderSuggest" className="btn btn-outline-warning" onClick={actions.ladderSuggest}><Icon name={ladder.suggest > ladder.bpm ? 'up' : 'down'} size={14} /> {ladder.suggest}</button>}
@@ -203,44 +217,52 @@ function ControlGrid() {
   if (!p) return null;
   const { chord } = p;
   return (
-    <div className="control-grid">
-      <div id="levelWrap" className="control" hidden={p.levelHidden}>
-        <div className="control-head">
-          <span id="levelLabel" className="control-title">{chord ? '阶段' : '练习'}</span>
-          {p.warmupModes && (
-            <span id="warmupModeWrap" className="head-tools">
-              <Choices id="warmupModes" className="choices seg" label="拨弦方式" data={p.warmupModes} />
-              <button id="pickLesson" className="btn btn-sm btn-link" onClick={actions.pickLesson}>拨片教程 ↗</button>
-            </span>
+    <>
+      {p.devMode && (
+        <div className="dev-mode-banner">
+          <span><Icon name="tool" size={13} /> 开发模式已启用（关卡全解锁 · 连按 5 次 P 或点击右侧退出）</span>
+          <button type="button" className="btn btn-sm btn-outline-warning" onClick={actions.toggleDevMode}>退出开发模式</button>
+        </div>
+      )}
+      <div className="control-grid">
+        <div id="levelWrap" className="control" hidden={p.levelHidden}>
+          <div className="control-head">
+            <span id="levelLabel" className="control-title">{chord ? '阶段' : '练习'}</span>
+            {p.warmupModes && (
+              <span id="warmupModeWrap" className="head-tools">
+                <Choices id="warmupModes" className="choices seg" label="拨弦方式" data={p.warmupModes} />
+                <button id="pickLesson" className="btn btn-sm btn-link" onClick={actions.pickLesson}>拨片教程 ↗</button>
+              </span>
+            )}
+          </div>
+          <Picker key={p.slotKey} id="levels" label="练习级别" data={p.levels} />
+          {chord && (
+            <div id="chordTools" className="control-foot">
+              <small id="chordProgression">{chord.progression}</small>
+              <span className="foot-tools">
+                <button id="chordBacking" className="btn btn-sm btn-outline-light" aria-pressed={chord.backing} hidden={chord.muted} onClick={actions.chordBacking}>根音伴奏</button>
+                <button id="singMode" className="btn btn-sm btn-outline-light" aria-pressed={chord.sing} title="边弹边唱，时长计入弹唱" onClick={actions.singMode}><Icon name="sing" size={14} /> 弹唱</button>
+                <button id="openChanges" className="btn btn-sm btn-warning" onClick={actions.openChanges}><Icon name="timer" size={14} /> 一分钟换和弦</button>
+              </span>
+            </div>
           )}
         </div>
-        <Picker key={p.slotKey} id="levels" label="练习级别" data={p.levels} />
         {chord && (
-          <div id="chordTools" className="control-foot">
-            <small id="chordProgression">{chord.progression}</small>
-            <span className="foot-tools">
-              <button id="chordBacking" className="btn btn-sm btn-outline-light" aria-pressed={chord.backing} hidden={chord.muted} onClick={actions.chordBacking}>根音伴奏</button>
-              <button id="singMode" className="btn btn-sm btn-outline-light" aria-pressed={chord.sing} title="边弹边唱，时长计入弹唱" onClick={actions.singMode}><Icon name="sing" size={14} /> 弹唱</button>
-              <button id="openChanges" className="btn btn-sm btn-warning" onClick={actions.openChanges}><Icon name="timer" size={14} /> 一分钟换和弦</button>
-            </span>
+          <div id="chordRhythmWrap" className="control">
+            <div className="control-head">
+              <span className="control-title">右手</span>
+              <span className="head-tools">
+                <Choices id="chordHands" className="choices seg" label="扫弦或分解" data={chord.hands} disabledIndex={chord.muted ? 1 : undefined} />
+                <button id="noRhythm" className="btn btn-sm btn-outline-light" aria-pressed={chord.noRhythm} hidden={chord.muted} title="不跟节奏型，每小节只扫一下，专心换和弦" onClick={chord.toggleNoRhythm}>只换和弦</button>
+              </span>
+            </div>
+            <Picker id="chordRhythms" label="节奏型" data={chord.rhythms}>
+              {chord.showPhrases && <button type="button" className="pick-more" onClick={chord.showPhrases}>口令节奏（倒车请注意…）▸</button>}
+            </Picker>
           </div>
         )}
       </div>
-      {chord && (
-        <div id="chordRhythmWrap" className="control">
-          <div className="control-head">
-            <span className="control-title">右手</span>
-            <span className="head-tools">
-              <Choices id="chordHands" className="choices seg" label="扫弦或分解" data={chord.hands} disabledIndex={chord.muted ? 1 : undefined} />
-              <button id="noRhythm" className="btn btn-sm btn-outline-light" aria-pressed={chord.noRhythm} hidden={chord.muted} title="不跟节奏型，每小节只扫一下，专心换和弦" onClick={chord.toggleNoRhythm}>只换和弦</button>
-            </span>
-          </div>
-          <Picker id="chordRhythms" label="节奏型" data={chord.rhythms}>
-            {chord.showPhrases && <button type="button" className="pick-more" onClick={chord.showPhrases}>口令节奏（倒车请注意…）▸</button>}
-          </Picker>
-        </div>
-      )}
-    </div>
+    </>
   );
 }
 

@@ -20,7 +20,7 @@ export const moreCards = {
   ],
   position3: [
     { big: '和弦里谁站在最低，感觉就不一样', small: '就像叠罗汉，最下面换个人，造型就变了。' },
-    { big: 'C 和弦有三个音：C、E、G', small: 'C 在最下面时，听起来最稳。', visual: { seats: ['C', 'E', 'G'], on: [0] }, sound: play([60, 64, 67, [60, 64, 67]]) },
+    { sync: [0, 1, 2, [0, 1, 2]], big: 'C 和弦有三个音：C、E、G', small: 'C 在最下面时，听起来最稳。', visual: { seats: ['C', 'E', 'G'], on: [0] }, sound: play([60, 64, 67, [60, 64, 67]]) },
     { big: '换别的音站最低，就叫转位', small: '听起来有点“悬着”，适合用来过渡。', visual: { seats: ['E', 'G', 'C'], on: [0] } },
     { big: '换和弦时，能不动的手指就别动', small: '两个和弦里相同的音，手指留在原地。' },
     { label: '试一试', big: 'C 换 Em，只挪一根手指', small: '第 1、2 弦的手指不动，只挪第 3 弦。', visual: { chord: 'C (三把位)' }, sound: strums([[60, 64, 67], [59, 64, 67], [60, 64, 67], [59, 64, 67]]) },
@@ -31,7 +31,7 @@ export const moreCards = {
     { big: '用食指靠近拇指的那一侧压', small: '那里是骨头，比指肚省力得多。' },
     { big: '别死命捏，让手臂往后带一点', small: '靠手臂的重量，比拇指使劲轻松。' },
     { big: '按不响很正常，大多数人要练两三周', small: '先追求每根弦都响，再追求快。' },
-    { label: '试一试', big: '只用食指压第 2 格，一根一根弹', small: '哪根闷了，就微调食指的角度。', sound: play([[47, 54, 59, 62, 66]], 2) },
+    { label: '试一试', big: '只用食指压第 2 格，一根一根弹', small: '哪根闷了，就微调食指的角度。', sound: play([[47, 52, 57, 61, 66]], 2) },
     { quiz: { q: '大横按时，应该用食指的哪里压？', options: ['指肚正中间', '靠近拇指那一侧'], answer: 1, why: '那一侧有骨头，压弦更省力。' } },
   ],
   // 03 · 右手与指弹
@@ -39,7 +39,7 @@ export const moreCards = {
     { big: '指弹：右手每根手指都有自己的弦', small: '拇指弹低音，其他手指弹高音。' },
     { big: '拇指叫 P，管最粗的三根弦', small: '第 4、5、6 弦都归它。', visual: { seats: ['P', 'i', 'm', 'a'], on: [0] } },
     { big: '食指、中指、无名指各管一根弦', small: 'i 管第 3 弦，m 管第 2 弦，a 管第 1 弦。', visual: { seats: ['3 弦 i', '2 弦 m', '1 弦 a'] } },
-    { big: '从低到高，一根一根弹', small: '像下楼梯一样：P、i、m、a。', visual: { fig: { type: 'arpeggio', order: ['P', 'i', 'm', 'a'], strings: [5, 3, 2, 1] } }, sound: play([48, 55, 60, 64]) },
+    { big: '从低到高，一根一根弹', small: '像上楼梯一样：P、i、m、a。', visual: { fig: { type: 'arpeggio', order: ['P', 'i', 'm', 'a'], strings: [5, 3, 2, 1] } }, sound: play([48, 55, 60, 64]) },
     { label: '试一试', big: '按住 C，弹 5、3、2、1 弦', small: '一拍一个音，慢慢来。', visual: { chord: 'C' }, sound: play([48, 55, 60, 64, 48, 55, 60, 64]) },
     { quiz: { q: '弹低音用哪根手指？', options: ['拇指', '无名指'], answer: 0, why: '拇指负责第 4、5、6 弦的低音。' } },
   ],
@@ -78,7 +78,7 @@ export const moreCards = {
   // 04 · 音色与进阶
   harmonics: [
     { big: '泛音：轻轻一碰，弹出风铃一样的声音', sound: play([76], 2) },
-    { big: '左手轻碰第 12 格的金属条正上方', small: '只碰，不要按下去。' },
+    { big: '左手轻碰第 12 品的那根金属条正上方', small: '就是第 12 格靠琴身一侧的金属条。只碰，不要按下去。', visual: { fig: { type: 'harmonic', caption: '圆点的位置就是手指轻碰的地方：金属条正上方' } } },
     { big: '右手一拨，左手马上抬起来', small: '铃声就出来了。', sound: play([76, 76], 1.5) },
     { big: '第 12 格最容易，第 7、5 格要对得更准', sound: play([76, 83, 88], 1.5), visual: { seats: ['12', '7', '5'], labels: ['最容易', '要准', '最准'] } },
     { label: '试一试', big: '在最细的弦第 12 格试 3 次', small: '听到清亮的铃声，就对了。', sound: play([76], 2) },
@@ -89,15 +89,15 @@ export const moreCards = {
     { big: '先记住和弦的座位号', small: 'C、G、Am、F 是 1、5、6、4。', visual: { seats: ['C', 'G', 'Am', 'F'], labels: ['1', '5', '6', '4'] }, sound: strums([C, G, Am, F]) },
     { big: '到新的调，按同样的座位号找和弦', small: 'G 调的 1、5、6、4，是 G、D、Em、C。', visual: { seats: ['G', 'D', 'Em', 'C'], labels: ['1', '5', '6', '4'] }, sound: strums([G, [50, 57, 62, 66], Em, C]) },
     { big: '偷懒办法：用变调夹', small: '夹高几格，整首歌就升几个半音，指法不变。' },
-    { label: '试一试', big: '弹完 C、G、Am、F，再弹 G、D、Em、C', small: '听一听：是不是同一个感觉？' },
+    { label: '试一试', big: '弹完 C、G、Am、F，再弹 G、D、Em、C', small: '听一听：是不是同一个感觉？F 按不响就用 Fmaj7。', sound: strums([C, G, Am, F, G, [50, 57, 62, 66], Em, C]) },
     { quiz: { q: 'G 调的 1、5、6、4 是？', options: ['G、D、Em、C', 'C、G、Am、F'], answer: 0, why: '从 G 开始数，座位号对应这四个和弦。' } },
   ],
   performance: [
     { big: '演奏不是不出错，是错了能接着弹', small: '就像说错一个字，你也会继续往下讲。' },
-    { big: '提速前，先用慢速弹干净两遍', small: '每次只加一点，乱了就退回去。' },
-    { big: '最难的，往往是段落交界的地方', small: '把它们单独拎出来练。' },
+    { big: '提速前，先用慢速弹干净两遍', small: '每次只加一点，乱了就退回去。', visual: { seats: ['60', '60', '64', '68', '64'], labels: ['干净', '干净', '加一点', '乱了', '退回来'] } },
+    { big: '最难的，往往是段落交界的地方', small: '把它们单独拎出来练。', visual: { seats: ['主歌', '最后一拍', '第一拍', '副歌'], labels: ['会了', '只练这里', '只练这里', '会了'], on: [1, 2] } },
     { big: '录一遍自己弹的，回头听', small: '比边弹边听准得多。' },
-    { label: '试一试', big: '找到第一个开始乱的小节', small: '只循环它和前后各一小节，再完整弹一遍。' },
+    { label: '试一试', big: '找到第一个开始乱的小节', small: '只循环它和前后各一小节，再完整弹一遍。在曲目跟练里拖选这三小节，打开“循环选段”。', visual: { seats: ['前一小节', '乱的小节', '后一小节'], labels: ['带上', '重点', '带上'], on: [1] } },
     { quiz: { q: '提速后开始乱，下一步？', options: ['继续提速', '退回去，只练乱的地方'], answer: 1, why: '慢下来练对，比快着练错有用。' } },
   ],
   articulation: [
@@ -112,10 +112,10 @@ export const moreCards = {
   sevenths: [
     { big: '七和弦：在和弦上再加一个音', small: '像白开水加一片柠檬，多了一层味道。' },
     { big: 'Cmaj7：听起来温柔、梦幻', visual: { chord: 'Cmaj7' }, sound: strums([C, [48, 52, 55, 59, 64]]) },
-    { big: 'C7：听起来很紧，想往下走', visual: { chord: 'C7' }, sound: strums([[48, 52, 58, 60, 64]]) },
+    { big: 'C7：听起来很紧，像话没说完', visual: { chord: 'C7' }, sound: strums([[48, 52, 58, 60, 64]]) },
     { big: 'Am7：比 Am 更柔和、更放松', visual: { chord: 'Am7' }, sound: strums([Am, [45, 52, 55, 60, 64]]) },
     { label: '试一试', big: '弹 G7，再弹 C', small: '听：先紧张，然后放松下来。', visual: { chord: 'G7' }, sound: strums([[43, 47, 50, 55, 59, 65], C]) },
-    { quiz: { q: '哪个听起来最“想往下走”？', options: ['Cmaj7', 'C7'], answer: 1, why: 'C7 这种和弦带着紧张感，常用在回到主和弦之前。' } },
+    { quiz: { q: '哪个听起来最紧，像话没说完？', options: ['Cmaj7', 'C7'], answer: 1, why: '这类“7”和弦带着紧张感，后面要接另一个和弦才放松，比如 G7 接 C。' } },
   ],
   transcribe: [
     { big: '扒歌：用耳朵把和弦找出来', small: '就像侦探破案，一步一步缩小范围。' },
@@ -128,7 +128,7 @@ export const moreCards = {
   // 06 · 左右手技巧
   'chord-grip': [
     { big: '和弦发闷，多半是手指没立起来', small: '像用指尖按门铃，垂直往下按。', visual: { fig: { type: 'grip' } } },
-    { big: '按在金属条的后面，贴得越近越省力', small: '按在两条中间，要多花一倍力气。' },
+    { big: '按在金属条的后面，贴得越近越省力', small: '按在两条中间，要多花不少力气。' },
     { big: '拇指放在琴颈后面中间', small: '手腕往前送一点，手指才立得起来。' },
     { big: '按好后，一根一根弹，检查哪根闷', small: '哪根闷，就调整哪根手指。', visual: { chord: 'C' }, sound: play([48, 52, 55, 60, 64]) },
     { label: '试一试', big: '按 C，从第 5 弦到第 1 弦逐根弹', small: '连续 3 次都响，就过关。', visual: { chord: 'C' }, sound: { notes: [[48], [52], [55], [60], [64], C], lengths: [.9, .9, .9, .9, .9, 2.5] } },
@@ -185,7 +185,7 @@ export const moreCards = {
     { quiz: { q: '一个八度分成几个半音？', options: ['7 个', '12 个'], answer: 1, why: '钢琴、吉他、贝斯都是 12 个。' } },
   ],
   'guitar-history': [
-    { big: '吉他是一千多年，一路接力来的' },
+    { big: '吉他是一千多年，一路接力来的', visual: { seats: ['乌德琴', '鲁特琴', '古典吉他', '民谣吉他', '电吉他'], labels: ['阿拉伯', '欧洲', '19 世纪', '美国', '接上音箱'] } },
     { big: '从阿拉伯的乌德琴，到欧洲的鲁特琴', small: '这些都是吉他的前辈。' },
     { big: '19 世纪，托雷斯定下了古典吉他的样子', small: '他是西班牙的制琴师，把琴箱做大了。' },
     { big: '后来美国做出了更响的钢弦吉他', small: '这就是今天的民谣吉他。' },
@@ -207,7 +207,7 @@ export const moreCards = {
     { big: '波萨诺瓦：尼龙弦，轻声唱', small: '来自巴西，慵懒又高级。' },
     { big: '雷鬼：只在反拍上切一下', small: '来自牙买加。', visual: { seats: ['·', '↓', '·', '↓'], labels: ['1', '&', '2', '&'], on: [1, 3] },
       sound: { notes: Array(4).fill([57, 60, 64]), hits: [0, 1, 2, 3], beats: [.5, 1.5, 2.5, 3.5], lengths: Array(4).fill(.2) } },
-    { big: '中文民谣：五声旋律，靠力度带情绪' },
+    { big: '中文民谣：旋律常常只用五个音', small: 'do re mi sol la，叫五声音阶。和弦简单，靠力度带情绪。' },
     { label: '试一试', big: '按住 Am，只在反拍扫一下', small: '马上用手压住，雷鬼味就有了。', sound: { notes: Array(4).fill([57, 60, 64]), hits: [0, 1, 2, 3], beats: [.5, 1.5, 2.5, 3.5], lengths: Array(4).fill(.2) } },
     { quiz: { q: '雷鬼吉他最典型的做法是？', options: ['只在反拍切音', '正拍大扫弦'], answer: 0, why: '反拍的短切，就是雷鬼的标志。' } },
   ],

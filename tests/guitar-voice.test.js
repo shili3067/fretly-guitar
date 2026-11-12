@@ -198,7 +198,7 @@ test('动画只配给纯文字页，动画都存在且能画出来', () => {
     for (const [page, name] of Object.entries(pages)) {
       const card = studyCards[id][page];
       assert.ok(card?.big && !card.visual, `${id} 第 ${page} 页`);
-      assert.ok(ANIM_NAMES.includes(name), name);
+      assert.ok(ANIM_NAMES.includes(name.split(':')[0]), name);
     }
   }
 });

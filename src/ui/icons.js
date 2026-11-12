@@ -27,6 +27,11 @@ const P = {
   sync: '<path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5.5 2.5v4h4M18.5 21.5v-4h-4"/>',
   cloudOff: '<path d="M3 3l18 18M8 7.3A6 6 0 0 1 17.6 10H18a4 4 0 0 1 2.7 7M16 19H7a4.5 4.5 0 0 1-1.8-8.6"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
+  sprout: '<path d="M7 20h10M12 20v-8M12 12a5 5 0 0 1 5-5h2v2a5 5 0 0 1-5 5h-2M12 15a4 4 0 0 0-4-4H6v2a4 4 0 0 0 4 4h2"/>',
+  branch: '<path d="M6 3v18M6 12l6-4v6l6-4v6"/>',
+  crown: '<path d="M4 18h16l1-12-5 4-4-6-4 6-5-4z"/>',
+  tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
 };
 
 export const SLOT_ICON = { fretboard: 'fretboard', rhythm: 'rhythm', chords: 'chords', song: 'song', ear: 'ap' };

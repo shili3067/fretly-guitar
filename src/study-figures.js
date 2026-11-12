@@ -150,7 +150,18 @@ function anchor({ from = 'C', to = 'Am', note = '1、2 指不动，只挪 3 指'
   return `<div class="fig-anchor"><div>${chordDiagram(from, true)}</div><span class="fig-arrow">→</span><div>${chordDiagram(to, true)}</div><p>${note}</p></div>`;
 }
 
-const FIGURES = { beats, strum, pattern, swing, blues, cards, legato, palm, octave, dynamics, callResponse, arpeggio, grip, anchor };
+/** 泛音位置：圆点画在第 5、7、12 品的金属品丝正上方 */
+export function harmonicDiagram() {
+  const fretX = fret => 28 + 470 * (1 - 2 ** (-fret / 12)) / .5;
+  return `<svg class="harmonic-diagram" viewBox="0 0 520 88" role="img" aria-label="在第 5、7、12 品的金属品丝正上方轻触">
+    <line x1="28" x2="498" y1="44" y2="44"/>
+    ${Array.from({ length: 12 }, (_, i) => `<line x1="${fretX(i + 1)}" x2="${fretX(i + 1)}" y1="25" y2="60"/>`).join('')}
+    ${[5, 7, 12].map(fret => `<circle cx="${fretX(fret)}" cy="44" r="7"/><text x="${fretX(fret)}" y="79">${fret} 品</text>`).join('')}
+  </svg>`;
+}
+const harmonic = () => harmonicDiagram();
+
+const FIGURES = { harmonic, beats, strum, pattern, swing, blues, cards, legato, palm, octave, dynamics, callResponse, arpeggio, grip, anchor };
 
 export function figure(spec) {
   if (!spec) return '';

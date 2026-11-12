@@ -12,8 +12,8 @@ import { events as silenceFingerEvents } from '../assets/scores/sound-of-silence
 import { bars as silenceFingerBars } from '../assets/scores/sound-of-silence-fingerstyle/bars.js';
 import { melody as internationaleMelody } from '../assets/scores/internationale/melody.js';
 import { beginnerScores } from './beginner-songs.js';
-import { bars as summerBars } from '../assets/scores/summer-polaroids-guistudy/bars.js';
-import { events as summerEvents } from '../assets/scores/summer-polaroids-guistudy/events.js';
+import { bars as summerBars } from '../assets/scores/summer-polaroids/bars.js';
+import { events as summerEvents } from '../assets/scores/summer-polaroids/events.js';
 import { bars as bellsBars } from '../assets/scores/jingle-bells/bars.js';
 import { events as bellsEvents } from '../assets/scores/jingle-bells/events.js';
 import { melody as yiWanCiMelody } from '../assets/scores/yi-wan-ci/melody.js';
@@ -29,8 +29,8 @@ import { events as cityOfStarsEvents } from '../assets/scores/city-of-stars-la-l
 import { bars as cityOfStarsBars } from '../assets/scores/city-of-stars-la-la-land/bars.js';
 import { events as yiWanCiEvents } from '../assets/scores/yi-wan-ci/events.js';
 import { bars as yiWanCiBars } from '../assets/scores/yi-wan-ci/bars.js';
-import { events as shijiazhuangEvents } from '../assets/scores/shijiazhuang-guistudy/events.js';
-import { bars as shijiazhuangBars } from '../assets/scores/shijiazhuang-guistudy/bars.js';
+import { events as shijiazhuangEvents } from '../assets/scores/shijiazhuang/events.js';
+import { bars as shijiazhuangBars } from '../assets/scores/shijiazhuang/bars.js';
 import { events as soundOfSilenceEvents } from '../assets/scores/sound-of-silence-guistudy/events.js';
 import { bars as soundOfSilenceBars } from '../assets/scores/sound-of-silence-guistudy/bars.js';
 import { events as porUnaCabezaEvents } from '../assets/scores/por-una-cabeza/events.js';
@@ -50,7 +50,7 @@ import { bars as creepBars } from '../assets/scores/creep-fingerstyle/bars.js';
 import { events as endWorldEvents } from '../assets/scores/end-of-world-guistudy/events.js';
 import { bars as endWorldBars } from '../assets/scores/end-of-world-guistudy/bars.js';
 import { normalizeScoreEvents } from './score-events.js';
-import { redRiver } from './red-river.js';
+import { redRiver, redRiverFingerstyle } from './red-river.js';
 import { odeToJoy } from './pd-songs.js';
 import { chordPositions, chordRhythmPatterns, fretboardPatterns, rhythmPatterns, pickPatterns } from './curriculum.js';
 export const openStrings = [64, 59, 55, 50, 45, 40];
@@ -81,6 +81,57 @@ export const chords = {
   F: shape([1, 1, 2, 3, 3, 1], [1, 1, 2, 4, 3, 1], 1, { fret: 1, strings: 6 }),
   Bm: shape([2, 3, 4, 4, 2, -1], [1, 2, 4, 3, 1, 0], 2, { fret: 2, strings: 5 }),
   'F♯m': shape([2, 2, 2, 4, 4, 2], [1, 1, 1, 4, 3, 1], 2, { fret: 2, strings: 6 }),
+  // 强力和弦：根音 + 五度，只弹两根弦。根音在第 6 弦用 6 弦那套，在第 5 弦用 5 弦那套。
+  E5: shape([-1, -1, -1, -1, 2, 0], [0, 0, 0, 0, 1, 0]),
+  F5: shape([-1, -1, -1, -1, 3, 1], [0, 0, 0, 0, 3, 1]),
+  G5: shape([-1, -1, -1, -1, 5, 3], [0, 0, 0, 0, 3, 1], 3),
+  'A5 (5 品)': shape([-1, -1, -1, -1, 7, 5], [0, 0, 0, 0, 3, 1], 5),
+  A5: shape([-1, -1, -1, 2, 0, -1], [0, 0, 0, 1, 0, 0]),
+  B5: shape([-1, -1, -1, 4, 2, -1], [0, 0, 0, 3, 1, 0], 2),
+  C5: shape([-1, -1, -1, 5, 3, -1], [0, 0, 0, 3, 1, 0], 3),
+  D5: shape([-1, -1, -1, 7, 5, -1], [0, 0, 0, 3, 1, 0], 5),
+  // 雷鬼的高三弦小和弦：只按 1、2、3 弦，没有空弦，左手一松就停。大小和弦只差一个音。
+  'Am (5 品)': shape([5, 5, 5, -1, -1, -1], [1, 1, 1, 0, 0, 0], 5, { fret: 5, strings: 3 }),
+  'A (5 品)': shape([5, 5, 6, -1, -1, -1], [1, 1, 2, 0, 0, 0], 5, { fret: 5, strings: 2 }),
+  'Dm (5 品)': shape([5, 6, 7, -1, -1, -1], [1, 2, 3, 0, 0, 0], 5),
+  'D (5 品)': shape([5, 7, 7, -1, -1, -1], [1, 3, 4, 0, 0, 0], 5),
+  'Em (7 品)': shape([7, 8, 9, -1, -1, -1], [1, 2, 3, 0, 0, 0], 7),
+  'E (7 品)': shape([7, 9, 9, -1, -1, -1], [1, 3, 4, 0, 0, 0], 7),
+  // 八度：中间那根弦用食指肚闷掉
+  'G 八度': shape([-1, -1, -1, 5, -1, 3], [0, 0, 0, 3, 0, 1], 3),
+  'A 八度': shape([-1, -1, -1, 7, -1, 5], [0, 0, 0, 3, 0, 1], 5),
+  'C 八度': shape([-1, -1, 5, -1, 3, -1], [0, 0, 3, 0, 1, 0], 3),
+  // 流行常用：Dm 和挂留、加九和弦
+  Dm: shape([1, 3, 2, 0, -1, -1], [1, 3, 2, 0, 0, 0]),
+  Csus4: shape([1, 1, 0, 3, 3, -1], [1, 1, 0, 3, 4, 0]),
+  Cadd9: shape([0, 3, 0, 2, 3, -1], [0, 4, 0, 2, 3, 0]),
+  Dsus4: shape([3, 3, 2, 0, -1, -1], [4, 3, 1, 0, 0, 0]),
+  Dsus2: shape([0, 3, 2, 0, -1, -1], [0, 3, 1, 0, 0, 0]),
+  Asus2: shape([0, 0, 2, 2, 0, -1], [0, 0, 3, 2, 0, 0]),
+  Asus4: shape([0, 3, 2, 2, 0, -1], [0, 4, 2, 1, 0, 0]),
+  // 属七和弦（布鲁斯）
+  A7: shape([0, 2, 0, 2, 0, -1], [0, 3, 0, 2, 0, 0]),
+  D7: shape([2, 1, 2, 0, -1, -1], [3, 1, 2, 0, 0, 0]),
+  E7: shape([0, 0, 1, 0, 2, 0], [0, 0, 1, 0, 2, 0]),
+  // 乐理进阶：和声小调的 E、减 / 增 / 六 / 九和弦（六和弦用全是空弦的 G6，C6 的常见按法缺五音）、借来的 Fm 和 B♭
+  E: shape([0, 0, 1, 2, 2, 0], [0, 0, 1, 3, 2, 0]),
+  Bdim: shape([-1, 3, 4, 3, 2, -1], [0, 3, 4, 2, 1, 0], 2),
+  Caug: shape([-1, 1, 1, 2, 3, -1], [0, 1, 1, 2, 3, 0]),
+  G6: shape([0, 0, 0, 0, 2, 3], [0, 0, 0, 0, 1, 2]),
+  C9: shape([3, 3, 3, 2, 3, -1], [3, 3, 3, 1, 2, 0], 2),
+  Fm: shape([1, 1, 1, 3, 3, 1], [1, 1, 1, 4, 3, 1], 1, { fret: 1, strings: 6 }),
+  'B♭': shape([1, 3, 3, 3, 1, -1], [1, 3, 3, 3, 1, 0], 1, { fret: 1, strings: 5 }),
+  // CAGED：同一个 C 和弦的另外四个形状（C 型就是开放的 C）
+  'C (A 型)': shape([3, 5, 5, 5, 3, -1], [1, 4, 3, 2, 1, 0], 3, { fret: 3, strings: 5 }),
+  'C (G 型)': shape([8, 5, 5, 5, 7, 8], [4, 1, 1, 1, 2, 3], 5, { fret: 5, strings: 4 }),
+  'C (E 型)': shape([8, 8, 9, 10, 10, 8], [1, 1, 2, 4, 3, 1], 8, { fret: 8, strings: 6 }),
+  'C (D 型)': shape([12, 13, 12, 10, -1, -1], [2, 4, 3, 1, 0, 0], 10),
+  // 爵士骨架和弦：只留根音、三音、七音
+  'Gmaj7 (骨架)': shape([-1, -1, 4, 4, -1, 3], [0, 0, 4, 3, 0, 2], 3),
+  'G7 (骨架)': shape([-1, -1, 4, 3, -1, 3], [0, 0, 4, 3, 0, 2], 3),
+  'Gm7 (骨架)': shape([-1, -1, 3, 3, -1, 3], [0, 0, 4, 3, 0, 2], 3),
+  'Dm7 (骨架)': shape([-1, 6, 5, -1, 5, -1], [0, 4, 3, 0, 1, 0], 5),
+  'Cmaj7 (骨架)': shape([-1, 5, 4, -1, 3, -1], [0, 4, 3, 0, 2, 0], 3),
   闷音: shape([-1, -1, -1, -1, -1, -1], [0, 0, 0, 0, 0, 0]),
 };
 const chordNotes = name => chords[name].frets.flatMap((fret, i) => fret < 0 ? [] : [openStrings[i] + fret]);
@@ -88,13 +139,12 @@ const note = (string, fret, at, duration = 1, finger = fret) => ({
   string, fret, at, duration, finger, notes: [openStrings[string - 1] + fret],
 });
 
-function fingers({ fingers: pattern, strings, shift, subdivision = 1, pick }) {
-  const events = strings.flatMap((string, index) => pattern.map((finger, step) => {
-    const slot = index * pattern.length + step;
-    return {
-      ...note(string, finger + (shift ? index : 0), slot / subdivision, 1 / subdivision, finger),
-      stroke: pick ? (pick === 'alternate' && slot % 2 ? '↑' : '↓') : '',
-    };
+// path：直接给出 [弦, 品, 手指] 的一串音（音阶把位用）；没有 path 时按 fingers × strings 爬格子
+function fingers({ fingers: pattern, strings, shift, subdivision = 1, pick, path }) {
+  const spots = path ?? strings.flatMap((string, index) => pattern.map(finger => [string, finger + (shift ? index : 0), finger]));
+  const events = spots.map(([string, fret, finger], slot) => ({
+    ...note(string, fret, slot / subdivision, 1 / subdivision, finger),
+    stroke: pick ? (pick === 'alternate' && slot % 2 ? '↑' : '↓') : '',
   }));
   return { length: Math.ceil(events.length / subdivision / 4) * 4, events };
 }
@@ -159,7 +209,7 @@ export const songScores = {
   'two-tigers-a': svgScore('两只老虎 · A 调弹唱', 'two-tigers-a', fullHeightBars(twoTigersABars), twoTigersAEvents, 4),
   'happy-birthday-fingerstyle': svgScore('生日快乐 · 指弹', 'happy-birthday-fingerstyle', fullHeightBars(birthdayFingerBars), birthdayFingerEvents, 3),
   'sound-of-silence-fs': svgScore('寂静之声 · G♭ 调指弹', 'sound-of-silence-fingerstyle', fullHeightBars(silenceFingerBars), silenceFingerEvents),
-  'summer-polaroids': svgScore('夏日最美的三十张拍立得相片', 'summer-polaroids-guistudy', fullHeightBars(summerBars), summerEvents),
+  'summer-polaroids': svgScore('夏日最美的三十张拍立得相片', 'summer-polaroids', summerBars, summerEvents),
   'jingle-bells': svgScore('铃儿响叮当 · G 调指弹', 'jingle-bells', bellsBars, bellsEvents),
   'canon-c': svgScore('卡农 · C 调指弹', 'canon-guistudy', fullHeightBars(canonCBars), canonCEvents),
   'kikujiro-chords': svgScore('菊次郎的夏天 · 原版指弹', 'kikujiro-guistudy', fullHeightBars(kikujiroBars), kikujiroEvents),
@@ -167,7 +217,7 @@ export const songScores = {
   'end-of-world-chords': svgScore('The End of the World · 原版指弹', 'end-of-world-guistudy', fullHeightBars(endWorldBars), endWorldEvents, 6),
   'city-of-stars': svgScore('City of Stars · 原版指弹', 'city-of-stars-la-la-land', fullHeightBars(cityOfStarsBars), cityOfStarsEvents, 4, null, null, [{ from: 1, to: 1, times: 4 }]),
   'yi-wan-ci': svgScore('一万次悲伤 · 弹唱', 'yi-wan-ci', yiWanCiBars, yiWanCiEvents, 4, null, yiWanCiMelody),
-  'shijiazhuang': svgScore('杀死那个石家庄人', 'shijiazhuang-guistudy', fullHeightBars(shijiazhuangBars), shijiazhuangEvents),
+  'shijiazhuang': svgScore('杀死那个石家庄人', 'shijiazhuang', shijiazhuangBars, shijiazhuangEvents),
   'sound-of-silence': svgScore('寂静之声 · E 调弹唱', 'sound-of-silence-guistudy', fullHeightBars(soundOfSilenceBars), soundOfSilenceEvents),
   'por-una-cabeza': svgScore('一步之遥 · 指弹', 'por-una-cabeza', porUnaCabezaBars, porUnaCabezaEvents, 2),
   'september': svgScore('Wake Me Up When September Ends · 指弹', 'september-guistudy', fullHeightBars(septemberBars), septemberEvents, 4, null, null, [{ from: 1, to: 1, times: 3 }]),
@@ -185,6 +235,11 @@ export const songScores = {
     title: '红河谷 · 女声版（Capo 2）',
     hints: ['显示六线谱', '隐藏六线谱'],
     levels: [['女声版 · D 指法 / Capo 2', melodyScore(redRiver)]],
+  },
+  'red-river-fs': {
+    title: '红河谷 · 入门指弹（Capo 2）',
+    hints: ['显示六线谱', '隐藏六线谱'],
+    levels: [['旋律 + 空弦低音 · D 指法 / Capo 2', { ...melodyScore(redRiverFingerstyle), guitar: true }]],
   },
 };
 

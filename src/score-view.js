@@ -51,6 +51,8 @@ export function mountScore(container, score, title, key, selected, unlockedThrou
       <span class="score-selection-note">拖选小节 · Shift 追加 · 边缘自动滚动</span>
     </div>${score.events.some(event => event.frets) ? '<div class="score-grip" data-score-grip>当前弦位</div>' : ''}<div class="score-scroll"><svg class="whole-score" viewBox="0 0 ${width} ${y}" aria-label="${escape(title)}完整六线谱">${rows.join('')}</svg></div></div>`;
   const reader = container.firstElementChild;
+  // 全选时不再给每个小节描边，否则整页都是框，看不出正在弹哪一小节
+  reader.classList.toggle('all-selected', selected.length > 1 && selected.length === score.svgBars.length);
   // 谱面有白字（深底谱）和黑字（白底谱）两种，反色只能用在白字谱上
   const firstImage = reader.querySelector('.score-system image')?.getAttribute('href');
   if (firstImage) fetch(firstImage).then(response => response.text()).then(text => {

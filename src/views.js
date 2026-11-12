@@ -2,7 +2,7 @@ import { chords } from './lessons.js';
 
 const line = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 const text = (x, y, value, css = '') => `<text x="${x}" y="${y}" class="${css}">${value}</text>`;
-const svg = (width, height, content, label) => `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">${content}</svg>`;
+const svg = (width, height, content, label, cls = '') => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">${content}</svg>`;
 const sequence = (size, fn) => Array.from({ length: size }, (_, index) => fn(index)).join('');
 const circle = (x, y, active) => `<circle cx="${x}" cy="${y}" r="12" class="${active ? 'active' : 'inactive'}"/>`;
 
@@ -23,11 +23,14 @@ function fingerState(events, current) {
 
 function fretboard(events, current, hint, beat) {
   if (hint === 2) return `<div class="prompt">${current.string} 弦 · ${current.fret} 品</div>`;
+  // 只画 6 个品；练习落在高把位（比如五声音阶第 5 品把位）时，窗口整体往上挪
+  const top = Math.max(...events.map(event => event.fret));
+  const base = top > 6 ? Math.min(...events.map(event => event.fret)) - 1 : 0;
   const grid = sequence(6, i => line(45, 30 + i * 23, 574, 30 + i * 23) + text(20, 34 + i * 23, i + 1))
     + sequence(7, i => line(45 + i * 88, 30, 45 + i * 88, 145))
-    + sequence(6, i => text(89 + i * 88, 173, i + 1));
+    + sequence(6, i => text(89 + i * 88, 173, base + i + 1));
   const mark = (event, state) => {
-    const x = event.fret * 88 + 1;
+    const x = (event.fret - base) * 88 + 1;
     const y = 7 + event.string * 23;
     return `<circle cx="${x}" cy="${y}" r="12" class="finger-${state}"/>`
       + text(x, y + 4, state === 'release' ? '×' : event.finger, state === 'strike' ? 'ink' : 'finger-number');
@@ -37,7 +40,7 @@ function fretboard(events, current, hint, beat) {
   const marks = hint === 0 ? held.map(event => mark(event, 'hold')).join('')
     + releaseNow.map(event => mark(event, 'release')).join('') : '';
   const cue = hint === 0 ? `<div class="finger-legend"><span>● 落指并拨弦</span><span>◉ 继续按住</span><span>× 松开</span></div>` : '';
-  const strike = hint === 0 ? mark(current, 'strike') : circle(current.fret * 88 + 1, 7 + current.string * 23, true);
+  const strike = hint === 0 ? mark(current, 'strike') : circle((current.fret - base) * 88 + 1, 7 + current.string * 23, true);
   return svg(600, 190, grid + marks + strike, `${current.string}弦 ${current.fret}品，${current.finger}指`) + cue;
 }
 
@@ -84,18 +87,19 @@ export function chordDiagram(name, showFingers) {
   const { frets, fingers, start, barre } = chords[name];
   const yForFret = fret => 56 + (fret - start) * 25;
   const barY = barre && yForFret(barre.fret);
-  return svg(184, 157, text(92, 18, name, 'accent')
-    + sequence(6, i => line(30 + i * 24, 44, 30 + i * 24, 144))
+  return svg(184, 157, '<rect class="chord-paper" width="184" height="157" rx="10"/>' + text(92, 18, name, 'accent')
+    + sequence(6, i => `<g data-string="${5 - i}">${line(30 + i * 24, 44, 30 + i * 24, 144)}</g>`)
     + sequence(5, i => line(30, 44 + i * 25, 150, 44 + i * 25))
     + text(13, 60, start)
     + (barre ? `<rect class="barre-shape" x="${150 - (barre.strings - 1) * 24 - 10}" y="${barY - 10}" width="${(barre.strings - 1) * 24 + 20}" height="20" rx="10"/>` : '')
     + frets.map((fret, i) => {
       const x = 150 - i * 24;
       const y = yForFret(fret);
-      if (fret <= 0) return text(x, 37, fret === 0 ? '○' : '×');
-      if (barre && fret === barre.fret) return showFingers ? text(x, y + 4, '1', 'ink') : '';
-      return circle(x, y, true) + (showFingers ? text(x, y + 4, fingers[i], 'ink') : '');
-    }).join(''), name + ' 和弦');
+      const mark = fret <= 0 ? text(x, 37, fret === 0 ? '○' : '×')
+        : barre && fret === barre.fret ? (showFingers ? text(x, y + 4, '1', 'ink') : '')
+          : circle(x, y, true) + (showFingers ? text(x, y + 4, fingers[i], 'ink') : '');
+      return `<g data-string="${i}">${mark}</g>`;
+    }).join(''), name + ' 和弦', 'chord-sheet');
 }
 
 export function tab(events, beat, hint) {

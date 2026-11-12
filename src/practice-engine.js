@@ -2,11 +2,12 @@ import { expandScoreRepeats } from './score-events.js';
 import { earStages, FRET_ANSWER_MS, fretboardQuestionSvg, fretboardStages, functionalExample, functionalStages, randomEarQuestion, randomFretQuestion, randomFunctionalQuestion } from './ear-curriculum.js';
 import { mountStudy } from './study-view.js';
 import { createSongLibrary } from './components/SongLibrary.jsx';
-import { studyLessons } from './study-courses.js';
+import { basicLeft, studyLessons } from './study-courses.js';
 import { clampTempo } from './tempo.js';
 import { actions, ui } from './components/ui-store.js';
 import { mountScore } from './score-view.js';
-import { defaultSong, chordRhythmPatterns, chordPositions, MUTED, songs, TRACK_LABEL, SONG_MASTERY_MINUTES } from './curriculum.js';
+import { defaultSong, chordRhythmPatterns, chordPositions, fretboardPatterns, pickPatterns, MUTED, songs, TRACK_LABEL, SONG_MASTERY_MINUTES } from './curriculum.js';
+import { isNew, noteUnlock, seedUnlocks } from './unlocks.js';
 import { dayKey, humanDuration, showRecords, sumDay, timeLabel } from './records.js';
 import { Player } from './audio.js';
 import { songProgress } from './progress/song.js';
@@ -103,7 +104,10 @@ const requirements = ({ minutes = 0, course } = {}) => [
 const RETIRED = new Set(['rhythm']);
 const slotRules = {};
 const canOpen = i => Boolean(SLOTS[i] && !RETIRED.has(SLOTS[i]) && (developerUnlock || meets(slotRules[SLOTS[i]])));
-const pickOpen = () => developerUnlock || songComplete(fingerstyleId);
+// 拨片模式：学过「拨片：下上交替」就开放（以前要先练完《国际歌》指弹版，太晚了）
+const pickOpen = () => developerUnlock || Boolean(studyProgress['pick-basics']?.passed) || songComplete(fingerstyleId);
+// 带和弦名的单音谱是「唱名旋律（钢琴）+ 扫弦伴奏」；指弹谱标了 guitar，和弦名只用来画和弦图，音符仍用吉他弹
+const sungChords = score => (score.chords && !score.guitar ? score.chords : null);
 const canPlaySong = id => allows(songById(id) ?? {}) && (songById(id)?.id !== fingerstyleId || allows({ course: 'fingerstyle' }));
 let songId = S.songId && (songScores[S.songId] || songById(S.songId)) ? S.songId : defaultSong;
 if (isFree(songId) || !canPlaySong(songId)) songId = canPlaySong(defaultSong) ? defaultSong : 'red-river';
@@ -180,6 +184,22 @@ const config = () => {
   value.loop ??= index !== 3 || songId !== fingerstyleId;
   return value;
 };
+// ---------- 新解锁的练习：NEW 标记 ----------
+// 键和速度纪录用同一套（练习位:名字）。开发模式临时开放的不算解锁。
+const unlockables = () => [
+  ...fretboardPatterns.map(item => ({ key: `fretboard:${item.name}`, item })),
+  ...pickPatterns.map(item => ({ key: `pick:${item.name}`, item })),
+  ...chordPositions.map(item => ({ key: `chords:${item.name}`, item })),
+  ...chordRhythmPatterns.map(item => ({ key: `${item.kind === 'arp' ? 'chords' : 'rhythm'}:${item.name}`, item })),
+];
+if (!P.unlocks) {
+  P.unlocks = seedUnlocks(unlockables().map(({ key, item }) => ({ key, open: meets(item), fresh: item.fresh })), dayKey(), practiceMinutes() > 0);
+}
+function freshNow(key, info) {
+  if (!info) return false;
+  if (noteUnlock(P.unlocks, key, meets(info), dayKey())) queueMicrotask(save);
+  return meets(info) && isNew(P.unlocks, key, checkIns);
+}
 const levelAllowed = i => Boolean(lesson().levels[i] && allows(lesson().levels[i][2]));
 let chordVariant;
 let chordVariantKey;
@@ -266,10 +286,12 @@ function sectionBounds(section = config().section ?? 0) {
 }
 
 function selectedBars() {
-  const { bars, bar } = config();
-  const { start, unlockedEnd } = sectionBounds();
-  const valid = [...new Set(bars ?? [bar])].filter(n => Number.isInteger(n) && n >= 1 && n <= unlockedEnd);
-  return valid.length ? valid.sort((a, b) => a - b) : [start];
+  const { bars } = config();
+  const { start, end, unlockedEnd } = sectionBounds();
+  // 还没选过小节的曲子，默认选中当前这一段（4 小节）。只选第 1 小节的话，弱起的曲子会只循环两个音。
+  const phrase = Array.from({ length: Math.max(1, Math.min(end, unlockedEnd) - start + 1) }, (_, i) => start + i);
+  const valid = [...new Set(bars ?? phrase)].filter(n => Number.isInteger(n) && n >= 1 && n <= unlockedEnd);
+  return valid.length ? valid.sort((a, b) => a - b) : phrase;
 }
 
 let barsOpen = false;
@@ -497,7 +519,7 @@ function render() {
     labels: ['手指', pickOpen() ? '拨片' : '🔒 拨片'],
     selected: Number(usingPick()),
     choose: i => {
-      if (i && !pickOpen()) { setStatus('完成《国际歌》指弹版后解锁拨片。'); return; }
+      if (i && !pickOpen()) { setStatus('学完《拨片：下上交替》后解锁拨片。'); return; }
       if (Boolean(i) === usingPick()) return;
       const playing = active;
       if (playing) stop();
@@ -509,10 +531,22 @@ function render() {
   } : null;
   // 和弦节奏的阶段按「只练节奏 → 单和弦 → 换和弦」分组，其他练习按难度分入门 / 进阶 / 高手
   const stageGroup = info => info?.muted ? '① 节奏' : info?.chords?.every(chord => chord === info.chords[0]) ? '② 单和弦' : '③ 换和弦';
+  const chordRhythmGroup = item => {
+    if (item.syllables) return '口令';
+    if (isArp(item)) {
+      if (item.meter === 3 || item.subdivision === 3 || item.name.includes('三拍') || item.name.includes('三连音')) return '三拍与三连音';
+      if (item.name.includes('交替低音') || item.subdivision === 4 || item.name.includes('切分')) return '交替低音与进阶';
+      return '基础分解';
+    }
+    if (item.meter === 3 || item.name.includes('三拍') || item.name.includes('6/8')) return '三拍与 6/8';
+    if (item.subdivision === 4 || item.subdivision === 3 || ['摇滚', '伦巴', '雷鬼', '斯卡', '乡村', '摇摆', '放克', '布鲁斯'].some(s => item.name.includes(s))) return '风格与十六分';
+    if (item.name.includes('切分') || item.name.includes('反拍') || item.name.includes('闷') || item.name.includes('切音')) return '切分与律动';
+    return '基础八分';
+  };
   const levelItems = lesson().levels.map(([name, , info], i) => {
     const key = `${usingPick() ? 'pick' : slot}:${name}`;
     const open = levelAllowed(i);
-    return { key: i, name, open, info, selected: i === selected, record: P.clean[key]?.bpm, gate: GATE_OF[key],
+    return { key: i, name, open, info, selected: i === selected, record: P.clean[key]?.bpm, gate: GATE_OF[key], fresh: (index === 0 || index === 2) && freshNow(key, info),
       note: info ? [info.tip, open ? '' : requirements(info)].filter(Boolean).join(' · ') : name,
       group: index === 2 ? stageGroup(info) : undefined };
   });
@@ -540,8 +574,8 @@ function render() {
           if (item.syllables && !phrasesOpen) return [];
           const key = `${isArp(item) ? 'chords' : 'rhythm'}:${item.name}`;
           const open = allows(item);
-          return [{ key: i, name: item.name.replace(/^分解 · /, ''), open, info: item, selected: i === current, record: P.clean[key]?.bpm, gate: GATE_OF[key],
-            note: [item.tip, open ? '' : requirements(item)].filter(Boolean).join(' · '), group: item.syllables ? '口令' : undefined }];
+          return [{ key: i, name: item.name.replace(/^分解 · /, ''), open, info: item, selected: i === current, record: P.clean[key]?.bpm, gate: GATE_OF[key], fresh: freshNow(key, item),
+            note: [item.tip, open ? '' : requirements(item)].filter(Boolean).join(' · '), group: chordRhythmGroup(item) }];
         }),
         onPick: i => set('chordRhythm', i), onLocked,
       },
@@ -574,16 +608,17 @@ function render() {
       masterLabel: current < completedSections ? '✓ 已掌握' : current > completedSections ? '待解锁' : '掌握本段',
     };
   }
-  const hasMelody = index === 3 && Boolean(level().chords || level().melody);
+  const hasMelody = index === 3 && Boolean(sungChords(level()) || level().melody);
   const hasDemo = level().events.some(event => event.notes?.length);
   ui.set('panel', {
     slotKey: index, title: lesson().title, listening, levels: { items: levelItems, onPick: i => set('level', i), onLocked, sort: index !== 2 },
     levelHidden: lesson().levels.length === 1, warmupModes, chord, section,
     beatHidden: listening, restartHidden: listening || free, demoHidden: listening || free || (hasMelody && !level().melody),
-    hasDemo, demoOn: hasDemo && Boolean(demo), hasMelody, hasChords: Boolean(level().chords), loop: Boolean(loop),
+    hasDemo, demoOn: hasDemo && Boolean(demo), hasMelody, hasChords: Boolean(sungChords(level())), loop: Boolean(loop),
     melodyOn: Boolean(level().melody ? config().melody !== false : config().demo), accompaniment: config().accompaniment ?? 'off',
     tone: settings.guitarTone, capo: player.capo, capoVisible,
     hints: lesson().hints ?? [], hint: hint ?? 0, hintHidden: listening || free || !lesson().hints?.length,
+    devMode: developerUnlock,
   });
   renderCompletion();
   renderLadder();
@@ -970,7 +1005,11 @@ actions.earNote = () => { if (active && index === 4 && ear.question) playEarNote
 actions.earNext = () => { if (active && index === 4 && ear.question && ear.answer !== null) nextEarQuestion(); };
 
 // ---------- 播放 ----------
-async function start() {
+// 循环练习中暂停的位置：再按开始就从这一小节接着弹（循环是个圈，从哪进都一样）。按「重来」、换选段或换歌都会清掉。
+let resumePoint = null;
+async function start(resume = false) {
+  const resumeBar = resume === true && resumePoint?.song === songId ? resumePoint.bar : null;
+  resumePoint = null;
   if (refreshTimingDay()) render();
   if (studyId || !canOpen(index)) return;
   study.stop();
@@ -983,7 +1022,8 @@ async function start() {
   const selection = song ? selectedBars() : [];
   const playbackBars = song && !loop && selection.length === 1
     ? Array.from({ length: sectionBounds().end - selection[0] + 1 }, (_, i) => selection[0] + i) : selection;
-  const sequence = expandScoreRepeats(playbackBars, score.repeats);
+  const turn = song && loop ? playbackBars.indexOf(resumeBar) : -1;
+  const sequence = expandScoreRepeats(turn > 0 ? [...playbackBars.slice(turn), ...playbackBars.slice(0, turn)] : playbackBars, score.repeats);
   const length = song ? sequence.length * beats : score.length;
   const events = song ? sequence.flatMap((bar, i) => {
     const begin = (bar - 1) * beats;
@@ -994,7 +1034,7 @@ async function start() {
     .filter(note => Math.floor(note.at / beats) === bar - 1)
     .map(note => ({ ...note, at: note.at - (bar - 1) * beats + i * beats, layer: 'melody' }))) : [];
   const chordNotes = { D: [52, 59, 64, 68], G: [45, 49, 52, 57, 61, 69], A: [47, 54, 59, 63, 66] };
-  const accompaniment = score.chords ? sequence.flatMap((bar, i) => {
+  const accompaniment = sungChords(score) ? sequence.flatMap((bar, i) => {
     const notes = chordNotes[score.chords[bar - 1]];
     if (!notes) return [];
     return [
@@ -1014,7 +1054,7 @@ async function start() {
   setStatus('四拍预备');
   try {
     await player.start({
-      bpm, length, events: [...(score.chords ? events.map(event => ({ ...event, layer: 'melody' })) : events), ...accompaniment, ...melodyEvents], melody: () => score.chords ? config().demo : config().melody !== false, accompaniment: () => config().accompaniment, backing: config().backing !== false ? score.backing : [], meter: beats, loop: () => !song || loop, demo: () => config().demo,
+      bpm, length, events: [...(sungChords(score) ? events.map(event => ({ ...event, layer: 'melody' })) : events), ...accompaniment, ...melodyEvents], melody: () => sungChords(score) ? config().demo : config().melody !== false, accompaniment: () => config().accompaniment, backing: config().backing !== false ? score.backing : [], meter: beats, loop: () => !song || loop, demo: () => config().demo,
       onFrame: beat => {
         if (refreshTimingDay()) { go(index); return; }
         if (beat >= 0) trackTime();
@@ -1082,11 +1122,13 @@ actions.startToday = () => {
 };
 actions.budget = value => { S.dailyMinutes = value; save(); render(); };
 actions.play = () => {
-  if (!active) return start();
+  if (!active) return start(true);
+  const bar = liveBar;
   stop('已暂停');
+  resumePoint = bar === null ? null : { song: songId, bar };
   render();
 };
-actions.restart = start;
+actions.restart = () => start();
 actions.next = () => {
   const next = nextPlanned();
   if (next && (completed() || developerUnlock)) go(indexOf(next.slot), { keepGuided: guided });
@@ -1130,6 +1172,18 @@ actions.demo = () => set('demo', !config().demo);
 actions.loop = () => set('loop', true);
 actions.advance = () => set('loop', false);
 actions.chordBacking = () => set('backing', config().backing === false);
+actions.toggleDevMode = () => {
+  developerUnlock = !developerUnlock;
+  if (developerUnlock) {
+    sessionStorage.setItem('fretly-dev-unlock', '1');
+    setStatus('开发模式 · 已开放全部关卡（再次连按 5 次 P 退出）');
+  } else {
+    sessionStorage.removeItem('fretly-dev-unlock');
+    setStatus('已退出开发模式 · 恢复正常关卡锁定');
+  }
+  render();
+  study.render();
+};
 actions.singMode = () => set('sing', !config().sing);
 actions.openChanges = () => {
   if (active) { stop('已暂停'); render(); }
@@ -1243,6 +1297,24 @@ $('fullscreen').onclick = async () => {
     else await document.documentElement.requestFullscreen();
   } catch { setStatus('此窗口不支持全屏。'); }
 };
+// 空格永远是「开始 / 暂停」：不管焦点停在哪个按钮、下拉框还是谱面小节上。
+// 在捕获阶段先拦下，免得空格去点焦点所在的按钮（比如选完歌后焦点回到「曲库」又把曲库打开）。
+// 只有正在打字、弹窗开着、或在课程卡片里（那里空格是重听示范）时不接管。
+const typing = target => Boolean(target.closest?.('textarea, [contenteditable]:not([contenteditable="false"])'))
+  || (target.matches?.('input') && !['range', 'checkbox', 'radio', 'button', 'submit'].includes(target.type));
+const ownsSpace = event => event.code === 'Space' && !studyId && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing
+  && !typing(event.target) && ![...document.querySelectorAll('dialog')].some(dialog => dialog.open);
+window.addEventListener('keydown', event => {
+  if (!ownsSpace(event)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!event.repeat) $('play').click();
+}, true);
+window.addEventListener('keyup', event => {
+  if (!ownsSpace(event)) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
 document.addEventListener('keydown', event => {
   if ([...document.querySelectorAll('dialog')].some(dialog => dialog.open) || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
   if (development && event.code === 'KeyP') {
@@ -1250,20 +1322,23 @@ document.addEventListener('keydown', event => {
     pCount = now - lastP > 1000 ? 1 : pCount + 1;
     lastP = now;
     if (pCount === 5) {
-      developerUnlock = true;
-      sessionStorage.setItem('fretly-dev-unlock', '1');
+      pCount = 0;
+      developerUnlock = !developerUnlock;
+      if (developerUnlock) {
+        sessionStorage.setItem('fretly-dev-unlock', '1');
+        setStatus('开发模式 · 已开放全部关卡（再次连按 5 次 P 退出）');
+      } else {
+        sessionStorage.removeItem('fretly-dev-unlock');
+        setStatus('已退出开发模式 · 恢复正常关卡锁定');
+      }
       render();
       study.render();
-      setStatus('开发模式 · 已开放全部关卡');
     }
     return;
   }
   pCount = 0;
   if (studyId && event.code !== 'KeyF') return;
-  if (event.code === 'Space' && !event.target.closest('button, a, summary')) {
-    event.preventDefault();
-    $('play').click();
-  } else if (event.code === 'KeyF') $('fullscreen').click();
+  if (event.code === 'KeyF') $('fullscreen').click();
   else if (event.code === 'KeyR') $('restart').click();
   else if (['Minus', 'NumpadSubtract'].includes(event.code)) document.querySelector('.tempo-step[data-step="-2"]').click();
   else if (['Equal', 'NumpadAdd'].includes(event.code)) document.querySelector('.tempo-step[data-step="2"]').click();
@@ -1301,7 +1376,7 @@ const study = mountStudy($('studyMenu'), $('studyCourses'), {
   songsFor: id => songs.filter(song => songScores[song.id]
     && songLessons(song, songScores[song.id].levels[0][1], studyLessons.map(lesson => lesson.id)).includes(id))
     .sort((a, b) => a.tier - b.tier).map(song => song.title),
-  onFilmDemo: (example, filmBpm) => player.playExample(example, filmBpm),
+  onFilmDemo: (example, filmBpm, follow) => player.playExample(example, filmBpm, 1, follow),
   onStopDemo: () => player.stop(),
   onSong: id => {
     if (!canPlaySong(id)) { toast('这首还没解锁，先去曲库看看条件'); return; }
@@ -1311,7 +1386,8 @@ const study = mountStudy($('studyMenu'), $('studyCourses'), {
     guided = false;
     go(3);
   },
-  allowed: item => developerUnlock || item.requires.every(id => studyProgress[id]?.passed),
+  allowed: item => developerUnlock || (item.requires.every(id => studyProgress[id]?.passed) && (!item.advanced || !basicLeft(studyProgress))),
+  onPractice: slot => { guided = false; go(indexOf(slot)); },
   onStart: () => { if (active) { stop('已暂停'); render(); } },
   onSave: () => {
     const now = studyTime();

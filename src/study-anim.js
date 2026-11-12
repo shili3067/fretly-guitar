@@ -89,7 +89,8 @@ const ANIMS = {
     ${[0, 1, 2, 3, 4, 5].map(i => vibration(stringY(i), 9, `an-sw an-sw-${i}`)).join('')}
     <g class="an-swing" filter="url(#an-shadow)"><g transform="translate(300 90)"><path d="${pickShape}" fill="#e8b765" stroke="#a87829" stroke-width="2"/></g></g>${caption('手上下来回摆，穿过琴弦')}`, '手上下来回摆动，穿过琴弦'),
 
-  hold: () => scene(`<g class="an-hold" filter="url(#an-shadow)">
+  // focus：这一页要看的重点。leg 右腿托住琴腰，tilt 琴头抬高，arm 右小臂搭在琴身上，string6 最上面是第 6 弦
+  hold: (focus = 'tilt') => scene(`${focus === 'leg' ? '<g><rect x="70" y="150" width="300" height="46" rx="23" fill="#3d4d68"/><rect x="70" y="150" width="300" height="12" rx="6" fill="#55688a" opacity=".6"/><text class="an-sym" x="330" y="181" text-anchor="end">右腿</text></g>' : ''}<g class="an-hold${focus === 'tilt' ? '' : ' an-still'}" filter="url(#an-shadow)">
     <path d="M250 86 L548 26 L553 50 L256 124 Z" fill="url(#an-wood)"/>
     ${[0, 1, 2, 3, 4].map(i => `<rect x="${306 + i * 48}" y="${74 - i * 9.7}" width="4" height="39" fill="url(#an-fret)" transform="rotate(-12 ${306 + i * 48} ${94 - i * 9.7})"/>`).join('')}
     <path d="M544 16 L592 6 L596 52 L552 58 Z" fill="#3a2414"/>
@@ -97,14 +98,19 @@ const ANIMS = {
     <path d="M58 122 C52 76 108 52 158 74 C182 52 236 58 254 92 C268 132 236 176 188 170 C146 208 66 180 58 122 Z" fill="url(#an-top)" stroke="#5b3518" stroke-width="4"/>
     <circle cx="182" cy="116" r="30" fill="#1a0f07"/><circle cx="182" cy="116" r="37" fill="none" stroke="#6b4426" stroke-width="5"/>
     <rect x="88" y="104" width="46" height="13" rx="4" fill="#2a180c" transform="rotate(-12 111 110)"/>
-    ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="${112 + i * 1}" y1="${98 + i * 3}" x2="580" y2="${14 + i * 5}" stroke="#ece6d6" stroke-width=".9" opacity=".75"/>`).join('')}
-  </g>${caption('琴身贴住身体，琴头稍微抬高')}`, '抱琴姿势：琴头略高于琴身'),
+    ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="${112 + i * 1}" y1="${98 + i * 3}" x2="580" y2="${14 + i * 5}" stroke="${focus === 'string6' && i === 0 ? '#ffd98f' : '#ece6d6'}" stroke-width="${focus === 'string6' && i === 0 ? 3.2 : .9}" opacity="${focus === 'string6' && i === 0 ? 1 : .75}"/>`).join('')}
+    ${focus === 'string6' ? '<text class="an-sym" x="330" y="38" text-anchor="middle">最上面：第 6 弦，最粗</text>' : ''}
+    ${focus === 'arm' ? '<g><path d="M-10 6 L34 -14 L176 78 L150 112 Z" fill="url(#an-skin)" stroke="#8a5a3c" stroke-width="2"/><ellipse cx="170" cy="100" rx="26" ry="17" fill="url(#an-skin)" stroke="#8a5a3c" stroke-width="2" transform="rotate(32 170 100)"/><text class="an-sym" x="122" y="26">右小臂</text></g>' : ''}
+  </g>${focus === 'tilt' ? '<g><path d="M520 118 V78 M508 92 L520 76 L532 92" fill="none" stroke="#ffd98f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text class="an-sym" x="520" y="146" text-anchor="middle">琴头抬高</text></g>' : ''}${caption('抱琴')}`, '抱琴姿势'),
 
-  tuner: () => scene(`<g filter="url(#an-shadow)"><rect x="170" y="14" width="260" height="168" rx="24" fill="#16181b" stroke="#3b3e44" stroke-width="3"/>
+  // focus：low 指针停在偏低，both 左右摆（偏低 / 偏高），fix 从偏低拧到正中，drift 从正中慢慢松下去，D 屏幕显示 D，默认是摆几下停在正中
+  tuner: (focus = 'ok') => scene(`<g filter="url(#an-shadow)"><rect x="170" y="14" width="260" height="168" rx="24" fill="#16181b" stroke="#3b3e44" stroke-width="3"/>
     <rect x="186" y="30" width="228" height="136" rx="14" class="an-screen"/></g>
-    <text class="an-letter" x="300" y="146">E</text>
+    <text class="an-letter" x="300" y="146">${focus === 'D' ? 'D' : 'E'}</text>
+    ${['low', 'both', 'fix', 'drift'].includes(focus) ? '<text class="an-side" x="212" y="58">偏低</text>' : ''}${focus === 'both' ? '<text class="an-side" x="388" y="58">偏高</text>' : ''}
+    ${focus === 'fix' ? '<text class="an-hint" x="300" y="208">拧紧一点 → 指针回到正中</text>' : focus === 'drift' ? '<text class="an-hint" x="300" y="208">放着不管，弦会慢慢变松</text>' : focus === 'D' ? '<text class="an-hint" x="300" y="208">第 6 弦从 E 调到 D</text>' : ''}
     ${Array.from({ length: 21 }, (_, i) => { const a = (-60 + i * 6) * Math.PI / 180; const r1 = i === 10 ? 66 : 76; return `<line class="an-tick${i === 10 ? ' an-tick-c' : ''}" x1="${300 + Math.sin(a) * r1}" y1="${150 - Math.cos(a) * r1}" x2="${300 + Math.sin(a) * 88}" y2="${150 - Math.cos(a) * 88}"/>`; }).join('')}
-    <g class="an-needle"><path d="M297 150 L300 66 L303 150 Z" fill="#ffd98f"/></g>${caption('拧到指针停在正中间，就准了')}`, '调音表指针摆到正中间'),
+    <g class="an-needle${focus === 'ok' || focus === 'D' ? '' : ` an-needle-${focus}`}"><path d="M297 150 L300 66 L303 150 Z" fill="#ffd98f"/></g>${caption('拧到指针停在正中间，就准了')}`, '调音表指针摆到正中间'),
 
   beat: () => scene(`<g filter="url(#an-shadow)"><path d="M250 186 L276 18 L324 18 L350 186 Z" fill="url(#an-top)" stroke="#5b3518" stroke-width="3"/><path d="M272 170 L286 34 L314 34 L328 170 Z" fill="#20130a"/></g>
     <g class="an-pend"><rect x="297" y="40" width="6" height="128" fill="url(#an-fret)"/><rect x="287" y="72" width="26" height="22" rx="4" fill="#ffd98f"/></g>
@@ -136,4 +142,10 @@ const ANIMS = {
 };
 
 export const ANIM_NAMES = Object.keys(ANIMS);
-export const animation = name => `<div class="deck-anim">${ANIMS[name]()}</div>`;
+// 动画里原本各带一行固定说明，但同一个动画会用在讲不同事情的页上，图里的字就和页面对不上。
+// 现在默认不显示说明（页面自己有大字）；需要时由卡片传 caption。name 可以带重点，如 'hold:leg'。
+const CAPTION = /<g class="an-cap">.*?<\/g>/s;
+export function animation(spec, text) {
+  const [name, focus] = spec.split(':');
+  return `<div class="deck-anim">${ANIMS[name](focus).replace(CAPTION, text ? caption(text) : '')}</div>`;
+}

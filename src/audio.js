@@ -1,6 +1,7 @@
 import { GUITARS, loadInstrument } from './sampled-tone.js';
 import { pluckBuffer } from './guitar-tone.js';
 import { planRing } from './guitar-voice.js';
+import { buildEffects } from './guitar-fx.js';
 
 const MAX_RING = 4.5;
 const FREE_RING = 1.6;
@@ -30,17 +31,24 @@ export class Player {
     return this.playTimeline({ bpm, length, items, loop, countIn: 4, transposable: true, onFrame, onEnd });
   }
 
-  playExample(example, bpm, rate = 1) {
+  playExample(example, bpm, rate = 1, { onFrame, onEnd } = {}) {
     const items = (example.hits ?? []).map(at => ({ at, frequency: 700, duration: .06, volume: .12 }));
     for (const [i, notes] of (example.notes ?? []).entries()) {
       const at = example.beats?.[i] ?? i;
       for (const midi of notes) {
         items.push({ at, midi, beats: example.lengths?.[i] ?? .85, max: 4.5,
-          volume: example.accents?.includes(i) ? .14 : notes.length > 1 ? .045 : .095, type: 'steel', exact: Boolean(example.lengths) });
+          volume: example.accents?.includes(i) ? .14 : notes.length > 1 ? .045 : .095, type: 'steel', exact: Boolean(example.lengths),
+          // 推弦 / 回弦：{ at: 第几拍开始（相对这个音）, to: 推到的音, over: 用几拍推上去 }；揉弦：音的下标列表
+          slides: example.bends?.[i]?.map(bend => ({ beats: bend.at, midi: bend.to, glide: bend.over })), vibrato: example.vibrato?.includes(i),
+          // 效果器试听：fx 可以是一个或几个效果设置；fxOf[i] 指定第 i 个音用哪一个，-1 是不加效果（做「关 / 开」对比）
+          fx: !example.fx ? null : (example.fxOf?.[i] ?? 0) < 0 ? null : example.fxOf?.[i] ?? 0 });
       }
     }
-    const length = Math.max(...items.map(item => item.at), 0) + 1;
-    return this.playTimeline({ bpm, rate, length, items });
+    const specs = example.fx ? [example.fx].flat() : [];
+    const length = Math.max(...items.map(item => item.at), 0) + 1 + (specs.some(spec => spec.delay || spec.reverb) ? 1.5 : 0);
+    this.disposeEffects();
+    this.fxSpecs = { specs, bpm: bpm * rate };
+    return this.playTimeline({ bpm, rate, length, items, onFrame, onEnd });
   }
 
   async playTimeline({ bpm, rate = 1, length, items, loop = () => false, countIn = 0, transposable = false, onFrame, onEnd }) {
@@ -100,7 +108,7 @@ export class Player {
         if (!item.skip && when >= now - .08 && (!item.enabled || item.enabled())) {
           const start = Math.max(when, this.audio.currentTime + .002);
           if (item.type === 'steel') {
-            const node = this.guitarNote(start, item.midi + (transposable ? this.capo : 0), { ...this.ringOf(item, loop(), seconds), volume: item.volume, accent: item.accent, mute: item.mute, string: item.string, slides: item.slides?.map(slide => ({ time: slide.beats * seconds, midi: slide.midi + (transposable ? this.capo : 0) })) });
+            const node = this.guitarNote(start, item.midi + (transposable ? this.capo : 0), { ...this.ringOf(item, loop(), seconds), volume: item.volume, accent: item.accent, mute: item.mute, string: item.string, slides: item.slides?.map(slide => ({ time: slide.beats * seconds, glide: (slide.glide ?? 0) * seconds, midi: slide.midi + (transposable ? this.capo : 0) })), vibrato: item.vibrato, fx: item.fx });
             if (node) pending.push({ index: next, when: start, node });
             next++;
             continue;
@@ -229,7 +237,7 @@ export class Player {
   }
 
   /** 真实录音的一个吉他音：按音色库包络衰减，重音更亮，每一下略有差异 */
-  guitarNote(at, midi, { ring, release, volume, accent, mute = false, string = 2.5, slides = [] }) {
+  guitarNote(at, midi, { ring, release, volume, accent, mute = false, string = 2.5, slides = [], vibrato = false, fx = null }) {
     const sample = this.samples.steel?.find(zone => midi >= zone.low && midi <= zone.high);
     if (!sample || at < this.audio.currentTime) return;
     const humanize = 1 + (Math.random() - .5) * .14;
@@ -253,19 +261,43 @@ export class Player {
     for (const slide of slides) {
       const target = 2 ** ((slide.midi - sample.root) / 12);
       node.playbackRate.setValueAtTime(pitch, start + slide.time);
-      node.playbackRate.linearRampToValueAtTime(target, start + slide.time + SLIDE_SECONDS);
+      node.playbackRate.linearRampToValueAtTime(target, start + slide.time + Math.max(SLIDE_SECONDS, slide.glide ?? 0));
       pitch = target;
+    }
+    // 揉弦：音高在原音和略高一点之间来回，每秒五六次，起音后稍等一下再开始
+    let wobble = null;
+    if (vibrato) {
+      wobble = this.audio.createOscillator();
+      const depth = this.audio.createGain();
+      wobble.frequency.value = 5.5;
+      depth.gain.setValueAtTime(0, start);
+      depth.gain.linearRampToValueAtTime(pitch * .018, start + .35);
+      wobble.connect(depth).connect(node.playbackRate);
+      wobble.start(start);
+      wobble.stop(start + seconds + fade + .02);
     }
     // 低音弦略偏左、高音弦略偏右，像坐在琴前听
     const pan = this.audio.createStereoPanner();
     pan.pan.value = (2.5 - string) * .09;
-    node.connect(tone).connect(gain).connect(pan).connect(this.guitarBus());
+    node.connect(tone).connect(gain).connect(pan).connect(fx !== null && this.fxSpecs?.specs[fx] ? this.effectsInput(fx) : this.guitarBus());
     this.nodes.add(node);
-    node.onended = () => { node.disconnect(); tone.disconnect(); gain.disconnect(); pan.disconnect(); this.nodes.delete(node); };
+    node.onended = () => { wobble?.disconnect(); node.disconnect(); tone.disconnect(); gain.disconnect(); pan.disconnect(); this.nodes.delete(node); };
     node.startedAt = start;
     node.start(start, sample.offset);
     node.stop(start + seconds + fade + .02);
     return node;
+  }
+
+  /** 这次示范的效果链入口，第一次用到时才搭 */
+  effectsInput(index) {
+    this.effects ??= [];
+    this.effects[index] ??= buildEffects(this.audio, this.fxSpecs.specs[index], this.fxSpecs.bpm, this.guitarBus());
+    return this.effects[index].input;
+  }
+
+  disposeEffects() {
+    for (const chain of this.effects ?? []) chain?.dispose();
+    this.effects = null;
   }
 
   /** 所有吉他音的总线：一点房间混响让音连起来，压缩防止和弦叠加破音 */
@@ -325,6 +357,8 @@ export class Player {
     if (!this.naturalEnd) {
       for (const node of this.nodes) node.stop();
       this.nodes.clear();
+      // 延迟和混响的尾巴也一起掐掉
+      this.disposeEffects();
     }
   }
 }

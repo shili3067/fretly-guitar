@@ -48,7 +48,8 @@ export function songLessons(song, score, order) {
   if (song.track === 'sing') for (const id of ['spoken-rhythm', 'strum-groove', 'arpeggio']) need.add(id);
   if (song.track === 'strum' || f.strummed) for (const id of ['spoken-rhythm', 'strum-groove', 'palm-mute']) need.add(id);
   if (song.tier >= 6 || song.course === 'barre') need.add('barre');
-  if (song.tier >= 7) { need.add('performance'); need.add('emotion'); need.add('position2'); }
+  // 高把位的课只看谱面是否真的用到（上面的 f.high），不按星级硬加
+  if (song.tier >= 7) { need.add('performance'); need.add('emotion'); }
   for (const id of EXTRA[song.id] ?? []) need.add(id);
   return order.filter(id => need.has(id));
 }

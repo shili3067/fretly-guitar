@@ -1,28 +1,24 @@
 import { spokenCells } from './spoken-rhythm.js';
-import { chapters, studyLessons } from './study-courses.js';
+import { basicLeft, chapters, studyLessons, STAGES } from './study-courses.js';
 import { studyExamples } from './study-examples.js';
 import { chordDiagram, pickStrokeDiagram } from './views.js';
-import { timeLabel } from './records.js';
-import { figure } from './study-figures.js';
+import { icon } from './ui/icons.js';
+import { dayKey, timeLabel } from './records.js';
+import { dueReviews, firstReview, gradeReview } from './study-review.js';
+import { practiceFor, taskFor } from './study-tasks.js';
+import { figure, harmonicDiagram } from './study-figures.js';
 import { buildScenes } from './study-scenes.js';
 import { deckCards, studyCards } from './study-cards.js';
 import { closeDeck, mountDeck } from './components/StudyDeck.jsx';
 
 const DECK_BPM = 72;
 
+const quizzesOf = id => (studyCards[id] ?? []).flatMap(card => card.quiz ? [card.quiz] : []);
 const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const TEACH_MIN = 15;
 
-function harmonicDiagram() {
-  const fretX = fret => 28 + 470 * (1 - 2 ** (-fret / 12)) / .5;
-  return `<svg class="harmonic-diagram" viewBox="0 0 520 88" role="img" aria-label="在第 5、7、12 品的金属品丝正上方轻触">
-    <line x1="28" x2="498" y1="44" y2="44"/>
-    ${Array.from({ length: 12 }, (_, i) => `<line x1="${fretX(i + 1)}" x2="${fretX(i + 1)}" y1="25" y2="60"/>`).join('')}
-    ${[5, 7, 12].map(fret => `<circle cx="${fretX(fret)}" cy="44" r="7"/><text x="${fretX(fret)}" y="79">${fret} 品</text>`).join('')}
-  </svg>`;
-}
 
-export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, onSave, onPass, onDemo, onFilmDemo, onStopDemo, onSong, songsFor }) {
+export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, onSave, onPass, onDemo, onFilmDemo, onStopDemo, onSong, onPractice, songsFor }) {
   let film = null;
   let filmToken = 0;
   const closeFilm = () => { filmToken++; film?.destroy(); film = null; };
@@ -32,19 +28,115 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
   let lastTick = 0;
   let checkpoint = 0;
   let timer;
+  let activeStage = 'all';
   const compact = globalThis.matchMedia?.('(max-width:760px)').matches;
-  nav.innerHTML = chapters.map((chapter, i) => `<details ${i === 0 && !compact ? 'open' : ''}><summary>${chapter.title}</summary>
-    <div class="course-links">${chapter.lessons.map(lesson => `<button class="btn" data-course="${lesson.id}">
-      <span>${lesson.title}</span><small data-course-status></small></button>`).join('')}</div></details>`).join('');
+
+  // 构建初级、中级、高级、大师四个分段的导航（全部采用 SVG 图标）
+  const filterHtml = `
+    <div class="study-stage-filter" role="tablist" aria-label="课程阶段筛选">
+      <button type="button" class="stage-pill active" data-stage="all">全部</button>
+      ${STAGES.map(s => `<button type="button" class="stage-pill" data-stage="${s.id}">${icon(s.icon, { size: 12, cls: 'stage-icon' })} <span>${s.name}</span></button>`).join('')}
+    </div>
+  `;
+
+  const sectionsHtml = STAGES.map(stage => {
+    const stageChapters = chapters
+      .map((chapter, i) => ({ chapter, index: i }))
+      .filter(({ chapter }) => chapter.stage === stage.id);
+
+    const chapterListHtml = stageChapters.map(({ chapter, index: i }) => `
+      <details data-chapter-index="${i}" ${i === 0 && !compact ? 'open' : ''}>
+        <summary>
+          <span>${chapter.title}</span>
+          <small data-chapter-count></small>
+        </summary>
+        ${chapter.lessons[0]?.advanced ? '<p class="course-gate" data-gate-note hidden></p>' : ''}
+        <div class="course-links">
+          ${chapter.lessons.map(lesson => `
+            <button class="btn" data-course="${lesson.id}">
+              <span><b class="lesson-no">${lesson.no}</b>${lesson.title}</span>
+              <small data-course-status></small>
+            </button>
+          `).join('')}
+        </div>
+      </details>
+    `).join('');
+
+    return `
+      <div class="study-stage-section" data-stage="${stage.id}">
+        <div class="study-stage-header">
+          <span class="stage-name">${icon(stage.icon, { size: 13, cls: 'stage-icon' })} <span>${stage.name}阶段</span></span>
+          <small class="stage-stat" data-stage-stat="${stage.id}"></small>
+        </div>
+        <div class="study-stage-chapters">${chapterListHtml}</div>
+      </div>
+    `;
+  }).join('');
+
+  nav.innerHTML = `${filterHtml}<div class="study-stage-list">${sectionsHtml}</div>`;
+
+  const stagePills = Array.from(nav.querySelectorAll('.stage-pill'));
+  stagePills.forEach(pill => {
+    pill.onclick = () => {
+      activeStage = pill.dataset.stage;
+      stagePills.forEach(p => p.classList.toggle('active', p === pill));
+      nav.querySelectorAll('.study-stage-section').forEach(sec => {
+        sec.hidden = activeStage !== 'all' && sec.dataset.stage !== activeStage;
+      });
+    };
+  });
+
   const buttons = Array.from(nav.querySelectorAll('[data-course]'));
   for (const button of buttons) button.onclick = () => onSelect(button.dataset.course);
 
   function paint() {
+    nav.querySelectorAll('details[data-chapter-index]').forEach(details => {
+      const i = Number(details.dataset.chapterIndex);
+      const lessons = chapters[i].lessons;
+      const done = lessons.filter(lesson => progress[lesson.id]?.passed).length;
+      const count = details.querySelector('[data-chapter-count]');
+      // allowed() 已经包含总闸；开发模式下它直接放行，这里跟着放
+      const gated = lessons[0]?.advanced && basicLeft(progress) > 0 && !lessons.some(lesson => allowed(lesson));
+      details.classList.toggle('chapter-locked', gated);
+      count.innerHTML = gated ? icon('lock', { size: 11, cls: 'lock-icon' }) : done === lessons.length ? `${icon('check', { size: 11, cls: 'check-icon' })} 学完` : `${done}/${lessons.length}`;
+      count.classList.toggle('complete', !gated && done === lessons.length);
+      const note = details.querySelector('[data-gate-note]');
+      if (note) {
+        note.hidden = !gated;
+        note.innerHTML = `${icon('lock', { size: 12, cls: 'lock-icon' })} 学完初级课后解锁 · 还差 ${basicLeft(progress)} 节`;
+      }
+      for (const button of details.querySelectorAll('[data-course]')) button.hidden = gated;
+    });
+
+    // 统计初级、中级、高级、大师四个阶段各自完成进度
+    STAGES.forEach(stage => {
+      const stageChapters = chapters.filter(c => c.stage === stage.id);
+      const total = stageChapters.reduce((acc, c) => acc + c.lessons.length, 0);
+      const done = stageChapters.reduce((acc, c) => acc + c.lessons.filter(l => progress[l.id]?.passed).length, 0);
+      const statEl = nav.querySelector(`[data-stage-stat="${stage.id}"]`);
+      if (statEl) {
+        statEl.textContent = `${done}/${total} 节`;
+        statEl.classList.toggle('complete', done === total && total > 0);
+      }
+    });
+
     for (const button of buttons) {
       const id = button.dataset.course;
       const lesson = studyLessons.find(item => item.id === id);
       const state = progress[id] ?? {};
-      button.querySelector('small').textContent = state.passed ? '✓' : allowed(lesson) ? `${lesson.minutes} 分钟` : '锁定';
+      const isPassed = Boolean(state.passed);
+      const isAllowed = allowed(lesson);
+      const isLocked = !isPassed && !isAllowed;
+      button.classList.toggle('passed', isPassed);
+      button.classList.toggle('locked', isLocked);
+      const statusEl = button.querySelector('small');
+      if (isPassed) {
+        statusEl.innerHTML = `${icon('check', { size: 11, cls: 'check-icon' })} 学完`;
+      } else if (isAllowed) {
+        statusEl.textContent = `${lesson.minutes} 分钟`;
+      } else {
+        statusEl.innerHTML = `${icon('lock', { size: 11, cls: 'lock-icon' })} 锁定`;
+      }
       if (id === selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
@@ -172,26 +264,42 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
     const example = studyExamples[id];
     const chapter = chapters.find(item => item.lessons.includes(lesson));
     const button = buttons.find(item => item.dataset.course === id);
-    button.closest('details').open = true;
+    if (button) {
+      const details = button.closest('details');
+      if (details) details.open = true;
+      if (activeStage !== 'all' && chapter && chapter.stage !== activeStage) {
+        activeStage = 'all';
+        stagePills.forEach(p => p.classList.toggle('active', p.dataset.stage === 'all'));
+        nav.querySelectorAll('.study-stage-section').forEach(sec => sec.hidden = false);
+      }
+    }
     const minimum = Math.ceil(lesson.minutes / 2);
     const saved = progress[id] ?? {};
-    const head = `<div class="lesson-top"><div class="lesson-title"><p class="eyebrow">${chapter.title}</p><h2>${lesson.title}</h2></div>
+    const head = `<div class="lesson-top"><div class="lesson-title"><p class="eyebrow">${chapter.title}</p><h2><b class="lesson-no">${lesson.no}</b>${lesson.title}</h2></div>
       <div class="lesson-duration"><button class="btn btn-sm btn-outline-light" data-study-time>开始学习</button><small data-course-state></small><output data-course-time></output><small>/ ${lesson.minutes} 分钟</small></div></div>`;
     if (!allowed(lesson)) {
       const pending = lesson.requires.filter(req => !progress[req]?.passed);
+      const left = lesson.advanced ? basicLeft(progress) : 0;
       root.innerHTML = `<div class="lesson-shell">${head}<div class="slides"><section class="slide">
-        <p class="slide-kicker">一句话</p><p class="hook">${lesson.hook}</p><p class="analogy"><span aria-hidden="true">💡</span> ${lesson.analogy}</p>
-        <p class="slide-kicker">🔒 先学这些</p><div class="choices">${pending.map(req => `<button class="btn btn-outline-light" data-prerequisite="${req}">${studyLessons.find(item => item.id === req).title}</button>`).join('')}</div>
+        <p class="slide-kicker">一句话</p><p class="hook">${lesson.hook}</p><p class="analogy">${lesson.analogy}</p>
+        ${left ? `<p class="slide-kicker">${icon('lock', { size: 13, cls: 'lock-icon' })} 进阶课</p><p>学完全部初级基础课（第 1–5 章）后解锁，还差 ${left} 节。</p>` : ''}${pending.length ? `<p class="slide-kicker">${icon('lock', { size: 13, cls: 'lock-icon' })} 先学这些</p>` : ''}<div class="choices">${pending.map(req => `<button class="btn btn-outline-light" data-prerequisite="${req}">${studyLessons.find(item => item.id === req).title}</button>`).join('')}</div>
         </section></div></div>`;
       for (const link of root.querySelectorAll('[data-prerequisite]')) link.onclick = () => onSelect(link.dataset.prerequisite);
       paint();
       return;
     }
     if (studyCards[id]) {
+      // 这节课的完成状态在结束页才写入，所以判断下一节时把它算作已通过
+      const nextLesson = studyLessons.slice(studyLessons.indexOf(lesson) + 1)
+        .find(item => allowed(item) || item.requires.every(req => req === id || progress[req]?.passed));
       turn = mountDeck(root, { lesson, cards: deckCards(lesson), saved: progress[id] ??= {}, chordDiagram, figure, onSong: lesson.song ? () => onSong?.(lesson.song) : null, usedIn: songsFor?.(id) ?? [],
-        onSound: sound => onFilmDemo(sound, DECK_BPM), onStop: onStopDemo,
+        next: nextLesson, onNext: () => nextLesson && onSelect(nextLesson.id),
+        onSound: (sound, follow) => onFilmDemo(sound, DECK_BPM, follow), onStop: onStopDemo, task: taskFor(id),
+        practice: practiceFor(id), onPractice: () => onPractice?.(practiceFor(id).slot),
+        warmups: dueReviews(progress, studyLessons, quizzesOf, dayKey(), { exclude: id }),
+        onReviewed: (reviewed, correct) => { progress[reviewed].review = gradeReview(progress[reviewed].review, correct, dayKey()); onSave(); },
         onPage: card => { progress[id].card = card; onSave(); },
-        onDone: () => { if (!progress[id].passed) { progress[id].passed = true; onPass(id); onSave(); paint(); } } });
+        onDone: () => { if (!progress[id].passed) { progress[id].passed = true; progress[id].review = firstReview(dayKey()); onPass(id); onSave(); paint(); } } });
       begin(id);
       paint();
       return;

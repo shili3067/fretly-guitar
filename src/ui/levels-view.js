@@ -18,11 +18,13 @@ export function renderChip({ total, tracks }) {
 }
 
 /** 侧栏：六条技能线的小圆环 */
+// 技能环下面的两字名，窄侧栏放得下
+const SHORT = { strum: '扫弦', finger: '指弹', sing: '弹唱', theory: '乐理', fretboard: '爬格', ap: '音感' };
 export function renderSkillStrip(root, { tracks }) {
   root.innerHTML = tracks.map(track =>
     `<button class="skill" data-track="${track.id}" style="--track:${track.color}" title="${track.name} Lv.${track.level}${track.blockedBy === 'gate' ? ' · 可考核' : ''}">
       ${ring(track.id, track.level === 10 ? 1 : track.xpInto, { size: 38, color: track.color })}
-      <span>${track.level}</span>${track.blockedBy === 'gate' ? '<i class="dot"></i>' : ''}</button>`).join('');
+      <span>${SHORT[track.id] ?? track.name}</span><small>Lv.${track.level}</small>${track.blockedBy === 'gate' ? '<i class="dot"></i>' : ''}</button>`).join('');
 }
 
 /** 练习区标题旁：当前技能线 + 经验条 */
