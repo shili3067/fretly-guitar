@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="rawRedAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fda16f"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <radialGradient id="rawBg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#2a2228"/>
+      <stop offset="100%" stop-color="#14151e"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="120" height="120" rx="28" fill="url(#rawBg)" stroke="#3f2e38" stroke-width="1.5"/>
+
+  <!-- 极简朋克符号：数字 1 与三重脉冲同心圆 (1-0-0-0) -->
+  <g transform="translate(60, 60)">
+    <!-- 垂直 1 骨柱 -->
+    <rect x="-24" y="-28" width="6" height="56" rx="3" fill="#ffffff"/>
+
+    <!-- 三重展开的同心动力环 (0 - 0 - 0) -->
+    <circle cx="12" cy="0" r="12" fill="none" stroke="url(#rawRedAmber)" stroke-width="3"/>
+    <circle cx="12" cy="0" r="20" fill="none" stroke="url(#rawRedAmber)" stroke-width="2.5" stroke-dasharray="6 3"/>
+    <circle cx="12" cy="0" r="28" fill="none" stroke="url(#rawRedAmber)" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+    <!-- 中心能量点 -->
+    <circle cx="12" cy="0" r="3.5" fill="#fda16f"/>
+  </g>
+</svg>

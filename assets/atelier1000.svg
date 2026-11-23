@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="atGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eed59b"/>
+      <stop offset="100%" stop-color="#fda16f"/>
+    </linearGradient>
+    <radialGradient id="atBg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#252438"/>
+      <stop offset="100%" stop-color="#14151e"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="120" height="120" rx="28" fill="url(#atBg)" stroke="#32354a" stroke-width="1.5"/>
+
+  <!-- 六角星芒与工坊多面体：象征 吉他、演武、摄影、香味、审美、穿搭 6大核心模块交汇于中心 -->
+  <g transform="translate(60, 60)">
+    <!-- 六角外框 -->
+    <polygon points="0,-34 29.4,-17 29.4,17 0,34 -29.4,17 -29.4,-17" fill="none" stroke="#41445d" stroke-width="1.8"/>
+
+    <!-- 内部交织向心光线 -->
+    <line x1="0" y1="-34" x2="0" y2="34" stroke="url(#atGold)" stroke-width="2" opacity="0.4"/>
+    <line x1="-29.4" y1="-17" x2="29.4" y2="17" stroke="url(#atGold)" stroke-width="2" opacity="0.4"/>
+    <line x1="-29.4" y1="17" x2="29.4" y2="-17" stroke="url(#atGold)" stroke-width="2" opacity="0.4"/>
+
+    <!-- 内部菱形琢面 (Atelier Facet) -->
+    <polygon points="0,-22 19,0 0,22 -19,0" fill="rgba(177, 154, 245, 0.15)" stroke="url(#atGold)" stroke-width="2.5"/>
+
+    <!-- 中心璀璨金核 (The 1000h Core) -->
+    <circle cx="0" cy="0" r="4.5" fill="#eed59b"/>
+  </g>
+</svg>
