@@ -1,0 +1,144 @@
+.fit-course {
+  --lesson-line: #33465a;
+  --lesson-plate: #101d2b;
+  --lesson-ink: #edf2f7;
+  --lesson-muted: #adbed0;
+  --lesson-accent: #ffc76e;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(190px, 264px) minmax(0, 1fr);
+  color: var(--lesson-ink);
+  overflow: clip;
+}
+.fit-course-sidebar, .fit-course-reader {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.fit-course-sidebar {
+  padding: 16px 10px;
+  background: #0e1623;
+  border-right: 1px solid var(--lesson-line);
+}
+.fit-course-sidebar > h2 {
+  margin: 0 6px 13px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fit-course-reader { padding: clamp(10px, 2.5vw, 36px); }
+.fit-course-lesson { max-width: 940px; margin-inline: auto; }
+.fit-course-lesson h2 { font-size: clamp(21px, 2vw, 27px); margin: 0 0 6px; }
+.fit-course small { color: var(--lesson-muted); }
+.fit-course button:disabled { opacity: .6; }
+.fit-course :focus-visible { outline: 2px solid var(--lesson-accent); outline-offset: -2px; }
+.fit-course-outline, .fit-course-track { display: grid; gap: 4px; }
+.fit-course-outline button:not(.course-link-btn) {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  justify-content: space-between;
+  width: 100%;
+  text-align: start;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 6px;
+  background: transparent;
+}
+.fit-course-outline button:hover { background-color: #172434; }
+.fit-course-outline .fit-course-track-button {
+  background-color: #172434;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fit-course-outline .fit-course-track-button[aria-expanded="true"] {
+  background-color: #29261f;
+  color: var(--lesson-accent);
+}
+.fit-course-outline button[aria-expanded] > span > i {
+  font-style: normal;
+  display: inline-block;
+  margin-right: 5px;
+  color: var(--lesson-muted);
+}
+.fit-course-outline button[aria-expanded="true"] > span > i { transform: rotate(90deg); }
+.fit-course-stage { padding: 5px 0 6px 6px; }
+.fit-course-stage h3 { font-size: 12px; color: var(--lesson-muted); margin: 5px 6px; }
+.fit-course-outline small { flex-shrink: 0; font-size: 11px; font-variant-numeric: tabular-nums; }
+.fit-course-chapter > button { font-size: 13px; }
+.fit-course-chapter-lessons:not([hidden]) {
+  display: grid;
+  gap: 2px;
+  margin-inline-start: 8px;
+  padding-inline-start: 4px;
+  border-inline-start: 1px solid var(--lesson-line);
+}
+.fit-course-chapter-lessons button { font-size: 13px; }
+.fit-course-outline button[aria-current] { color: var(--lesson-accent); background: #29261f; border-color: #705c3b; }
+.fit-reference-menu { display: grid; gap: 4px; padding-top: 5px; }
+.fit-course-pagination { display: flex; justify-content: space-between; gap: 8px; }
+.fit-course :is(.fit-course-pagination, .fit-diagram-controls, .fit-diagram-points) button {
+  padding: 6px 10px;
+  border: 1px solid var(--lesson-line);
+  border-radius: 6px;
+  color: var(--lesson-ink);
+  background: #172434;
+}
+.fit-course .fit-diagram-points button[aria-pressed="true"] { color: var(--lesson-accent); border-color: #8c744a; }
+.fit-course-lesson { padding: clamp(12px, 2vw, 24px); border: 1px solid var(--lesson-line); border-radius: 10px; background: #111a27; }
+.fit-course-lesson section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--lesson-line); }
+.fit-course-lesson h3 { font-size: 18px; }
+.fit-course-lesson h4 { font-size: 15px; color: var(--lesson-accent); }
+.fit-course-lesson p { max-width: 70ch; line-height: 1.65; }
+.fit-course-concept { color: var(--lesson-muted); }
+.fit-course-standard { padding: 8px; border-inline-start: 2px solid #76dace; background: #172434; }
+.fit-course-standard strong { display: block; }
+.fit-course-note { display: grid; gap: 4px; margin-block: 10px; }
+.fit-course-note textarea { width: 100%; border: 1px solid var(--lesson-line); border-radius: 6px; background: var(--lesson-plate); color: inherit; padding: 8px; }
+.fit-course-check { display: block; }
+.fit-course-footer, .fit-course-sources, .fit-course-pagination { margin-top: 12px; }
+.fit-course-sources a { color: #9dd3f4; }
+.fit-worked-example ol { padding-inline-start: 1.4em; max-width: 70ch; }
+.fit-worked-example li { padding-inline-start: 4px; margin-bottom: 8px; line-height: 1.65; }
+.fit-worked-example details {
+  background: var(--lesson-plate);
+  border-inline-start: 2px solid #76dace;
+  padding: 8px 12px;
+}
+.fit-worked-example summary { cursor: pointer; color: #9dd3f4; }
+.fit-worked-example details p { margin: 8px 0 0; }
+.fit-diagram {
+  margin: 16px 0;
+  padding: 0;
+  border: 1px solid var(--lesson-line);
+  border-radius: 10px;
+  background: var(--lesson-plate);
+}
+.fit-diagram-scroll { padding-bottom: clamp(70px, 28dvh, 185px); }
+.fit-diagram-plate { position: sticky; top: 0; padding: 12px; background: var(--lesson-plate); border-radius: inherit; }
+.fit-diagram figcaption { color: var(--lesson-accent); font-size: 16px; font-weight: 650; }
+.fit-diagram .fit-diagram-hint, .fit-diagram .fit-diagram-caption { font-size: 13px; color: var(--lesson-muted); margin: 4px 0; }
+.fit-diagram svg { display: block; width: 100%; height: clamp(150px, 46dvh, 360px); margin: 2px auto 7px; background: #142435; border-radius: 6px; }
+.fit-diagram-points, .fit-diagram-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fit-diagram-controls label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.fit-diagram-controls input { width: min(24vw, 180px); padding: 0; accent-color: var(--lesson-accent); }
+@media (max-width: 740px) {
+  .fit-course { grid-template-columns: minmax(130px, 30%) minmax(0, 1fr); }
+  .fit-course-sidebar { padding: 9px 5px; }
+  .fit-course-reader { padding: 8px; }
+}
+@media (max-width: 480px) {
+  .fit-course { grid-template-columns: 112px minmax(0, 1fr); }
+  .fit-course-stage { padding-inline-start: 2px; }
+  .fit-course-outline small { display: none; }
+  .fit-course-chapter-lessons:not([hidden]) { margin-inline-start: 2px; }
+  .fit-course-lesson { padding: 8px; overflow-wrap: anywhere; }
+  .fit-diagram-plate { padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .fit-diagram-scroll { padding-bottom: 0; } }
+
+.fit-diagram-hotspot { cursor: pointer; }
