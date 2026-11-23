@@ -35,7 +35,12 @@ export function createScoreLibrary(dir) {
       const file = path.join(folder(id), name);
       return fs.existsSync(file) ? fs.readFileSync(file) : null;
     },
-    save({ meta = {}, systems, bars, events }) {
+    systems(id) {
+      const base = folder(id);
+      return fs.readdirSync(base).filter(name => FILE.test(name)).sort()
+        .map(name => ({ name, svg: fs.readFileSync(path.join(base, name), 'utf8') }));
+    },
+    save({ meta = {}, systems, bars, events }, { preserveImportedAt = false } = {}) {
       if (!Array.isArray(systems) || !systems.length || !Array.isArray(bars) || !bars.length || !Array.isArray(events)) throw new Error('曲谱内容不完整');
       for (const system of systems) {
         if (!FILE.test(system.name) || typeof system.svg !== 'string' || !system.svg.startsWith('<svg') || /<script|on\w+=|javascript:/i.test(system.svg)) {
@@ -60,7 +65,7 @@ export function createScoreLibrary(dir) {
         source: String(meta.source ?? '').slice(0, 300),
         bars: bars.length,
         notes: events.length,
-        importedAt: Date.now(),
+        importedAt: preserveImportedAt && Number.isSafeInteger(meta.importedAt) ? meta.importedAt : Date.now(),
       };
       fs.writeFileSync(path.join(base, 'meta.json'), JSON.stringify(clean));
       fs.writeFileSync(path.join(base, 'bars.json'), JSON.stringify(bars));

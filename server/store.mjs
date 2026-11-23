@@ -16,11 +16,11 @@ function writeAtomic(file, text) {
   fs.renameSync(tmp, file);
 }
 
-export function createStore(dir, { now = () => Date.now() } = {}) {
+export function createStore(dir, { now = () => Date.now(), persistence } = {}) {
   const snapDir = path.join(dir, 'snapshots');
   fs.mkdirSync(snapDir, { recursive: true });
   const file = path.join(dir, 'state.json');
-  let current = readJson(file) ?? { updatedAt: 0, state: null };
+  let current = persistence?.get() ?? readJson(file) ?? { updatedAt: 0, state: null };
 
   const list = () => fs.readdirSync(snapDir).filter(name => /^\d+\.json$/.test(name))
     .map(name => Number(name.slice(0, -5))).sort((a, b) => b - a);
@@ -33,13 +33,16 @@ export function createStore(dir, { now = () => Date.now() } = {}) {
         throw new Error('存档格式不对');
       }
       if (updatedAt <= current.updatedAt) return { accepted: false, current };
-      current = { updatedAt, state };
-      const body = JSON.stringify(current);
-      writeAtomic(file, body);
+      const next = { updatedAt, state };
+      if (persistence) current = persistence.put(next) ?? next;
+      else {
+        writeAtomic(file, JSON.stringify(next));
+        current = next;
+      }
       const snaps = list();
       const t = now();
       if (!snaps.length || t - snaps[0] >= SNAPSHOT_EVERY) {
-        writeAtomic(path.join(snapDir, `${t}.json`), body);
+        writeAtomic(path.join(snapDir, `${t}.json`), JSON.stringify(current));
         for (const old of [t, ...snaps].slice(SNAPSHOT_KEEP)) fs.rmSync(path.join(snapDir, `${old}.json`), { force: true });
       }
       return { accepted: true, current };

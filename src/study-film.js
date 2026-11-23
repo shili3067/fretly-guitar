@@ -2,11 +2,12 @@
 // 声音由播放进度驱动：节奏和吉他示范用练习区同一套采样。
 import { createElement as h, createRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Player } from '@remotion/player';
 import { FILM_BPM, FILM_FPS, filmLength, sceneAt } from './study-scenes.js';
 
 const KICKER = { hook: '一句话', analogy: '💡 打个比方', explain: '📖 讲明白', listen: '🎧 听一听', why: '🎯 学会能干嘛' };
+const fill = { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column' };
 
 function useEntrance() {
   const frame = useCurrentFrame();
@@ -30,7 +31,7 @@ function Timeline({ timeline }) {
 
 function Scene({ scene }) {
   const style = useEntrance();
-  return h(AbsoluteFill, { className: `film-scene film-${scene.kind}` },
+  return h('div', { className: `film-scene film-${scene.kind}`, style: fill },
     h('div', { style },
       h('p', { className: 'film-kicker' }, KICKER[scene.kind]),
       scene.text ? h('p', { className: 'film-text' }, scene.text) : null,
@@ -39,11 +40,11 @@ function Scene({ scene }) {
 }
 
 function Film({ scenes }) {
-  return h(AbsoluteFill, { className: 'film-root' },
+  return h('div', { className: 'film-root', style: fill },
     scenes.map((scene, i) => h(Sequence, { key: i, from: scene.from, durationInFrames: scene.frames }, h(Scene, { scene }))));
 }
 
-export function mountFilm(host, { scenes, onDemo, onStopDemo }) {
+export function mountFilm(host, { scenes, onDemo = () => {}, onStopDemo = () => {} }) {
   host.innerHTML = '<div class="film-player"></div><div class="film-bar"><div class="film-chips"></div></div>';
   const ref = createRef();
   const root = createRoot(host.querySelector('.film-player'));

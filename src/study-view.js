@@ -157,7 +157,11 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
     if (!current) return;
     const now = performance.now();
     const state = progress[current] ??= {};
-    state.ms = (state.ms ?? 0) + Math.min(now - lastTick, 400);
+    const elapsed = Math.min(now - lastTick, 400);
+    state.ms = (state.ms ?? 0) + elapsed;
+    const day = dayKey();
+    const daily = state.daily ??= {};
+    daily[day] = (daily[day] ?? 0) + elapsed;
     lastTick = now;
     paint();
     if (now - checkpoint >= 1000) { checkpoint = now; onSave(); }

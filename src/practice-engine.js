@@ -26,6 +26,8 @@ import { Mic } from './mic/mic.js';
 import { loadImported } from './import/library.js';
 import { songLessons } from './song-path.js';
 import { expectedBeats, nearest, scoreCycle } from './progress/timing.js';
+import { minute, reachedMilestoneHours } from './learning-milestones.js';
+import { celebrateMilestone } from './milestone-celebration.js';
 
 const $ = id => document.getElementById(id);
 const player = new Player();
@@ -263,7 +265,23 @@ const planFor = slot => todayPlan().find(item => item.slot === slot);
 const target = () => (planFor(slotOf(index))?.minutes ?? 5) * 60_000;
 const elapsed = () => times[slotOf(index)] ?? 0;
 const completed = () => elapsed() >= target();
-const save = (options) => { if (!store.save(S, options)) setStatus('浏览器无法保存本次进度。'); };
+let otherSkillsMs = null;
+let reportedMilestone = null;
+function checkMilestone() {
+  if (otherSkillsMs === null) return;
+  const hours = reachedMilestoneHours(total() + studyTime() + otherSkillsMs);
+  if (reportedMilestone === hours) return;
+  reportedMilestone = hours;
+  celebrateMilestone(hours).catch(error => {
+    if (reportedMilestone === hours) reportedMilestone = null;
+    console.error(error);
+  });
+}
+
+const save = options => {
+  if (store.save(S, options)) checkMilestone();
+  else setStatus('浏览器无法保存本次进度。');
+};
 
 function clock() {
   const duration = elapsed();
@@ -1293,7 +1311,8 @@ $('importData').onchange = async event => {
 };
 $('fullscreen').onclick = async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
+    if (window.fretlyDesktop) await window.fretlyDesktop.toggleFullscreen();
+    else if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch { setStatus('此窗口不支持全屏。'); }
 };
@@ -1414,7 +1433,13 @@ store.onStatus(online => {
 });
 refreshImported().then(() => refreshLevels()).catch(() => {});
 store.pull(loadedStamp, S).then(remote => {
-  if (!remote) return;
+  if (!remote) {
+    window.fretlyDesktop?.overview().then(({ skillLog }) => {
+      otherSkillsMs = skillLog.reduce((sum, entry) => sum + entry.minutes * minute, 0);
+      checkMilestone();
+    }).catch(console.error);
+    return;
+  }
   stop();
   store.replaceAndReload(remote);
 });
