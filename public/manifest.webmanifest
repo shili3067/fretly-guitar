@@ -1,10 +1,13 @@
 {
-  "name": "Fretly 练琴台",
-  "short_name": "Fretly",
+  "name": "1000 小时 · KiloHour",
+  "short_name": "1000 小时",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#141516",
   "theme_color": "#141516",
   "lang": "zh-CN",
-  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    { "src": "./kilohour.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }

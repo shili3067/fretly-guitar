@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#141516">
-  <link rel="icon" href="./assets/fretly.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/kilohour.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./assets/fretly.svg">
+  <link rel="apple-touch-icon" href="./assets/kilohour.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Fretly · 练琴台</title>
+  <title>1000 小时 · KiloHour</title>
   <!-- 样式表和脚本加载完之前，只显示这个启动画面。 -->
   <style>
     html, body { background: #141516; }
@@ -22,12 +22,24 @@
     #splash .splash-bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: inherit; background: #e8b765; animation: splash-slide 1s ease-in-out infinite alternate; }
     #splash p { margin: 0; color: #a6a7a4; font-size: 14px; font-weight: 400; }
     @keyframes splash-slide { from { transform: translateX(-20%); } to { transform: translateX(270%); } }
-    @media (prefers-reduced-motion: reduce) { #splash .splash-bar::after { animation: none; width: 100%; } }
+    html.desktop-app, .desktop-app #splash { background: #171820; }
+    .desktop-app #splash { transition-duration: .14s; }
+    .desktop-app #splash:not(.leaving) > * { animation: desktop-splash-content 0s .24s backwards; }
+    @keyframes desktop-splash-content { from { visibility: hidden; } to { visibility: visible; } }
+    .desktop-app #splash.leaving > * { visibility: hidden; }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .splash-bar::after { animation: none; width: 100%; }
+      .desktop-app #splash { transition-duration: .001s; }
+    }
   </style>
 </head>
 <body>
+  <script>
+    if (window.fretlyDesktop) document.documentElement.classList.add('desktop-app');
+    if (window.fretlyDesktop?.platform === 'darwin') document.documentElement.classList.add('desktop-mac');
+  </script>
   <div id="splash" role="status" aria-label="正在加载">
-    <div class="splash-brand"><img src="./assets/fretly.svg" alt="" width="42" height="42">Fretly<i>.</i></div>
+    <div class="splash-brand"><img src="./assets/kilohour.svg" alt="1000 小时" width="46" height="46">1000 小时<i>.</i></div>
     <div class="splash-bar"></div>
   </div>
   <div id="root"></div>
