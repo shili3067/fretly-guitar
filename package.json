@@ -1,8 +1,10 @@
 {
   "name": "fretly-guitar",
   "version": "0.1.0",
+  "description": "1000 小时桌面训练台",
   "private": true,
   "type": "module",
+  "main": "desktop/main.cjs",
   "packageManager": "pnpm@10.29.2",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -13,19 +15,33 @@
     "preview": "vite preview",
     "serve": "node server/index.mjs",
     "start": "./local.sh",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "electron": "npm run build && node desktop/launch.mjs",
+    "electron:dev": "npm run electron -- --dev",
+    "desktop": "npm run electron --",
+    "desktop:pack:mac": "npm run build && electron-builder --config desktop/electron-builder.json --mac",
+    "desktop:pack:win": "npm run build && electron-builder --config desktop/electron-builder.json --win zip --x64",
+    "desktop:pack:win:installer": "npm run build && electron-builder --config desktop/electron-builder.json --win nsis --x64"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  },w
   "dependencies": {
     "@coderline/alphatab": "^1.9.0",
     "@remotion/player": "4.0.541",
     "bootstrap": "5.3.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "remotion": "4.0.541"
+    "remotion": "4.0.541",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@coderline/alphatab-vite": "^1.9.0",
     "@vitejs/plugin-react": "^6.2.1",
+    "electron": "41.7.0",
+    "electron-builder": "26.11.1",
     "vite": "^8.3.6"
   }
 }

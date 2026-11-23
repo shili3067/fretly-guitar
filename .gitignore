@@ -4,6 +4,7 @@ __pycache__/
 node_modules/
 .pnpm-store/
 dist/
+release/
 .idea/
 data/
 .env

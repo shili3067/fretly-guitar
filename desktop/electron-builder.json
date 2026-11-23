@@ -1,0 +1,25 @@
+{
+  "appId": "app.fretly.hours1000",
+  "productName": "1000 小时",
+  "icon": "assets/kilohour.svg",
+  "directories": { "output": "release" },
+  "files": [
+    "dist/**/*",
+    "desktop/*.cjs",
+    "desktop/library-data.mjs",
+    "desktop/skills.json",
+    "server/store.mjs",
+    "server/scores.mjs",
+    "src/state.js",
+    "src/planner.js",
+    "!node_modules/**/*"
+  ],
+  "npmRebuild": false,
+  "artifactName": "1000-hours-${version}-${os}-${arch}.${ext}",
+  "mac": {
+    "target": ["dmg", "zip"],
+    "category": "public.app-category.education",
+    "extendInfo": { "NSMicrophoneUsageDescription": "用于在本机分析吉他练习的节奏。" }
+  },
+  "win": { "signAndEditExecutable": false }
+}
