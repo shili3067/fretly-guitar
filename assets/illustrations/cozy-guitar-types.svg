@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
+  <rect width="520" height="320" rx="22" fill="#f6efe2"/>
+  <circle cx="165" cy="175" r="78" fill="#e4b144" opacity="0.24"/>
+  <circle cx="355" cy="165" r="78" fill="#7a9b82" opacity="0.24"/>
+  <!-- 左：民谣钢弦吉他（较细琴颈+护板） -->
+  <g transform="translate(-10 0) rotate(-10 165 180)">
+    <rect x="157" y="54" width="16" height="96" rx="3" fill="#a76b3d" stroke="#1c1917" stroke-width="3.2"/>
+    <path d="M165 138 C196 138, 206 164, 195 184 C188 198, 191 208, 204 224 C220 246, 202 274, 165 274 C128 274, 110 246, 126 224 C139 208, 142 198, 135 184 C124 164, 134 138, 165 138 Z" fill="#c88d55" stroke="#1c1917" stroke-width="3.4"/>
+    <circle cx="165" cy="182" r="16" fill="#422c1d" stroke="#1c1917" stroke-width="2.8"/>
+    <path d="M180 176 C192 184, 194 202, 182 210" fill="#e4b144" stroke="#1c1917" stroke-width="2.6"/>
+  </g>
+  <!-- 右：古典尼龙弦吉他（宽指板+平头圆润） -->
+  <g transform="translate(15 0) rotate(10 355 180)">
+    <rect x="344" y="56" width="22" height="94" rx="3" fill="#8b552d" stroke="#1c1917" stroke-width="3.2"/>
+    <path d="M355 138 C384 138, 392 164, 383 184 C377 198, 380 208, 391 224 C405 246, 388 272, 355 272 C322 272, 305 246, 319 224 C330 208, 333 198, 327 184 C318 164, 326 138, 355 138 Z" fill="#e4b144" stroke="#1c1917" stroke-width="3.4"/>
+    <circle cx="355" cy="182" r="16" fill="#422c1d" stroke="#1c1917" stroke-width="2.8"/>
+  </g>
+  <!-- 飘出的音符 -->
+  <g stroke="#1c1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M254 96 L254 62 L272 58" fill="none"/>
+    <circle cx="248" cy="98" r="6" fill="#7a9b82"/>
+  </g>
+</svg>

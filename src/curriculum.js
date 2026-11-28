@@ -142,6 +142,11 @@ export const chordRhythmPatterns = [
   // 第四批：进阶 R 雷鬼与斯卡。
   { name: '雷鬼 · 2、4 拍切音', minutes: 0, course: 'skank', strokes: '· · ↓ · · · ↓ ·', accents: [2, 6], tip: '雷鬼慢，一小节数 1 2 3 4，只在 2、4 拍切一下，切完马上收住。', fresh: true },
   { name: '斯卡 · 反拍上扫', minutes: 0, course: 'ska-upstroke', strokes: '· ↑ · ↑ · ↑ · ↑', accents: [1, 3, 5, 7], tip: '拍头往下空挥，每个 & 往上切。手腕放松，靠回弹。', fresh: true },
+  { name: '三三二 · 扫弦重音', minutes: 0, strokes: '↓ ↑ ↓ ↑ ↓ ↑ ↓ ↑', accents: [0, 3, 6], tip: '八下均分，依次把第 1、4、7 下扫响。' },
+  { name: '尾拍加花', minutes: 0, strokes: '↓ · ↓ · ↓ · ↓ ↑', accents: [0, 6], tip: '前三拍各下一扫，第四拍补一个上扫。' },
+  { name: '断句 · 留第四拍', minutes: 0, strokes: '↓ ↑ ↓ · ↓ ↑ · ·', accents: [0, 4], tip: '第四拍整拍留空，手腕继续摆。' },
+  { name: '交错闷扫', minutes: 0, strokes: '↓ · × ↑ · ↑ × ·', accents: [2, 6], tip: '第二和第四拍闷扫，第三拍只在反拍出声。' },
+
 ];
 
 // 和弦节奏的四档：闷音只练节奏 → 单和弦 → 换和弦（下面各把位）→ 进歌曲（曲目跟练）。

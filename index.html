@@ -9,26 +9,189 @@
   <link rel="apple-touch-icon" href="./assets/kilohour.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>1000 小时 · KiloHour</title>
-  <!-- 样式表和脚本加载完之前，只显示这个启动画面。 -->
+  <!-- 样式表和脚本加载完之前，展示全屏沉浸式动态 SVG 启动舞台。 -->
   <style>
-    html, body { background: #141516; }
+    html, body { background: #12131a; margin: 0; }
     #root { display: contents; }
     html.booting #root { visibility: hidden; }
-    #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; background: #141516; color: #f1f0ea; font: 700 22px system-ui, sans-serif; transition: opacity .22s ease; }
-    #splash.leaving { opacity: 0; pointer-events: none; }
-    #splash .splash-brand { display: flex; align-items: center; gap: 9px; }
-    #splash .splash-brand i { color: #e8b765; font-style: normal; margin-left: -9px; }
-    #splash .splash-bar { width: 132px; height: 3px; overflow: hidden; border-radius: 99px; background: #303235; }
-    #splash .splash-bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: inherit; background: #e8b765; animation: splash-slide 1s ease-in-out infinite alternate; }
-    #splash p { margin: 0; color: #a6a7a4; font-size: 14px; font-weight: 400; }
-    @keyframes splash-slide { from { transform: translateX(-20%); } to { transform: translateX(270%); } }
-    html.desktop-app, .desktop-app #splash { background: #171820; }
-    .desktop-app #splash { transition-duration: .14s; }
-    .desktop-app #splash:not(.leaving) > * { animation: desktop-splash-content 0s .24s backwards; }
-    @keyframes desktop-splash-content { from { visibility: hidden; } to { visibility: visible; } }
-    .desktop-app #splash.leaving > * { visibility: hidden; }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      overflow: hidden;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 20px;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 45%, rgba(253, 161, 111, 0.11), transparent 62%),
+        radial-gradient(ellipse 90% 70% at 50% 60%, rgba(177, 154, 245, 0.09), transparent 72%),
+        #12131a;
+      color: #f1f0ea;
+      font: 700 22px system-ui, -apple-system, sans-serif;
+      transition: opacity .35s cubic-bezier(.22, 1, .36, 1), transform .35s cubic-bezier(.22, 1, .36, 1);
+    }
+    #splash.leaving {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    #splash .splash-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #splash .bg-ring-cw {
+      transform-origin: 800px 450px;
+      animation: splash-spin-cw 48s linear infinite;
+    }
+    #splash .bg-ring-ccw {
+      transform-origin: 800px 450px;
+      animation: splash-spin-ccw 34s linear infinite;
+    }
+    #splash .bg-wave-1 {
+      stroke-dasharray: 2200;
+      stroke-dashoffset: 2200;
+      animation: splash-wave-draw 1.8s cubic-bezier(.22, 1, .36, 1) forwards, splash-wave-breathe 5s ease-in-out 1.8s infinite alternate;
+    }
+    #splash .bg-wave-2 {
+      stroke-dasharray: 2200;
+      stroke-dashoffset: -2200;
+      animation: splash-wave-draw 2s cubic-bezier(.22, 1, .36, 1) .15s forwards, splash-wave-breathe 6.5s ease-in-out 2s infinite alternate-reverse;
+    }
+    #splash .bg-sweep {
+      transform-origin: 800px 450px;
+      animation: splash-spin-cw 12s linear infinite;
+    }
+    #splash .splash-hud-corner {
+      position: absolute;
+      font: 600 10.5px ui-monospace, SFMono-Regular, monospace;
+      letter-spacing: .2em;
+      color: rgba(238, 213, 155, 0.42);
+      pointer-events: none;
+    }
+    #splash .hud-tl { top: 26px; left: 32px; }
+    #splash .hud-tr { top: 26px; right: 32px; }
+    #splash .hud-bl { bottom: 26px; left: 32px; }
+    #splash .hud-br { bottom: 26px; right: 32px; }
+    .desktop-mac #splash .hud-tl { left: 88px; }
+
+    #splash .splash-center {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+    }
+    #splash .splash-svg {
+      width: clamp(138px, 16vw, 176px);
+      height: clamp(138px, 16vw, 176px);
+      overflow: visible;
+      filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.58));
+    }
+    #splash .splash-orbit-cw {
+      transform-origin: 60px 60px;
+      animation: splash-spin-cw 14s linear infinite;
+    }
+    #splash .splash-orbit-ccw {
+      transform-origin: 60px 60px;
+      animation: splash-spin-ccw 9s linear infinite;
+    }
+    #splash .splash-arc-draw {
+      stroke-dasharray: 210;
+      stroke-dashoffset: 210;
+      animation: splash-draw 1.15s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+    #splash .splash-prism-draw {
+      stroke-dasharray: 64;
+      stroke-dashoffset: 64;
+      animation: splash-draw-prism .8s cubic-bezier(.22, 1, .36, 1) .22s forwards;
+    }
+    #splash .splash-core-pulse {
+      transform-origin: 59px 62px;
+      animation: splash-pulse 2.2s ease-in-out infinite;
+    }
+    #splash .splash-brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    #splash .splash-title {
+      font-size: clamp(24px, 2.6vw, 32px);
+      font-weight: 800;
+      letter-spacing: .06em;
+      color: #f8f6f0;
+    }
+    #splash .splash-title i {
+      color: #fda16f;
+      font-style: normal;
+      margin-left: 2px;
+    }
+    #splash .splash-sub {
+      font: 600 11.5px ui-monospace, SFMono-Regular, monospace;
+      letter-spacing: .34em;
+      color: #9ba0b2;
+    }
+    #splash .splash-wave {
+      width: 172px;
+      height: 22px;
+    }
+    #splash .splash-wave rect {
+      fill: url(#spGrad);
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: splash-eq 1.05s ease-in-out infinite alternate;
+    }
+    #splash .splash-wave rect:nth-child(2) { animation-delay: .1s; }
+    #splash .splash-wave rect:nth-child(3) { animation-delay: .2s; }
+    #splash .splash-wave rect:nth-child(4) { animation-delay: .3s; }
+    #splash .splash-wave rect:nth-child(5) { animation-delay: .4s; }
+    #splash .splash-wave rect:nth-child(6) { animation-delay: .5s; }
+    #splash .splash-wave rect:nth-child(7) { animation-delay: .6s; }
+    #splash .splash-wave rect:nth-child(8) { animation-delay: .7s; }
+    #splash .splash-wave rect:nth-child(9) { animation-delay: .8s; }
+    #splash .splash-error {
+      margin: 4px 0 0;
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 500;
+      max-width: 380px;
+      text-align: center;
+    }
+    #splash .splash-retry {
+      margin-top: 4px;
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(253, 161, 111, 0.45);
+      background: rgba(253, 161, 111, 0.14);
+      color: #eed59b;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @keyframes splash-spin-cw { to { transform: rotate(360deg); } }
+    @keyframes splash-spin-ccw { to { transform: rotate(-360deg); } }
+    @keyframes splash-draw { to { stroke-dashoffset: 0; } }
+    @keyframes splash-draw-prism { to { stroke-dashoffset: 0; } }
+    @keyframes splash-wave-draw { to { stroke-dashoffset: 0; } }
+    @keyframes splash-wave-breathe {
+      0% { transform: translateY(-6px); opacity: .35; }
+      100% { transform: translateY(8px); opacity: .72; }
+    }
+    @keyframes splash-pulse {
+      0%, 100% { transform: scale(1); opacity: .95; }
+      50% { transform: scale(1.5); opacity: .45; }
+    }
+    @keyframes splash-eq {
+      0% { transform: scaleY(.3); opacity: .4; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+    html.desktop-app, .desktop-app #splash { background-color: #14151e; }
     @media (prefers-reduced-motion: reduce) {
-      #splash .splash-bar::after { animation: none; width: 100%; }
+      #splash * { animation: none !important; stroke-dashoffset: 0 !important; }
       .desktop-app #splash { transition-duration: .001s; }
     }
   </style>
@@ -37,10 +200,145 @@
   <script>
     if (window.fretlyDesktop) document.documentElement.classList.add('desktop-app');
     if (window.fretlyDesktop?.platform === 'darwin') document.documentElement.classList.add('desktop-mac');
+    window.__bootWatchdog = function (msg) {
+      var splash = document.getElementById('splash');
+      if (!splash || splash.dataset.failed) return;
+      splash.dataset.failed = '1';
+      var wave = splash.querySelector('.splash-wave');
+      if (wave) wave.remove();
+      var p = document.createElement('p');
+      p.className = 'splash-error';
+      p.textContent = msg || '启动超时，请点击重新加载。';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'splash-retry';
+      btn.textContent = '重新加载';
+      btn.onclick = function () { location.reload(); };
+      splash.querySelector('.splash-center')?.append(p, btn);
+    };
+    window.addEventListener('error', function (e) {
+      if (document.documentElement.classList.contains('booting')) {
+        window.__bootWatchdog('加载异常：' + (e.message || '脚本执行失败'));
+      }
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      if (document.documentElement.classList.contains('booting')) {
+        window.__bootWatchdog('启动异常：' + (e.reason?.message || e.reason || '未知错误'));
+      }
+    });
+    setTimeout(function () {
+      if (document.documentElement.classList.contains('booting')) {
+        window.__bootWatchdog('桌面模块初始化超时，请点击重新加载。');
+      }
+    }, 9000);
   </script>
   <div id="splash" role="status" aria-label="正在加载">
-    <div class="splash-brand"><img src="./assets/kilohour.svg" alt="1000 小时" width="46" height="46">1000 小时<i>.</i></div>
-    <div class="splash-bar"></div>
+    <!-- 全屏铺满的动态矢量宇宙舞台 -->
+    <svg class="splash-backdrop" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="bgWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#eed59b" stop-opacity="0"/>
+          <stop offset="28%" stop-color="#fda16f" stop-opacity="0.55"/>
+          <stop offset="52%" stop-color="#eed59b" stop-opacity="0.8"/>
+          <stop offset="76%" stop-color="#b19af5" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#b19af5" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="bgSweepGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fda16f" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#fda16f" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="bgDotGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+          <circle cx="24" cy="24" r="0.9" fill="rgba(255,255,255,0.08)"/>
+        </pattern>
+      </defs>
+
+      <!-- 极细微点阵坐标网格 -->
+      <rect width="1600" height="900" fill="url(#bgDotGrid)"/>
+
+      <!-- 贯穿全屏的共振声波弧线 -->
+      <path class="bg-wave-1" d="M 0 470 C 260 360, 460 560, 800 450 C 1140 340, 1340 540, 1600 430" fill="none" stroke="url(#bgWaveGrad)" stroke-width="1.6"/>
+      <path class="bg-wave-2" d="M 0 435 C 290 545, 510 340, 800 450 C 1090 560, 1310 355, 1600 465" fill="none" stroke="url(#bgWaveGrad)" stroke-width="1.2" opacity="0.7"/>
+      <path class="bg-wave-1" d="M 0 510 C 340 430, 580 510, 800 450 C 1020 390, 1260 490, 1600 400" fill="none" stroke="url(#bgWaveGrad)" stroke-width="0.9" opacity="0.45"/>
+
+      <!-- 放射状大尺寸时间刻度环 -->
+      <circle class="bg-ring-cw" cx="800" cy="450" r="240" fill="none" stroke="rgba(238, 213, 155, 0.14)" stroke-width="1.1" stroke-dasharray="3 12"/>
+      <circle class="bg-ring-ccw" cx="800" cy="450" r="360" fill="none" stroke="rgba(177, 154, 245, 0.12)" stroke-width="1" stroke-dasharray="16 24 4 24"/>
+      <circle class="bg-ring-cw" cx="800" cy="450" r="520" fill="none" stroke="rgba(253, 161, 111, 0.08)" stroke-width="1" stroke-dasharray="2 18"/>
+
+      <!-- 雷达扫描光扇 -->
+      <path class="bg-sweep" d="M 800 450 L 800 90 A 360 360 0 0 1 1120 280 Z" fill="url(#bgSweepGrad)" opacity="0.5"/>
+
+      <!-- 十字基准准星线 -->
+      <line x1="80" y1="450" x2="540" y2="450" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
+      <line x1="1060" y1="450" x2="1520" y2="450" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
+      <line x1="800" y1="40" x2="800" y2="200" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
+      <line x1="800" y1="700" x2="800" y2="860" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
+
+      <!-- 四角技术取景框 -->
+      <path d="M 36 64 L 36 36 L 64 36 M 1536 36 L 1564 36 L 1564 64 M 36 836 L 36 864 L 64 864 M 1536 864 L 1564 864 L 1564 836" fill="none" stroke="rgba(238, 213, 155, 0.25)" stroke-width="1.5"/>
+    </svg>
+
+    <span class="splash-hud-corner hud-tl">1000H // ATELIER</span>
+    <span class="splash-hud-corner hud-tr">SYSTEM READY</span>
+    <span class="splash-hud-corner hud-bl">MUSIC · BIOMECHANICS</span>
+    <span class="splash-hud-corner hud-br">KILOHOUR V0.1</span>
+
+    <!-- 中心棱镜与品牌核心 -->
+    <div class="splash-center">
+      <svg class="splash-svg" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="spGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#eed59b"/>
+            <stop offset="50%" stop-color="#fda16f"/>
+            <stop offset="100%" stop-color="#b19af5"/>
+          </linearGradient>
+          <radialGradient id="spBg" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#27293d"/>
+            <stop offset="100%" stop-color="#14151e"/>
+          </radialGradient>
+          <filter id="spGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2" result="b"/>
+            <feMerge>
+              <feMergeNode in="b"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <circle class="splash-orbit-cw" cx="60" cy="60" r="55" fill="none" stroke="url(#spGrad)" stroke-width="1.1" stroke-dasharray="4 7" opacity="0.45"/>
+        <path class="splash-orbit-ccw" d="M 60 11 A 49 49 0 0 1 109 60" fill="none" stroke="#fda16f" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+        <path class="splash-orbit-ccw" d="M 60 109 A 49 49 0 0 1 11 60" fill="none" stroke="#b19af5" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+
+        <rect x="18" y="18" width="84" height="84" rx="22" fill="url(#spBg)" stroke="#383c56" stroke-width="1.5"/>
+
+        <g transform="translate(60, 60)" filter="url(#spGlow)">
+          <path class="splash-arc-draw" d="M 18 -18 A 26 26 0 1 0 26 0" fill="none" stroke="url(#spGrad)" stroke-width="3.8" stroke-linecap="round"/>
+          <circle cx="18" cy="-18" r="3" fill="#eed59b"/>
+          <path class="splash-prism-draw" d="M -7 -16 L -7 16" fill="none" stroke="url(#spGrad)" stroke-width="3.8" stroke-linecap="round"/>
+          <path class="splash-prism-draw" d="M -5 1 L 10 -13" fill="none" stroke="url(#spGrad)" stroke-width="3.8" stroke-linecap="round"/>
+          <path class="splash-prism-draw" d="M -5 1 L 11 16" fill="none" stroke="url(#spGrad)" stroke-width="3.8" stroke-linecap="round"/>
+          <circle class="splash-core-pulse" cx="-1" cy="2" r="2.6" fill="#ffffff"/>
+        </g>
+      </svg>
+
+      <div class="splash-brand-text">
+        <div class="splash-title">1000 小时<i>.</i></div>
+        <div class="splash-sub">KILOHOUR STUDIO</div>
+      </div>
+
+      <svg class="splash-wave" viewBox="0 0 172 22" aria-hidden="true">
+        <rect x="16" y="6" width="4" height="10" rx="2"/>
+        <rect x="31" y="3" width="4" height="16" rx="2"/>
+        <rect x="46" y="5" width="4" height="12" rx="2"/>
+        <rect x="61" y="2" width="4" height="18" rx="2"/>
+        <rect x="76" y="4" width="4" height="14" rx="2"/>
+        <rect x="91" y="1" width="4" height="20" rx="2"/>
+        <rect x="106" y="4" width="4" height="14" rx="2"/>
+        <rect x="121" y="2" width="4" height="18" rx="2"/>
+        <rect x="136" y="5" width="4" height="12" rx="2"/>
+        <rect x="151" y="6" width="4" height="10" rx="2"/>
+      </svg>
+    </div>
   </div>
   <div id="root"></div>
   <script type="module" src="./src/main.jsx"></script>

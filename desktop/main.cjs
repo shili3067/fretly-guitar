@@ -10,10 +10,35 @@ const development = app.commandLine.hasSwitch('dev');
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const mediaTypes = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif' };
+const staticMimeTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.glb': 'model/gltf-binary',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.xml': 'application/xml; charset=utf-8',
+};
 protocol.registerSchemesAsPrivileged([{ scheme: 'fretly', privileges: {
   standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true,
 } }]);
-app.setName('1000 小时');
+app.setName('KiloHour');
+app.userAgentFallback = 'KiloHour/0.1.0';
 const alternateProfile = app.commandLine.hasSwitch('user-data-dir') ? app.getPath('userData') : null;
 app.setPath('userData', path.join(app.getPath('appData'), '1000-hours'));
 
@@ -115,15 +140,26 @@ async function handle(request) {
     if (route.startsWith('/api/')) return json(null, 404);
     const file = path.resolve(dist, '.' + decodeURIComponent(route === '/' ? '/index.html' : route));
     if (!contains(dist, file) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return json(null, 404);
-    return net.fetch(pathToFileURL(file).href);
+    const ext = path.extname(file).toLowerCase();
+    const contentType = staticMimeTypes[ext] || 'application/octet-stream';
+    return new Response(await fs.promises.readFile(file), {
+      status: 200,
+      headers: { 'content-type': contentType },
+    });
   } catch (error) {
     return json({ error: error.message }, 400);
   }
 }
 
 function openWindow() {
-  const iconPath = path.join(root, 'assets', 'kilohour.svg');
-  window = new BrowserWindow({ width: 1320, height: 900, minWidth: 720, minHeight: 560, backgroundColor: '#171820',
+  const iconPath = path.join(root, 'assets', 'kilohour-icon.png');
+  window = new BrowserWindow({
+    title: '1000 小时 · KiloHour',
+    width: 1320,
+    height: 900,
+    minWidth: 720,
+    minHeight: 560,
+    backgroundColor: '#171820',
     icon: iconPath,
     ...(process.platform === 'darwin' && {
       titleBarStyle: 'hidden',

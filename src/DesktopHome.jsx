@@ -78,7 +78,7 @@ function LearningFeedback({ totalMs, todayMs, todayTopics, streak, next, reached
   );
 }
 
-function MilestoneHistory({ milestones, next, skillLog }) {
+function MilestoneHistory({ milestones, next, skillLog, totalMs }) {
   const completedByDay = new Map();
   for (const entry of skillLog) {
     if (!entry.done) continue;
@@ -87,46 +87,119 @@ function MilestoneHistory({ milestones, next, skillLog }) {
     completedByDay.get(date).add(entry.task);
   }
 
+  const reachedCount = milestones.filter(m => m.reached).length;
+  const groups = [];
+  let pendingCheckpoints = [];
+  for (const stage of milestones) {
+    if (stage.label) {
+      if (pendingCheckpoints.length) {
+        groups.push({ kind: 'checkpoints', items: pendingCheckpoints });
+        pendingCheckpoints = [];
+      }
+      groups.push({ kind: 'major', stage });
+    } else {
+      pendingCheckpoints.push(stage);
+    }
+  }
+  if (pendingCheckpoints.length) groups.push({ kind: 'checkpoints', items: pendingCheckpoints });
+
+  const topicColorMap = {
+    '吉他': '#fda16f',
+    '香味实验室': '#b19af5',
+    '健身': '#75ccaa',
+    '摄影': '#e7889e',
+    '审美': '#79b9f5',
+    '穿搭': '#f2d16d',
+  };
+
   return (
     <section className="th-achievements" aria-labelledby="th-achievements-title">
-      <div className="th-stage-header">
-        <h2 id="th-achievements-title">阶段打卡</h2>
-        <small>用时从首条有日期的练习记录算起，含休息日</small>
+      <div className="th-stage-header th-achievements-head">
+        <div>
+          <h2 id="th-achievements-title">阶段打卡 · 千时征途</h2>
+          <small>用时从首条有日期的练习记录算起，含休息日 · 每个节点对应真实可验收能力</small>
+        </div>
+        <div className="th-achievements-summary">
+          <span className="th-ach-pill">已点亮 <strong>{reachedCount}</strong> / {milestones.length} 节点</span>
+          {next && <span className="th-ach-pill is-next">下一目标：<strong>{next.hours} 小时</strong>（{Math.min(99, Math.floor((totalMs / (next.hours * hour)) * 100))}%）</span>}
+        </div>
       </div>
+
       <ol className="th-achievement-list">
-        {milestones.map(stage => (
-          <li key={stage.hours} id={`th-milestone-${stage.hours}`}
-            className={`${stage.reached ? 'is-reached' : ''}${stage.label ? '' : ' th-checkpoint'}`}
-            aria-current={stage === next ? 'step' : undefined}>
-            {stage.icon ? (
+        {groups.map((group, idx) => {
+          if (group.kind === 'checkpoints') {
+            const groupReached = group.items.filter(c => c.reached).length;
+            return (
+              <li key={`cp-${idx}`} className="th-checkpoint-band">
+                <span className="th-achievement-dot" aria-hidden="true" />
+                <div className="th-checkpoint-strip" aria-label="过渡里程碑节点">
+                  <span className="th-cp-title">中间刻度（{groupReached}/{group.items.length}）</span>
+                  <div className="th-cp-chips">
+                    {group.items.map(cp => (
+                      <span
+                        key={cp.hours}
+                        id={`th-milestone-${cp.hours}`}
+                        className={`th-cp-chip${cp.reached ? ' is-reached' : ''}${cp === next ? ' is-next' : ''}`}
+                        title={cp.date ? `${cp.date} 达成` : cp === next ? '下一目标' : '待达成'}
+                      >
+                        {cp.hours}h{cp.reached ? ' ✓' : ''}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            );
+          }
+
+          const { stage } = group;
+          const isNext = stage === next;
+          const pct = stage.reached ? 100 : Math.min(99, Math.round((totalMs / (stage.hours * hour)) * 100));
+
+          return (
+            <li key={stage.hours} id={`th-milestone-${stage.hours}`}
+              className={`th-major-milestone ${stage.reached ? 'is-reached' : ''} ${isNext ? 'is-current-next' : ''}`}
+              aria-current={isNext ? 'step' : undefined}>
               <span className="th-achievement-icon" aria-hidden="true"
-                dangerouslySetInnerHTML={{ __html: icon(stage.icon, { size: 20 }) }} />
-            ) : <span className="th-achievement-dot" aria-hidden="true" />}
-            <div className="th-achievement-time">
-              <strong>{stage.hours} <span>小时</span></strong>
-              {stage.date ? (
-                <small><time dateTime={stage.date}>{stage.date}</time> · {stage.elapsedDays === 0 ? '当天达成' : `用时 ${stage.elapsedDays} 天`}</small>
-              ) : (
-                <small>{stage.reached ? '已达成 · 日期未记录' : stage === next ? '下一阶段' : '待达成'}</small>
-              )}
-            </div>
-            {stage.label && <div className="th-achievement-content">
-              <h3>{stage.label}</h3>
-              {stage.reference && <p className="th-achievement-reference">
-                {stage.reference.text}{' '}
-                <a href={stage.reference.url} target="_blank" rel="noreferrer">{stage.reference.source} ↗</a>
-              </p>}
-              {stage.takeaways && <dl aria-label="可练到的能力">
-                {stage.takeaways.map(([topic, detail]) => (
-                  <div key={topic}><dt>{topic}</dt><dd>{detail}</dd></div>
-                ))}
-              </dl>}
-              {stage.hours !== 1000 && completedByDay.has(stage.date) && <p className="th-achievement-record">
-                <strong>达成当天完成</strong> {[...completedByDay.get(stage.date)].join('、')}
-              </p>}
-            </div>}
-          </li>
-        ))}
+                dangerouslySetInnerHTML={{ __html: icon(stage.icon || 'sprout', { size: 20 }) }} />
+              <div className="th-achievement-time">
+                <strong>{stage.hours} <span>小时</span></strong>
+                {stage.date ? (
+                  <small className="th-time-done"><time dateTime={stage.date}>{stage.date}</time> · {stage.elapsedDays === 0 ? '当天达成' : `用时 ${stage.elapsedDays} 天`}</small>
+                ) : (
+                  <small className={isNext ? 'th-time-next' : ''}>
+                    {stage.reached ? '已达成 · 日期未记录' : isNext ? `冲刺中 · 已完成 ${pct}%` : '待解锁'}
+                  </small>
+                )}
+                {!stage.reached && (
+                  <progress className="th-meter th-stage-meter" max={stage.hours * hour} value={Math.min(totalMs, stage.hours * hour)} />
+                )}
+              </div>
+              <div className="th-achievement-content th-milestone-card">
+                <div className="th-milestone-card-head">
+                  <h3>{stage.label}</h3>
+                  <span className={`th-stage-status ${stage.reached ? 'done' : isNext ? 'active' : ''}`}>
+                    {stage.reached ? '已达成' : isNext ? '当前目标' : `${stage.hours}h`}
+                  </span>
+                </div>
+                {stage.reference && <p className="th-achievement-reference">
+                  {stage.reference.text}{' '}
+                  <a href={stage.reference.url} target="_blank" rel="noreferrer">{stage.reference.source} ↗</a>
+                </p>}
+                {stage.takeaways && <dl className="th-takeaway-grid" aria-label="可练到的能力">
+                  {stage.takeaways.map(([topic, detail]) => (
+                    <div key={topic} className="th-takeaway-item" style={{ '--t-color': topicColorMap[topic] || '#e8b765' }}>
+                      <dt><i aria-hidden="true" />{topic}</dt>
+                      <dd>{detail}</dd>
+                    </div>
+                  ))}
+                </dl>}
+                {stage.hours !== 1000 && completedByDay.has(stage.date) && <p className="th-achievement-record">
+                  <strong>达成当天完成</strong> {[...completedByDay.get(stage.date)].join('、')}
+                </p>}
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
@@ -157,7 +230,14 @@ export function DesktopHome({ destination }) {
 
   useLayoutEffect(() => {
     document.documentElement.classList.remove('booting');
-    document.getElementById('splash')?.remove();
+    const splash = document.getElementById('splash');
+    if (!splash) return undefined;
+    const hideTimer = setTimeout(() => {
+      splash.classList.add('leaving');
+      splash.addEventListener('transitionend', () => splash.remove(), { once: true });
+      setTimeout(() => splash.remove(), 380);
+    }, 950);
+    return () => clearTimeout(hideTimer);
   }, []);
 
   useEffect(() => {
@@ -343,14 +423,14 @@ export function DesktopHome({ destination }) {
         {library ? (
           <FitnessStudio
             records={skillRecords}
-            onLogTime={(minutes, task) => {
+            onLogTime={(minutes, task, note = '') => {
               run(async () => {
                 if (desktop?.addSkillSession) {
                   const entries = await desktop.addSkillSession({
                     skill: 'fitness',
                     task: task || '动作模式训练',
                     minutes,
-                    note: '',
+                    note,
                     done: true,
                   });
                   setLibrary(current => ({ ...current, skillLog: entries }));
@@ -552,7 +632,7 @@ export function DesktopHome({ destination }) {
         <section className="th-dashboard">
           <SkillCalendar topics={topics} activity={activity} today={now} streak={streak} />
         </section>
-        <MilestoneHistory milestones={milestones} next={nextMilestone} skillLog={skillLog} />
+        <MilestoneHistory milestones={milestones} next={nextMilestone} skillLog={skillLog} totalMs={totalMs} />
       </div>
       {error && <div className="th-error" role="alert">{error}<button onClick={() => setError('')}>关闭</button></div>}
     </main>

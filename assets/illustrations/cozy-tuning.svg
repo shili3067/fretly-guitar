@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
+  <rect width="520" height="320" rx="22" fill="#f6efe2"/>
+  <ellipse cx="260" cy="160" rx="135" ry="95" transform="rotate(-14 260 160)" fill="#7a9b82" opacity="0.2"/>
+  <!-- 琴头斜向构图 -->
+  <g transform="rotate(-16 250 170)">
+    <rect x="95" y="150" width="90" height="44" rx="4" fill="#a76b3d" stroke="#1c1917" stroke-width="3.6"/>
+    <path d="M185 142 L315 128 C326 127, 334 134, 334 146 L334 198 C334 210, 326 217, 315 216 L185 202 Z" fill="#c88d55" stroke="#1c1917" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- 弦钮（芥末黄） -->
+    <rect x="214" y="106" width="16" height="24" rx="6" fill="#e4b144" stroke="#1c1917" stroke-width="3"/>
+    <rect x="256" y="102" width="16" height="24" rx="6" fill="#e4b144" stroke="#1c1917" stroke-width="3"/>
+    <rect x="296" y="99" width="16" height="24" rx="6" fill="#e4b144" stroke="#1c1917" stroke-width="3"/>
+    <rect x="214" y="214" width="16" height="24" rx="6" fill="#e4b144" stroke="#1c1917" stroke-width="3"/>
+    <rect x="256" y="218" width="16" height="24" rx="6" fill="#e4b144" stroke="#1c1917" stroke-width="3"/>
+    <rect x="296" y="220" width="16" height="24" rx="6" fill="#e4b144" stroke="#1c1917" stroke-width="3"/>
+    <!-- 弦柱 -->
+    <circle cx="222" cy="154" r="6" fill="#f6efe2" stroke="#1c1917" stroke-width="2.5"/>
+    <circle cx="264" cy="154" r="6" fill="#f6efe2" stroke="#1c1917" stroke-width="2.5"/>
+    <circle cx="304" cy="154" r="6" fill="#f6efe2" stroke="#1c1917" stroke-width="2.5"/>
+    <line x1="95" y1="160" x2="222" y2="154" stroke="#1c1917" stroke-width="2"/>
+    <line x1="95" y1="172" x2="264" y2="154" stroke="#1c1917" stroke-width="2"/>
+    <line x1="95" y1="184" x2="304" y2="154" stroke="#1c1917" stroke-width="2"/>
+  </g>
+  <!-- 旋转箭头 + 音符 -->
+  <path d="M236 66 A 26 26 0 0 1 280 62" stroke="#1c1917" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M276 52 L284 63 L271 67" stroke="#1c1917" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#1c1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M396 124 L396 86 L418 80 L418 116" fill="none"/>
+    <circle cx="390" cy="126" r="6" fill="#e4b144"/>
+    <circle cx="412" cy="118" r="6" fill="#7a9b82"/>
+  </g>
+</svg>

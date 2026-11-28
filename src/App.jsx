@@ -7,13 +7,20 @@ import { TrainingMenu } from './components/shell/TrainingMenu.jsx';
 function reveal() {
   document.documentElement.classList.remove('booting');
   const splash = document.getElementById('splash');
+  if (!splash) return;
   splash.classList.add('leaving');
   splash.addEventListener('transitionend', () => splash.remove(), { once: true });
+  setTimeout(() => splash.remove(), 340);
 }
 
 function bootFailed() {
+  if (typeof window.__bootWatchdog === 'function') {
+    window.__bootWatchdog('加载失败，请刷新页面重试。');
+    return;
+  }
   const splash = document.getElementById('splash');
-  splash.querySelector('.splash-bar').remove();
+  if (!splash) return;
+  splash.querySelector('.splash-bar, .splash-wave')?.remove();
   splash.append(Object.assign(document.createElement('p'), { textContent: '加载失败，请刷新页面重试。' }));
 }
 

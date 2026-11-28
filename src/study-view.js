@@ -163,7 +163,8 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
     const daily = state.daily ??= {};
     daily[day] = (daily[day] ?? 0) + elapsed;
     lastTick = now;
-    paint();
+    const time = root.querySelector('[data-course-time]');
+    if (time) time.textContent = timeLabel(state.ms ?? 0);
     if (now - checkpoint >= 1000) { checkpoint = now; onSave(); }
   }
 

@@ -1,7 +1,7 @@
 {
   "appId": "app.fretly.hours1000",
-  "productName": "1000 小时",
-  "icon": "assets/kilohour.svg",
+  "productName": "1000 小时 · KiloHour",
+  "icon": "assets/kilohour-icon.png",
   "directories": { "output": "release" },
   "files": [
     "dist/**/*",

@@ -1,5 +1,6 @@
 {
   "name": "fretly-guitar",
+  "productName": "1000 小时 · KiloHour",
   "version": "0.1.0",
   "description": "1000 小时桌面训练台",
   "private": true,
@@ -27,7 +28,7 @@
     "onlyBuiltDependencies": [
       "electron"
     ]
-  },w
+  },
   "dependencies": {
     "@coderline/alphatab": "^1.9.0",
     "@remotion/player": "4.0.541",

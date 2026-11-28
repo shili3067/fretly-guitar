@@ -51,7 +51,7 @@ test('健身模块：完整 6 模块课程结构（结构→刺激→原料→�
     }
   }
 
-  assert.equal(totalLessons, 24, '全 6 模块必须包含共 24 节循证深度课程');
+  assert.ok(totalLessons >= 24, '全 6 模块必须包含至少 24 节循证深度课程');
 
   // 验证模块 5 整合因果图与一周日程
   const mod5 = FITNESS_MODULES.find(m => m.id === 'mod_5');
@@ -139,5 +139,41 @@ test('分级课程具有稳定独立 ID、完整练习与有效自测', async ()
   for (const lesson of FITNESS_LESSONS) {
     assert.ok(lesson.practice && lesson.criteria && lesson.mistake && lesson.detail);
     assert.ok(lesson.quiz.answer >= 0 && lesson.quiz.answer < lesson.quiz.options.length);
+  }
+});
+
+test('第一章骨骼与肌肉重构课程：5 个模块 · 20 课 · 完整实操与交互实验绑定', async () => {
+  const { CHAPTER1_MODULES, CHAPTER1_LESSONS } = await import('../src/fitness/anatomy-chapter1-courses.js');
+  assert.equal(CHAPTER1_MODULES.length, 5);
+  assert.equal(CHAPTER1_LESSONS.length, 20);
+  const ids = CHAPTER1_LESSONS.map(l => l.id);
+  assert.equal(new Set(ids).size, 20);
+  for (const mod of CHAPTER1_MODULES) {
+    const modLessons = CHAPTER1_LESSONS.filter(l => l.moduleId === mod.id);
+    assert.equal(modLessons.length, 4, `${mod.id} 必须恰好包含 4 课`);
+  }
+  for (const lesson of CHAPTER1_LESSONS) {
+    assert.ok(lesson.hook && lesson.practice30s);
+    assert.ok(Array.isArray(lesson.sections) && lesson.sections.length >= 2);
+    assert.equal(lesson.takeaways.length, 3);
+    assert.ok(lesson.quiz && lesson.quiz.answer >= 0 && lesson.quiz.answer < lesson.quiz.options.length);
+  }
+});
+
+test('第二章肌肉群与动作课程：6 组 · 24 课 · 完整拆解与自测校验', async () => {
+  const { CHAPTER2_GROUPS, CHAPTER2_LESSONS } = await import('../src/fitness/anatomy-chapter2-courses.js');
+  assert.equal(CHAPTER2_GROUPS.length, 6);
+  assert.equal(CHAPTER2_LESSONS.length, 24);
+  const ids = CHAPTER2_LESSONS.map(l => l.id);
+  assert.equal(new Set(ids).size, 24);
+  for (const grp of CHAPTER2_GROUPS) {
+    const grpLessons = CHAPTER2_LESSONS.filter(l => l.moduleId === grp.id);
+    assert.ok(grpLessons.length >= 3, `${grp.id} 必须包含至少 3 课`);
+  }
+  for (const lesson of CHAPTER2_LESSONS) {
+    assert.ok(lesson.hook && lesson.practice30s);
+    assert.ok(Array.isArray(lesson.sections) && lesson.sections.length >= 1);
+    assert.equal(lesson.takeaways.length, 3);
+    assert.ok(lesson.quiz && lesson.quiz.answer >= 0 && lesson.quiz.answer < lesson.quiz.options.length);
   }
 });

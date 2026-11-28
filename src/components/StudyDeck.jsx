@@ -38,13 +38,14 @@ function Tab({ marks, lit, sounding = [] }) {
 const ART = import.meta.glob('../../assets/illustrations/*.svg', { eager: true, query: '?url', import: 'default' });
 const artUrl = name => ART[`../../assets/illustrations/${name}.svg`];
 const CREDITS = { 'palm-mute': 'Skimel, CC BY-SA 4.0', 'fingerstyle-hand': 'Mjchael, CC BY-SA 4.0' };
-const artCredit = name => CREDITS[name] ?? 'Mjchael, CC BY-SA 3.0';
+const artCredit = name => name.startsWith('cozy-') ? '' : (CREDITS[name] ?? 'Mjchael, CC BY-SA 3.0');
 
 function Art({ name, caption }) {
+  const credit = artCredit(name);
   return (
     <figure className="deck-art">
       <img src={artUrl(name)} alt={caption} />
-      <figcaption>{caption}<br />图：{artCredit(name)} · Wikimedia Commons</figcaption>
+      <figcaption>{caption}{credit && <><br />图：{credit} · Wikimedia Commons</>}</figcaption>
     </figure>
   );
 }
@@ -228,19 +229,20 @@ function Visual({ item, chordDiagram, figure, sounding, midis, sound, clock }) {
   return null;
 }
 
-function Quiz({ quiz, onRight }) {
+function Quiz({ quiz, sound, onReplay, onRight }) {
   const [marks, setMarks] = useState({});
   const [why, setWhy] = useState('');
   const choose = i => {
     const good = i === quiz.answer;
     setMarks(current => ({ ...current, [i]: good ? 'right' : 'wrong' }));
-    setWhy(good ? quiz.why : '再选一次。');
+    setWhy(good ? quiz.why : sound ? '再听一遍，再选一次。' : '再选一次。');
     if (good) onRight();
   };
   return (
     <>
       <p className="deck-label">想一想</p>
       <p className="deck-big">{quiz.q}</p>
+      {sound && <button className="deck-replay" onClick={onReplay}>▶ 再听一遍</button>}
       <div className="deck-options">
         {quiz.options.map((option, i) => <button key={i} className={marks[i]} onClick={() => choose(i)}>{option}</button>)}
       </div>
@@ -345,12 +347,12 @@ const StudyDeck = forwardRef(function StudyDeck({ lesson, cards, saved, chordDia
 
   useImperativeHandle(ref, () => ({
     turn: step => {
-      if (!warming && !item && finished && step > 0 && next) onNext();
-      else if (!warming) go(page + step);
+      if (!warming && !item) return;
+      if (!warming) go(page + step);
       else if (step > 0 && warmAnswered) nextWarmup();
     },
     replay: () => { if (!warming && item?.sound) { halt(); play(item); } },
-  }), [go, page, item, halt, play, warming, warmAnswered, nextWarmup, finished, next, onNext]);
+  }), [go, page, item, halt, play, warming, warmAnswered, nextWarmup]);
 
   const atEnd = !item && !warming;
   useEffect(() => { if (atEnd && finished) onDone(); }, [atEnd, finished, onDone]);
@@ -372,7 +374,7 @@ const StudyDeck = forwardRef(function StudyDeck({ lesson, cards, saved, chordDia
     <div className="deck">
       <header className="deck-head">
         <h2>{lesson.no && <b className="lesson-no">{lesson.no}</b>}{lesson.title}</h2>
-        <span className="deck-keys"><kbd>空格</kbd> 重放 <kbd>回车</kbd> 下一页</span>
+        <span className="deck-keys">{!warming && item?.sound ? <><kbd>空格</kbd> 重放 </> : null}<kbd>回车</kbd> 下一页</span>
         <span>{warming ? '课前回忆' : `${page + 1} / ${total}`}</span>
       </header>
       <div className="deck-bar">{Array.from({ length: total }, (_, i) => <i key={i} className={i <= page ? 'on' : undefined} />)}</div>
@@ -381,7 +383,7 @@ const StudyDeck = forwardRef(function StudyDeck({ lesson, cards, saved, chordDia
         <section className="deck-card" aria-live="polite" onTouchStart={event => { touchX.current = event.touches[0].clientX; }} onTouchEnd={touchEnd}>
           {warming ? <WarmupCard key={warmIndex} item={warmups[warmIndex]} index={warmIndex} total={warmups.length} onSkip={nextWarmup} onAnswered={correct => { onReviewed(warmups[warmIndex].lessonId, correct); setWarmAnswered(true); }} />
             : atEnd ? <EndCard ok={finished} usedIn={usedIn} onSong={onSong} task={task} next={next} onNext={onNext} practice={practice} onPractice={onPractice} />
-            : item.quiz ? <Quiz key={page} quiz={item.quiz} onRight={markRight} />
+            : item.quiz ? <Quiz key={page} quiz={item.quiz} sound={item.sound} onReplay={() => { halt(); play(item); }} onRight={markRight} />
               : (
                 <div key={page} style={{ display: 'contents' }}>
                   {item.label && <p className="deck-label">{item.label}</p>}

@@ -389,7 +389,8 @@ function draw(beat = 0) {
   if (index === 3 && (beat >= 0 || isFree(songId) || (level().svgBars && hint === 0))) {
     drawSong(beat < 0 ? (selectedBars()[0] - 1) * meter() : beat, hint);
   } else {
-    $('visual').innerHTML = renderExercise(index, level().events, beat, hint);
+    const focused = $('exerciseFocus').open;
+    $(focused ? 'focusNotation' : 'visual').innerHTML = renderExercise(index, level().events, beat, focused ? 0 : hint);
   }
   const beats = beat < 0 ? 4 : meter();
   const count = (index === 1 || (index === 2 && chordPositions[config().level]?.muted)) && beat >= 0 && !rhythmStrike(level().events, beat)
@@ -1095,6 +1096,7 @@ function focusWorkspace() {
 function go(i, { keepGuided = false } = {}) {
   if (!canOpen(i)) return;
   if (!keepGuided) { clearInterval(advanceTimer); advanceTimer = null; }
+  if ($('exerciseFocus').open) $('exerciseFocus').close();
   const fromStudy = Boolean(studyId);
   if (fromStudy) { study.open(null); studyId = null; S.studyId = null; }
   stop();
@@ -1109,6 +1111,7 @@ function go(i, { keepGuided = false } = {}) {
 }
 
 function openStudy(id) {
+  if ($('exerciseFocus').open) $('exerciseFocus').close();
   if (id === studyId) { focusWorkspace(); return; }
   stop();
   guided = false;
@@ -1140,10 +1143,26 @@ actions.startToday = () => {
 };
 actions.budget = value => { S.dailyMinutes = value; save(); render(); };
 actions.play = () => {
-  if (!active) return start(true);
+  if (!active) {
+    if (!studyId && canOpen(index) && (index === 0 || index === 1 || (index === 2 && chordPattern()))) {
+      const dialog = $('exerciseFocus');
+      if (!dialog.open) {
+        dialog.showModal();
+        lastFrame = '';
+        draw(-4);
+      }
+    }
+    return start(true);
+  }
   const bar = liveBar;
   stop('已暂停');
   resumePoint = bar === null ? null : { song: songId, bar };
+  render();
+};
+actions.endFocus = () => {
+  if (!$('exerciseFocus').open) return;
+  stop('本次跟练已结束');
+  $('exerciseFocus').close();
   render();
 };
 actions.restart = () => start();
@@ -1324,6 +1343,13 @@ const typing = target => Boolean(target.closest?.('textarea, [contenteditable]:n
 const ownsSpace = event => event.code === 'Space' && !studyId && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing
   && !typing(event.target) && ![...document.querySelectorAll('dialog')].some(dialog => dialog.open);
 window.addEventListener('keydown', event => {
+  if ($('exerciseFocus')?.open && !event.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      ['Space','Enter','NumpadEnter'].includes(event.code)) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) (event.code === 'Space' ? actions.play : actions.endFocus)();
+    return;
+  }
   if (!ownsSpace(event)) return;
   event.preventDefault();
   event.stopPropagation();

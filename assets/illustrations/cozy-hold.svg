@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
+  <defs>
+    <filter id="paper" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" result="noise"/>
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.04 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+  <rect width="520" height="320" rx="22" fill="#f6efe2"/>
+  <rect width="520" height="320" rx="22" fill="#d9c6a5" filter="url(#paper)" opacity="0.5"/>
+  <!-- 柔和背景色块（大量留白 + 斜向构图） -->
+  <ellipse cx="265" cy="185" rx="145" ry="72" transform="rotate(-18 265 185)" fill="#7a9b82" opacity="0.22"/>
+  <circle cx="385" cy="82" r="34" fill="#e4b144" opacity="0.35"/>
+  <!-- 右腿支撑点示意 -->
+  <path d="M135 268 C170 248, 225 248, 260 272" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 7"/>
+  <!-- 斜向木吉他琴身（扁平暖色+粗黑描边） -->
+  <g transform="rotate(-22 250 175)">
+    <!-- 琴颈与琴头 -->
+    <rect x="285" y="158" width="142" height="22" rx="4" fill="#a76b3d" stroke="#1c1917" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M427 154 L462 150 L466 188 L427 184 Z" fill="#8b552d" stroke="#1c1917" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="440" cy="147" r="4" fill="#e4b144" stroke="#1c1917" stroke-width="2.5"/>
+    <circle cx="454" cy="146" r="4" fill="#e4b144" stroke="#1c1917" stroke-width="2.5"/>
+    <circle cx="442" cy="190" r="4" fill="#e4b144" stroke="#1c1917" stroke-width="2.5"/>
+    <circle cx="456" cy="189" r="4" fill="#e4b144" stroke="#1c1917" stroke-width="2.5"/>
+    <!-- 吉他琴身 -->
+    <path d="M110 170 C106 116, 165 98, 200 124 C222 140, 240 138, 258 126 C290 108, 326 130, 322 170 C324 212, 288 232, 256 214 C238 202, 222 200, 198 216 C162 242, 108 224, 110 170 Z" fill="#c88d55" stroke="#1c1917" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- 音孔与琴桥 -->
+    <circle cx="242" cy="170" r="24" fill="#422c1d" stroke="#1c1917" stroke-width="3.2"/>
+    <circle cx="242" cy="170" r="29" stroke="#e4b144" stroke-width="2.5" stroke-dasharray="5 3"/>
+    <rect x="150" y="152" width="12" height="36" rx="4" fill="#5e3a20" stroke="#1c1917" stroke-width="3"/>
+    <!-- 琴弦 -->
+    <line x1="162" y1="162" x2="427" y2="162" stroke="#1c1917" stroke-width="1.4"/>
+    <line x1="162" y1="170" x2="427" y2="170" stroke="#1c1917" stroke-width="1.4"/>
+    <line x1="162" y1="178" x2="427" y2="178" stroke="#1c1917" stroke-width="1.4"/>
+  </g>
+  <!-- 飘出的温暖音符 -->
+  <g stroke="#1c1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M322 92 L322 58 L342 53 L342 86" fill="none"/>
+    <circle cx="316" cy="94" r="6" fill="#e4b144"/>
+    <circle cx="336" cy="88" r="6" fill="#e4b144"/>
+    <path d="M376 118 L376 90 L390 86" fill="none"/>
+    <circle cx="370" cy="120" r="5.5" fill="#7a9b82"/>
+  </g>
+</svg>

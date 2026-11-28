@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
+  <rect width="520" height="320" rx="22" fill="#f6efe2"/>
+  <circle cx="150" cy="165" r="76" fill="#e4b144" opacity="0.18"/>
+  <circle cx="370" cy="150" r="82" fill="#7a9b82" opacity="0.22"/>
+  <!-- 指板局部 -->
+  <rect x="64" y="152" width="392" height="72" rx="12" fill="#a76b3d" stroke="#1c1917" stroke-width="3.8"/>
+  <!-- 品丝 -->
+  <line x1="175" y1="152" x2="175" y2="224" stroke="#f6efe2" stroke-width="5"/>
+  <line x1="175" y1="152" x2="175" y2="224" stroke="#1c1917" stroke-width="2.5"/>
+  <line x1="345" y1="152" x2="345" y2="224" stroke="#f6efe2" stroke-width="5"/>
+  <line x1="345" y1="152" x2="345" y2="224" stroke="#1c1917" stroke-width="2.5"/>
+  <line x1="64" y1="188" x2="456" y2="188" stroke="#f6efe2" stroke-width="2.8"/>
+  <!-- 左侧：离太远（抖动波纹） -->
+  <circle cx="118" cy="188" r="14" fill="#c88d55" stroke="#1c1917" stroke-width="3.2"/>
+  <path d="M110 144 L126 160 M126 144 L110 160" stroke="#1c1917" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M98 112 Q118 102 138 112" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <!-- 右侧：紧贴品丝（清脆音符） -->
+  <circle cx="322" cy="188" r="15" fill="#7a9b82" stroke="#1c1917" stroke-width="3.2"/>
+  <path d="M312 136 L320 145 L336 127" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#1c1917" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M372 110 L372 78 L388 74" fill="none"/>
+    <circle cx="366" cy="112" r="5.5" fill="#e4b144"/>
+  </g>
+</svg>

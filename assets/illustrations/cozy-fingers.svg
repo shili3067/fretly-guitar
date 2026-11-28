@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
+  <rect width="520" height="320" rx="22" fill="#f6efe2"/>
+  <!-- 斜向暖色背景色块 -->
+  <path d="M72 230 Q220 90 430 120" stroke="#e4b144" stroke-width="46" stroke-linecap="round" opacity="0.22"/>
+  <!-- 指板斜切面 -->
+  <g transform="rotate(-12 260 190)">
+    <rect x="64" y="176" width="392" height="58" rx="10" fill="#a76b3d" stroke="#1c1917" stroke-width="3.8"/>
+    <!-- 品丝 -->
+    <line x1="165" y1="176" x2="165" y2="234" stroke="#1c1917" stroke-width="4"/>
+    <line x1="275" y1="176" x2="275" y2="234" stroke="#1c1917" stroke-width="4"/>
+    <line x1="385" y1="176" x2="385" y2="234" stroke="#1c1917" stroke-width="4"/>
+    <!-- 琴弦 -->
+    <line x1="64" y1="196" x2="456" y2="196" stroke="#f6efe2" stroke-width="2.5"/>
+    <line x1="64" y1="214" x2="456" y2="214" stroke="#f6efe2" stroke-width="2.5"/>
+  </g>
+  <!-- 拱起垂直按弦的手指（粗黑描边） -->
+  <path d="M168 62 C188 54, 212 66, 224 94 L250 162 C255 176, 245 188, 232 184 C220 180, 214 166, 206 144 L182 104" fill="#e4b144" stroke="#1c1917" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 指尖接触点暖光 -->
+  <circle cx="241" cy="186" r="14" fill="#7a9b82" opacity="0.45"/>
+  <circle cx="241" cy="186" r="5" fill="#e4b144" stroke="#1c1917" stroke-width="2.5"/>
+  <!-- 飘出的柔和音符 -->
+  <g stroke="#1c1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M358 104 L358 70 L376 66" fill="none"/>
+    <circle cx="352" cy="106" r="6" fill="#7a9b82"/>
+    <circle cx="398" cy="84" r="4.5" fill="#e4b144"/>
+  </g>
+</svg>

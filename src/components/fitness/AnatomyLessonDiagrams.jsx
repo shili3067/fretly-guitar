@@ -154,7 +154,8 @@ export function AnatomyLessonDiagram({ type }) {
   useEffect(() => {
     if (staticFigure || manual !== null) return;
     const figure = element.current;
-    const panel = figure.closest('.fit-course-reader');
+    const panel = figure?.closest('.fit-course-reader, .curriculum-content-pane');
+    if (!panel) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     function update() {

@@ -277,10 +277,33 @@ function Review() {
   );
 }
 
+function FocusExercise() {
+  const panel = useUi('panel');
+  const clock = useUi('clock');
+  const beat = useUi('beat');
+  const play = useUi('playLabel');
+  const status = useUi('status');
+  return <dialog id="exerciseFocus" aria-label="吉他沉浸跟练"
+    onCancel={event => {event.preventDefault(); actions.endFocus();}}>
+    <div className="exercise-focus-layout">
+      <div className="exercise-focus-heading"><strong>{panel?.levels.items.find(item => item.selected)?.name}</strong>
+        <span>{clock?.timer}</span></div>
+      <div className="stage exercise-focus-stage"><div id="focusNotation" /></div>
+      <div className="exercise-focus-beats" aria-label="节拍">{Array.from({length:beat?.beats ?? 4},(_,i)=><span key={i} className={beat?.count===i?'lit':''}>{i+1}</span>)}</div>
+      <div className="exercise-focus-transport">
+        <button onClick={()=>actions.play()} className="btn btn-warning">{play==='暂停'?'暂停':'继续'} <kbd>空格</kbd></button>
+        <button onClick={()=>actions.endFocus()} className="btn btn-outline-light">结束 <kbd>Enter</kbd></button>
+      </div>
+      {status==='声音未启动，请重试。' && <p role="alert">{status}</p>}
+    </div>
+  </dialog>;
+}
+
 // 这一层不订阅状态、不会重渲染：section 的 hidden 和 .stage 的 has-score 由引擎直接切换。
 export function PracticePanel() {
   return (
     <>
+      <FocusExercise />
       <section id="practicePanel" className="studio">
         <Heading />
         <ScorePosition />
