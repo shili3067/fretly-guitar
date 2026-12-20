@@ -11,8 +11,25 @@ import { drumStep, playCue } from '../../fitness/workout-audio.js';
 import { MatPose } from './MatPose.jsx';
 
 const phaseName = (p) => p.ex.name + (p.side ? ' · ' + p.side + '侧' : '');
+const DIAL_PALETTE = [
+  '#0284C7', // 天空蓝
+  '#059669', // 翡翠绿
+  '#7C3AED', // 紫罗兰
+  '#E11D48', // 珊瑚玫红
+  '#D97706', // 琥珀金
+  '#0D9488', // 青碧绿
+  '#4F46E5', // 靛蓝
+  '#65A30D', // 青柠绿
+];
+function hashExerciseId(id = '') {
+  let sum = 0;
+  for (let i = 0; i < id.length; i++) sum = (sum * 31 + id.charCodeAt(i)) | 0;
+  return Math.abs(sum);
+}
+
 export function WorkoutPlayer({ phases, sound, bank, onFinish }) {
   const dialog = useRef(null);
+  const [paletteSeed] = useState(() => Math.floor(Math.random() * DIAL_PALETTE.length));
   const [state, dispatch] = useReducer(
     (prev, event) => updateSession(phases, prev, event),
     null,
@@ -31,6 +48,8 @@ export function WorkoutPlayer({ phases, sound, bank, onFinish }) {
       ? Math.ceil(phase.sec - state.progress / 1000)
       : 0;
   const stats = sessionStats(phases, state);
+  const exTone = DIAL_PALETTE[(hashExerciseId(phase?.ex?.id) + paletteSeed) % DIAL_PALETTE.length];
+  const activeTone = state.ended ? '#059669' : rest ? '#0D9488' : preparing ? '#0284C7' : exTone;
   const lastCue = useRef({});
   useLayoutEffect(() => {
     const el = dialog.current;
@@ -122,7 +141,7 @@ export function WorkoutPlayer({ phases, sound, bank, onFinish }) {
     <dialog
       ref={dialog}
       className={'mat-player' + (rest ? ' mat-rest' : '')}
-      style={{ '--tone': state.ended ? '#c3e6d4' : rest ? '#84bcff' : phase.ex.color }}
+      style={{ '--tone': activeTone }}
       aria-label="全屏跟练"
       data-modal-open="true"
       onKeyDownCapture={keydown}
@@ -153,63 +172,56 @@ export function WorkoutPlayer({ phases, sound, bank, onFinish }) {
       ) : (
         <div className="mat-run">
           <div className="mat-session-bar">
-            <span>
-              {preparing ? '准备' : rest ? '休息' : phase.ex.category}　·　第 {phase.set} / {phase.sets} 组
-            </span>
+            <div className="mat-session-pills">
+              <span className="mat-pill is-cat">{preparing ? '准备' : rest ? '休息' : phase.ex.category}</span>
+              <span className="mat-pill">第 {phase.set} / {phase.sets} 组</span>
+            </div>
             <button title="回车结束" aria-keyshortcuts="Enter" onClick={() => act('end')}>
               提前结束 ↵
             </button>
           </div>
           <div className="mat-action">
-            <h2>{preparing ? '准备 · ' + phaseName(phase) : rest ? '休息' : phaseName(phase)}</h2>
+            <h2>{preparing ? '准备 · ' + phaseName(phase) : rest ? '组间休息' : phaseName(phase)}</h2>
             <p>{instruction}</p>
           </div>
-          <div
-            className={'mat-dial' + (!preparing && left <= 3 ? ' urgent' : '')}
-            style={{
-              '--pulse': (left === 3 ? 0.58 : left === 2 ? 0.44 : 0.32) + 's',
-              '--cycle': (rest ? 6 : pelvic ? pelvic * 2 : 6) + 's',
-              animationPlayState: state.paused ? 'paused' : 'running',
-            }}
-            key={state.visit}
-          >
-            <svg className="mat-ring" viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="48" />
-              <circle
-                cx="50"
-                cy="50"
-                r="48"
-                pathLength="100"
-                strokeDasharray="100"
-                strokeDashoffset={
-                  preparing
-                    ? 100 * (1 - state.readyMs / preparationMs)
-                    : (100 * state.progress) / (phase.sec * 1000)
-                }
-              />
-            </svg>
-            <svg
-              className="mat-digits"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              role="timer"
-              aria-label={left + ' 秒'}
-              style={{ animationPlayState: state.paused ? 'paused' : 'running' }}
+          <div className="mat-stage-center">
+            <div
+              className={'mat-dial' + (!preparing && !rest ? ' is-go' : '') + (!preparing && left <= 3 ? ' urgent' : '')}
+              style={{
+                '--pulse': (left === 3 ? 0.58 : left === 2 ? 0.44 : 0.32) + 's',
+                '--cycle': (rest ? 6 : pelvic ? pelvic * 2 : 6) + 's',
+                animationPlayState: state.paused ? 'paused' : 'running',
+              }}
+              key={state.visit}
             >
-              <text
-                x="50"
-                y="86"
-                textAnchor="middle"
-                textLength={left < 10 ? 45 : 92}
-                lengthAdjust="spacingAndGlyphs"
-              >
-                {left}
-              </text>
-            </svg>
-          </div>
-          <div className="mat-under">
-            {!rest && <MatPose ex={phase.ex} />}
-            <span>{state.paused ? '已暂停' : preparing ? '倒数后开始' : rest ? '调整呼吸' : cue}</span>
+              <svg className="mat-ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  stroke={activeTone}
+                  pathLength="100"
+                  strokeDasharray="100"
+                  strokeDashoffset={
+                    preparing
+                      ? 100 * (1 - state.readyMs / preparationMs)
+                      : (100 * state.progress) / (phase.sec * 1000)
+                  }
+                />
+              </svg>
+              <div className="mat-digits-wrap" role="timer" aria-label={left + ' 秒'}>
+                <span className="mat-phase-pill">
+                  {state.paused ? 'PAUSED' : preparing ? 'READY' : rest ? 'REST' : 'GO'}
+                </span>
+                <span className="mat-digits-num">{left}</span>
+                <span className="mat-digits-unit">SEC</span>
+              </div>
+            </div>
+            <div className="mat-under">
+              {!rest && <MatPose ex={phase.ex} />}
+              <span>{state.paused ? '已暂停' : preparing ? '倒数后开始' : rest ? '调整呼吸，准备下一组' : cue}</span>
+            </div>
           </div>
           <footer>
             <div className="mat-transport">

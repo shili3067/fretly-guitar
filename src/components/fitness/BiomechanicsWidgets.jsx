@@ -23,11 +23,23 @@ function AnnotatedAnatomyFigure({ src, alt, badges = [], overlaySvg = null }) {
   return (
     <div className="bio-photo-stage">
       <img src={src} alt={alt} className="bio-photo-img" loading="lazy" />
-      {overlaySvg && (
-        <svg viewBox="0 0 1600 900" className="bio-photo-svg-overlay" aria-hidden="true">
-          {overlaySvg}
-        </svg>
-      )}
+      <svg viewBox="0 0 1600 900" className="bio-photo-svg-overlay" aria-hidden="true">
+        <defs>
+          <marker id="bioArrowRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#EF4444" />
+          </marker>
+          <marker id="bioArrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#F59E0B" />
+          </marker>
+          <marker id="bioArrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#38BDF8" />
+          </marker>
+          <marker id="bioArrowEmerald" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#22C55E" />
+          </marker>
+        </defs>
+        {overlaySvg}
+      </svg>
       {badges.map((b, idx) => (
         <div
           key={idx}
@@ -127,23 +139,37 @@ export function ElbowCurlWidget() {
           ]}
           overlaySvg={
             <>
-              {/* 肘支点呼吸光环 */}
-              <circle cx="745" cy="725" r="22" fill="none" stroke="#F59E0B" strokeWidth="4" opacity="0.85" />
+              {/* 肘支点呼吸脉冲光环 */}
+              <circle cx="745" cy="725" r="24" fill="none" stroke="#F59E0B" strokeWidth="4" className="bio-joint-ring" />
+              <circle cx="745" cy="725" r="10" fill="#F59E0B" opacity="0.9" />
+              {/* 实时角度动态前臂参考线 */}
+              <line
+                x1="745"
+                y1="725"
+                x2={745 + Math.cos(rad) * 420}
+                y2={725 + Math.sin(rad) * 420}
+                stroke="#F59E0B"
+                strokeWidth="5"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
               {/* 90度动态前臂运动弧 */}
               <path
                 d="M 1180 710 A 440 440 0 0 0 920 340"
                 fill="none"
                 stroke="#F59E0B"
                 strokeWidth="4"
+                markerEnd="url(#bioArrowAmber)"
                 className="bio-motion-pulse"
-                opacity="0.7"
+                opacity="0.75"
               />
               {/* 肌肉向上牵引流线 */}
               <path
                 d="M 815 620 Q 795 450 710 275"
                 fill="none"
-                stroke="#FCA5A5"
-                strokeWidth="4.5"
+                stroke="#EF4444"
+                strokeWidth="5"
+                markerEnd="url(#bioArrowRed)"
                 className="bio-motion-pulse"
               />
             </>
@@ -218,6 +244,15 @@ export function LeversWidget() {
           { x: '50%', y: '18%', text: '二类：跖骨支点提踵最省力', tone: 'amber' },
           { x: '83%', y: '18%', text: '三类：肘弯举费力但速度快 7 倍', tone: 'crimson' },
         ]}
+        overlaySvg={
+          <>
+            <circle cx="270" cy="430" r="22" fill="none" stroke="#38BDF8" strokeWidth="4" className="bio-joint-ring" />
+            <circle cx="800" cy="760" r="22" fill="none" stroke="#F59E0B" strokeWidth="4" className="bio-joint-ring" />
+            <path d="M 830 710 L 830 430" fill="none" stroke="#F59E0B" strokeWidth="4.5" markerEnd="url(#bioArrowAmber)" className="bio-motion-pulse" />
+            <circle cx="1290" cy="640" r="22" fill="none" stroke="#EF4444" strokeWidth="4" className="bio-joint-ring" />
+            <path d="M 1340 580 Q 1340 430 1280 310" fill="none" stroke="#EF4444" strokeWidth="4.5" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+          </>
+        }
       />
 
       <div className="bio-grid3">
@@ -309,6 +344,13 @@ export function BallSocketWidget() {
           { x: '75%', y: '18%', text: '髋关节：深碗包裹（天然扛大重）', tone: 'amber' },
           { x: '75%', y: '78%', text: '强韧带兜底 · 髋卡顿常引发腰代偿', tone: 'emerald' },
         ]}
+        overlaySvg={
+          <>
+            <circle cx="420" cy="450" r="34" fill="none" stroke="#EF4444" strokeWidth="4" className="bio-joint-ring" />
+            <path d="M 460 310 Q 410 380 390 430" fill="none" stroke="#38BDF8" strokeWidth="4.5" markerEnd="url(#bioArrowCyan)" className="bio-motion-pulse" />
+            <circle cx="1180" cy="450" r="38" fill="none" stroke="#F59E0B" strokeWidth="4" className="bio-joint-ring" />
+          </>
+        }
       />
 
       <div className="bio-grid2">
@@ -434,6 +476,16 @@ export function JointMovesWidget() {
           { x: '50%', y: '60%', text: '5. 旋转 Rotation', tone: 'crimson' },
           { x: '82%', y: '60%', text: '6. 环转 Circumduction', tone: 'emerald' },
         ]}
+        overlaySvg={
+          <>
+            <path d="M 320 270 A 70 70 0 0 0 280 200" fill="none" stroke="#EF4444" strokeWidth="4" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+            <path d="M 810 210 A 70 70 0 0 1 870 265" fill="none" stroke="#38BDF8" strokeWidth="4" markerEnd="url(#bioArrowCyan)" className="bio-motion-pulse" />
+            <path d="M 1340 280 A 90 90 0 0 0 1400 185" fill="none" stroke="#F59E0B" strokeWidth="4" markerEnd="url(#bioArrowAmber)" className="bio-motion-pulse" />
+            <path d="M 350 610 A 80 80 0 0 1 285 690" fill="none" stroke="#38BDF8" strokeWidth="4" markerEnd="url(#bioArrowCyan)" className="bio-motion-pulse" />
+            <ellipse cx="800" cy="645" rx="68" ry="22" fill="none" stroke="#EF4444" strokeWidth="4" className="bio-motion-pulse" />
+            <ellipse cx="1365" cy="640" rx="52" ry="74" fill="none" stroke="#22C55E" strokeWidth="4" className="bio-motion-pulse" />
+          </>
+        }
       />
 
       <div className="bio-grid3">
@@ -619,6 +671,13 @@ export function LiftsBreakdownWidget({ initialTab = 'squat' }) {
               { x: '38%', y: '56%', text: '收尾：肱三头肌（锁肘）', tone: 'cyan' },
               { x: '52%', y: '82%', text: benchGrip === 'wide' ? '宽握：肩内收力臂最大' : benchGrip === 'std' ? '中握：手肘内收 45–75°' : '窄握：三头做功翻倍', tone: 'emerald' },
             ]}
+            overlaySvg={
+              <>
+                <path d="M 650 380 L 650 210" fill="none" stroke="#EF4444" strokeWidth="5" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+                <path d="M 960 360 L 960 190" fill="none" stroke="#EF4444" strokeWidth="5" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+                <circle cx="590" cy="400" r="24" fill="none" stroke="#F59E0B" strokeWidth="4" className="bio-joint-ring" />
+              </>
+            }
           />
           <div className="bio-elbow-panel">
             <div className="bio-atlas-seg">
@@ -643,6 +702,12 @@ export function LiftsBreakdownWidget({ initialTab = 'squat' }) {
               { x: '72%', y: '36%', text: '水平拉（划船）：菱形肌/中斜方厚度', tone: 'amber' },
               { x: '50%', y: '84%', text: pullMode === 'pullup' ? '起手先沉肩 · 肘往胯部夹' : '顶峰夹紧肩胛 · 脊柱保持锁桥', tone: 'cyan' },
             ]}
+            overlaySvg={
+              <>
+                <path d="M 430 480 L 430 220" fill="none" stroke="#EF4444" strokeWidth="5" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+                <path d="M 1180 520 L 1180 300" fill="none" stroke="#F59E0B" strokeWidth="5" markerEnd="url(#bioArrowAmber)" className="bio-motion-pulse" />
+              </>
+            }
           />
           <div className="bio-elbow-panel">
             <div className="bio-atlas-seg">
@@ -784,6 +849,13 @@ export function ImbalanceTentWidget() {
           { x: '72%', y: '34%', text: '胸小肌紧缩 → 圆肩内扣', tone: 'crimson' },
           { x: '73%', y: '56%', text: '髂腰肌紧缩 → 骨盆前倾塌腰', tone: 'amber' },
         ]}
+        overlaySvg={
+          <>
+            <line x1="430" y1="110" x2="430" y2="790" stroke="#22C55E" strokeWidth="3" strokeDasharray="8 8" opacity="0.65" />
+            <path d="M 1180 280 Q 1080 300 1050 350" fill="none" stroke="#EF4444" strokeWidth="5" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+            <path d="M 1180 480 Q 1100 500 1070 550" fill="none" stroke="#F59E0B" strokeWidth="5" markerEnd="url(#bioArrowAmber)" className="bio-motion-pulse" />
+          </>
+        }
       />
     </div>
   );
@@ -929,6 +1001,16 @@ export function CalfDuelWidget() {
             { x: '74%', y: '56%', text: '坐姿屈膝 90°：比目鱼肌主攻', tone: kneeBent ? 'cyan' : 'amber' },
             { x: '50%', y: '85%', text: '底端停顿 1–2s 卸掉跟腱反弹', tone: 'emerald' },
           ]}
+          overlaySvg={
+            !kneeBent ? (
+              <path d="M 420 680 L 420 340" fill="none" stroke="#EF4444" strokeWidth="5" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+            ) : (
+              <>
+                <circle cx="1160" cy="400" r="26" fill="none" stroke="#38BDF8" strokeWidth="4" className="bio-joint-ring" />
+                <path d="M 1180 710 L 1180 460" fill="none" stroke="#38BDF8" strokeWidth="5" markerEnd="url(#bioArrowCyan)" className="bio-motion-pulse" />
+              </>
+            )
+          }
         />
         <div className="bio-insight-box">
           <strong>实操黄金细节：</strong>不管站姿还是坐姿，脚跟落到台阶最低点时<strong>停顿 1–2 秒消掉跟腱反弹</strong>，再稳稳推起，彻底拒绝弹簧式抖脚。
@@ -964,6 +1046,13 @@ export function Shoulder3HeadsWidget() {
           { x: '73%', y: '22%', text: '面拉 W 型：后束 + 肩袖双外旋', tone: 'cyan' },
           { x: '73%', y: '78%', text: '下斜方肌稳住肩胛不耸肩', tone: 'crimson' },
         ]}
+        overlaySvg={
+          <>
+            <path d="M 280 470 A 190 190 0 0 1 210 290" fill="none" stroke="#F59E0B" strokeWidth="4.5" markerEnd="url(#bioArrowAmber)" className="bio-motion-pulse" />
+            <path d="M 1030 340 Q 1120 260 1200 220" fill="none" stroke="#38BDF8" strokeWidth="4.5" markerEnd="url(#bioArrowCyan)" className="bio-motion-pulse" />
+            <path d="M 1340 340 Q 1260 260 1190 220" fill="none" stroke="#38BDF8" strokeWidth="4.5" markerEnd="url(#bioArrowCyan)" className="bio-motion-pulse" />
+          </>
+        }
       />
 
       <div className="bio-grid3">
@@ -999,6 +1088,13 @@ export function TricepsLongHeadWidget() {
           { x: '27%', y: '34%', text: '体侧下压：主攻外侧头 + 内侧头', tone: 'cyan' },
           { x: '73%', y: '34%', text: '过顶伸肘：长头被肩端充分预拉长！', tone: 'crimson' },
         ]}
+        overlaySvg={
+          <>
+            <path d="M 430 460 L 430 680" fill="none" stroke="#38BDF8" strokeWidth="4.5" markerEnd="url(#bioArrowCyan)" className="bio-motion-pulse" />
+            <path d="M 1180 490 L 1180 220" fill="none" stroke="#EF4444" strokeWidth="5" markerEnd="url(#bioArrowRed)" className="bio-motion-pulse" />
+            <circle cx="1180" cy="490" r="24" fill="none" stroke="#EF4444" strokeWidth="4" className="bio-joint-ring" />
+          </>
+        }
       />
 
       <div className="bio-grid2">
