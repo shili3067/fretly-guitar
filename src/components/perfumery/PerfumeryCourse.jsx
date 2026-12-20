@@ -1,149 +1,96 @@
-import { lazy, Suspense, useRef, useState } from 'react';
-import { PERFUMERY_LESSONS, PERFUMERY_STAGES } from '../../perfumery/perfumery-courses.js';
+import React, { useMemo } from 'react';
+import { PERFUMERY_STAGES } from '../../perfumery/perfumery-courses.js';
+import { RAW_INGREDIENTS } from '../../perfumery/perfumery-data.js';
+import { UnifiedCourseShell } from '../common/UnifiedCourseShell.jsx';
 
-const CourseFilm = lazy(() => import('./PerfumeryFilm.jsx'));
-const progressKey = 'perfumery_course_progress';
-const pages = ['讲解', '练习', '自测'];
+const ingredientById = new Map(RAW_INGREDIENTS.map(item => [item.id, item]));
 
-function readProgress() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(progressKey));
-    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-  }
-  catch { return {}; }
-}
+export function PerfumeryCourse({ completed = [], onComplete, onLoadFormula }) {
+  const tracks = useMemo(
+    () =>
+      PERFUMERY_STAGES.map(stage => ({
+        id: stage.id,
+        tabLabel: stage.title,
+        title: stage.title,
+        modules: stage.chapters.map(ch => ({
+          id: ch.id,
+          num: ch.num,
+          duration: ch.duration,
+          title: ch.title,
+        })),
+        lessons: stage.chapters.flatMap(ch => ch.lessons),
+      })),
+    [],
+  );
 
-export function PerfumeryCourse({ completed, onComplete, onLoadFormula }) {
-  const [progress, setProgress] = useState(readProgress);
-  const [lessonId, setLessonId] = useState(() => {
-    const previous = progress.lastLesson;
-    return PERFUMERY_LESSONS.find(item => item.id === previous)?.id ??
-      (PERFUMERY_LESSONS.find(item => !completed.includes(item.id)) ?? PERFUMERY_LESSONS[0]).id;
-  });
-  const [error, setError] = useState('');
-  const article = useRef(null);
-  const position = PERFUMERY_LESSONS.findIndex(item => item.id === lessonId);
-  const lesson = PERFUMERY_LESSONS[position];
-  const stage = PERFUMERY_STAGES.find(item => item.chapters.some(chapter => chapter.lessons.includes(lesson)));
-  const draft = progress.lessons?.[lesson.id] ?? {};
-  const page = pages[draft.page] ? draft.page : 0;
-  const correct = draft.answer === lesson.quiz.answer;
-  const done = completed.includes(lesson.id);
-
-  function save(next) {
-    try {
-      localStorage.setItem(progressKey, JSON.stringify(next));
-      setProgress(next);
-      setError('');
-    } catch {
-      setError('课程进度保存失败，请检查存储空间。');
-    }
+  function handleCompleteLesson(lesson, source) {
+    if (completed.includes(lesson.id)) return;
+    const note = source === 'quiz'
+      ? `自测通过：${lesson.title}`
+      : `完成生活实操：${lesson.title}`;
+    onComplete?.(lesson, lesson.minutes || 8, note);
   }
 
-  function change(change) {
-    save({ lastLesson: lesson.id, lessons: { ...progress.lessons, [lesson.id]: { ...draft, ...change } } });
-  }
+  function renderLessonExtra(lesson) {
+    const hasFormula = Boolean(lesson.formula && Object.keys(lesson.formula).length > 0);
+    const hasSources = Boolean(lesson.sources?.length > 0);
+    if (!hasFormula && !hasSources) return null;
 
-  function select(item, focus = false) {
-    setLessonId(item.id);
-    save({ ...progress, lastLesson: item.id });
-    if (focus) focusArticle();
-  }
-
-  function focusArticle() {
-    const panel = article.current;
-    const workspace = panel?.closest('.ps-main-body');
-    if (!workspace) return;
-    panel.focus({ preventScroll: true });
-    workspace.scrollBy({ top: panel.getBoundingClientRect().top - workspace.getBoundingClientRect().top - 4 });
-  }
-
-  function turn(next) {
-    change({ page: next });
-    focusArticle();
-  }
-
-  function complete() {
-    if (done || !correct || !draft.practiced || !draft.note?.trim()) return;
-    try {
-      onComplete(lesson, Number(draft.minutes) || 0, draft.note.trim());
-      setError('');
-    } catch {
-      setError('课程进度保存失败，请检查存储空间。');
-    }
-  }
-
-  return <div className="ps-course">
-    <header className="ps-course-heading">
-      <div><h2>香水课程</h2><p>{PERFUMERY_LESSONS.filter(item => completed.includes(item.id)).length} / {PERFUMERY_LESSONS.length} 节完成</p></div>
-      <div className="ps-course-stages" role="group" aria-label="课程阶段">
-        {PERFUMERY_STAGES.map(item => {
-          const lessons = item.chapters.flatMap(chapter => chapter.lessons);
-          const count = lessons.filter(entry => completed.includes(entry.id)).length;
-          return <button type="button" key={item.id} aria-pressed={stage === item}
-            onClick={() => { if (stage !== item) select(lessons.find(entry => !completed.includes(entry.id)) || lessons[0]); }}>
-            {item.title} <small>{count}/{lessons.length}</small>
-          </button>;
-        })}
-      </div>
-    </header>
-    <div className="ps-course-layout">
-      <nav aria-label="课程章节" className="ps-course-outline">
-        {stage.chapters.map(chapter => {
-          const active = chapter.lessons.includes(lesson);
-          const id = 'ps-chapter-' + chapter.lessons[0].id;
-          return <div key={id}>
-            <button type="button" aria-expanded={active} aria-controls={id}
-              onClick={() => { if (!active) select(chapter.lessons.find(item => !completed.includes(item.id)) || chapter.lessons[0]); }}>
-              {chapter.title} <small>{chapter.lessons.filter(item => completed.includes(item.id)).length}/{chapter.lessons.length}</small>
-            </button>
-            <div className="ps-course-list" id={id} hidden={!active}>
-              {chapter.lessons.map(item => <button type="button" key={item.id} aria-current={lesson === item ? 'step' : undefined}
-                onClick={() => select(item, true)}>{item.title}{completed.includes(item.id) && <small>已完成</small>}</button>)}
+    return (
+      <>
+        {hasFormula && (
+          <div className="uc-extra-card">
+            <div className="uc-extra-meta">
+              <div className="uc-extra-title">本课对应调香台练习配方</div>
+              <div className="uc-chip-row">
+                {Object.entries(lesson.formula).map(([ingId, drops]) => {
+                  const ing = ingredientById.get(ingId);
+                  return (
+                    <span key={ingId} className="uc-chip">
+                      {ing ? ing.name : ingId} · {drops} 滴
+                    </span>
+                  );
+                })}
+              </div>
             </div>
-          </div>;
-        })}
-      </nav>
-      <article className="ps-course-article" tabIndex={-1} ref={article} aria-label={lesson.title}>
-        <div className="ps-course-title"><h3>{lesson.title}</h3><small>约 {lesson.minutes} 分钟{done && ' · 已完成'}</small></div>
-        <nav className="ps-course-pages" aria-label="本课步骤">
-          {pages.map((label, index) => <button key={label} type="button" aria-current={page === index ? 'step' : undefined} onClick={() => turn(index)}>{label}</button>)}
-        </nav>
-        {page === 0 && <>
-          <Suspense fallback={<p role="status">正在加载讲解…</p>}><CourseFilm key={lesson.id} lesson={lesson} /></Suspense>
-          <details className="ps-course-reading"><summary>讲解文字</summary><p>{lesson.hook}</p><p>{lesson.analogy}</p>
-            <ol>{lesson.explain.map(point => <li key={point}>{point}</li>)}</ol>
+            <button
+              type="button"
+              className="uc-extra-btn"
+              onClick={() => onLoadFormula?.(lesson.formula, lesson.title)}
+            >
+              在调香台打开练习配方
+            </button>
+          </div>
+        )}
+
+        {hasSources && (
+          <details className="uc-sources-box">
+            <summary>本课史料与科学出处（点击展开）</summary>
+            <ul>
+              {lesson.sources.map(([title, url]) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noreferrer">{title}</a>
+                </li>
+              ))}
+            </ul>
           </details>
-          {lesson.sources.length > 0 && <details className="ps-course-reading"><summary>本课资料</summary><ul>
-            {lesson.sources.map(([title, url]) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{title}</a></li>)}
-          </ul></details>}
-        </>}
-        {page === 1 && <div className="ps-course-task">
-          <p>{lesson.practice}</p><p><strong>达标条件</strong> {lesson.criteria}</p>
-          {lesson.formula && <button type="button" onClick={() => onLoadFormula(lesson.formula, lesson.title)}>在调香台打开练习配方</button>}
-          <label>练习记录<textarea rows={4} maxLength={1000} value={draft.note ?? ''} onChange={event => change({ note: event.target.value })} /></label>
-          {!done && <label className="ps-course-minutes">实际练习分钟（可选）
-            <input type="number" min={1} max={1440} step={1} value={draft.minutes ?? ''} onChange={event => {
-              const value = event.target.valueAsNumber;
-              change({ minutes: Number.isFinite(value) ? Math.min(1440, Math.max(1, Math.round(value))) : '' });
-            }} />
-          </label>}
-          <label><input type="checkbox" checked={Boolean(draft.practiced)} onChange={event => change({ practiced: event.target.checked })} /> 我已完成练习并自查</label>
-        </div>}
-        {page === 2 && <div className="ps-course-task">
-          <p>{lesson.quiz.q}</p>
-          {lesson.quiz.options.map((option, index) => <button key={option} type="button" aria-pressed={draft.answer === index}
-            disabled={correct} onClick={() => change({ answer: index })}>{option}</button>)}
-          {draft.answer !== undefined && <p role="status">{correct ? '回答正确。' : '再试一次。可以先回看讲解。'}</p>}
-          <button type="button" disabled={done || !correct || !draft.practiced || !draft.note?.trim()} onClick={complete}>{done ? '已完成' : '完成本课'}</button>
-          {!done && <small>留下练习记录、完成自查并答对自测后，即可完成本课。</small>}
-        </div>}
-        {error && <p role="alert">{error}</p>}
-        <footer className="ps-course-footer">
-          <button type="button" disabled={position === 0} onClick={() => select(PERFUMERY_LESSONS[position - 1], true)}>上一课</button>
-          <button type="button" disabled={position === PERFUMERY_LESSONS.length - 1} onClick={() => select(PERFUMERY_LESSONS[position + 1], true)}>下一课</button>
-        </footer>
-      </article>
-    </div>
-  </div>;
+        )}
+      </>
+    );
+  }
+
+  return (
+    <UnifiedCourseShell
+      tracks={tracks}
+      initialTrackId="start"
+      completedIds={completed}
+      sequentialLock={false}
+      theme="perfumery"
+      expLabel="+50 EXP"
+      practiceTitle="今天的嗅觉动手练习"
+      onCompleteLesson={handleCompleteLesson}
+      renderLessonExtra={renderLessonExtra}
+      storageKey="perfumery_course_progress"
+    />
+  );
 }
