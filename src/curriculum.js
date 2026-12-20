@@ -1,4 +1,7 @@
 import { easySongs } from './easy-themes.js';
+import { farewellFingerstyleSong } from './farewell-fingerstyle.js';
+import { internationaleSoloSong } from './internationale-fingerstyle.js';
+import { yiWanCiFingerstyleSong } from './yi-wan-ci-fingerstyle.js';
 import { classics } from './classic-songs.js';
 import { beginnerSongs } from './beginner-songs.js';
 import { spokenCells, spokenRhythms } from './spoken-rhythm.js';
@@ -194,6 +197,7 @@ const find = title => `https://yopu.co/explore#q=${encodeURIComponent(title.repl
 export const songs = [
   ...beginnerSongs,
   ...easySongs,
+  farewellFingerstyleSong,
   ...classics.map(({ bars, skill, ...song }) => ({
     ...song, track: 'finger', playable: true, skill: `${bars.length} 小节指弹练习版 · ${skill}`,
   })),
@@ -201,7 +205,6 @@ export const songs = [
   { id: 'happy-new-year-intermediate', track: 'finger', tier: 5, title: '新年好 · 中级指弹', artist: '儿歌', key: 'E♭', bpm: 120, capo: 3, skill: '50 小节 · 3/4 拍', playable: true, url: 'https://guistudy.com/tabs/1sdiiPoZEvI' },
   { id: 'twinkle-intermediate', track: 'sing', tier: 4, title: '小星星 · 中级弹唱', artist: '儿歌', key: 'G', bpm: 90, skill: '25 小节 · 4/4 拍', playable: true, url: 'https://guistudy.com/tabs/1sdiPfZz9lI' },
   { id: 'ode-to-joy-d', track: 'finger', tier: 6, title: '欢乐颂 · D 调指弹', artist: '贝多芬', key: 'D', bpm: 105, capo: 2, skill: '30 小节 · 4/4 拍', playable: true, url: 'https://guistudy.com/tabs/1yDF23h9vKz' },
-  { id: 'two-tigers-a', track: 'sing', tier: 4, title: '两只老虎 · A 调弹唱', artist: '儿歌', key: 'A', bpm: 130, skill: '29 小节 · 4/4 拍', playable: true, url: 'https://guistudy.com/tabs/1yDEeKaAKgO' },
   { id: 'happy-birthday-fingerstyle', track: 'finger', tier: 4, title: '生日快乐 · 指弹', artist: '儿歌', key: 'C', bpm: 90, skill: '17 小节 · 3/4 拍', playable: true, url: 'https://guistudy.com/tabs/1zgXkbpFmbq' },
   { id: 'summer-polaroids', track: 'sing', tier: 5, title: '夏日最美的三十张拍立得相片', artist: '椅子乐团', key: 'E', bpm: 84, skill: '24 小节 · 弹唱', playable: true, url: 'https://yopu.co/view/3PbL3ER1' },
   { id: 'jingle-bells', key: 'G', sourceBpm: 115, track: 'finger', tier: 6, title: '铃儿响叮当', artist: '詹姆斯·皮尔彭特', skill: 'G 调指弹 · 旋律与低音 · 浪淘沙编配', playable: true, url: 'https://yopu.co/view/aPea8vGP' },
@@ -214,13 +217,12 @@ export const songs = [
   { id: 'red-river-fs', track: 'finger', tier: 5, title: '红河谷 · 入门指弹', artist: '传统民歌 · 站内编配', key: 'E', capo: 2, skill: '第一首双声部：旋律 + 拇指低音，长音里加和弦修饰音', playable: true },
   { id: 'ode-to-joy', key: 'C', track: 'finger', tier: 2, title: '欢乐颂', artist: '贝多芬（公有领域）', skill: '只用 1、2 弦前三品的单音旋律，站内编配', playable: true, url: 'https://www.guitarnick.com/ode-to-joy-easy-guitar-song-beginners-tab.html' },
   { id: 'rising-sun', track: 'finger', tier: 4, title: '日升之屋 House of the Rising Sun', artist: '美国民谣（公有领域）', chords: 'Am C D F E', skill: '6/8 分解和弦，经典入门指弹', url: find('日升之屋 House of the Rising Sun') },
+  internationaleSoloSong,
   { id: 'internationale-fingerstyle', track: 'finger', tier: 7, title: '国际歌 · 指弹版', artist: '用户提供的吉他谱', skill: '从弱起开始，练主旋律和分解伴奏', playable: true },
   { id: 'greensleeves', track: 'finger', tier: 5, title: '绿袖子 Greensleeves', artist: '英国民谣（公有领域）', skill: '小调旋律与低音，3/4 拍', url: find('绿袖子 Greensleeves') },
   { id: 'cong-cong', track: 'finger', tier: 8, title: '匆匆那年', artist: '用户提供的指弹谱', course: 'barre', minutes: 150, skill: '封闭和弦与三拍子分解和弦与旋律', playable: true },
   { id: 'dust-in-wind', track: 'finger', tier: 7, title: 'Dust in the Wind', artist: 'Kansas', skill: 'Travis 交替低音的经典曲', url: find('Dust in the Wind') },
   { id: 'sound-of-silence-fs', track: 'finger', tier: 9, title: '寂静之声 · G♭ 调指弹', artist: 'Simon & Garfunkel', key: 'G♭', bpm: 98, capo: 4, skill: '35 小节 · 指弹独奏', playable: true, url: 'https://guistudy.com/tabs/1yDEi3rGxRY' },
-  { id: 'castle-in-the-sky-easy', track: 'finger', tier: 5, title: '天空之城 · 简化版', artist: '久石让', skill: '经典指弹入门，旋律加分解', playable: true, url: 'https://yopu.co/view/6PMz3Lop' },
-  { id: 'castle-in-the-sky', track: 'finger', tier: 7, title: '天空之城', artist: '久石让', skill: '完整指弹版', playable: true, url: 'https://yopu.co/view/7Xr5d8R1' },
   { id: 'romance', track: 'finger', tier: 6, title: '爱的罗曼史（前段）', artist: '西班牙民谣（公有领域）', skill: '三连音分解与旋律保持', url: find('爱的罗曼史（前段）') },
   { id: 'blackbird', track: 'finger', tier: 8, title: 'Blackbird', artist: 'The Beatles', skill: '双音拨弦与换把', url: find('Blackbird') },
   { id: 'city-of-stars', track: 'finger', tier: 9, title: 'City of Stars', artist: 'Ryan Gosling / Emma Stone', key: 'F', bpm: 100, capo: 3, skill: '标准调弦 · 37 小节 · 原版指弹', playable: true, url: 'https://guistudy.com/tabs/oOEreaaO' },
@@ -234,7 +236,7 @@ export const songs = [
   { id: 'hallelujah', track: 'sing', tier: 4, title: 'Hallelujah', artist: 'Leonard Cohen', chords: 'C Am F G E', skill: '6/8 拍分解弹唱', url: find('Hallelujah') },
   { id: 'sound-of-silence', track: 'sing', tier: 5, title: '寂静之声 · E 调弹唱', artist: 'Simon & Garfunkel', key: 'E', bpm: 100, capo: 4, skill: '39 小节 · 弹唱', playable: true, url: 'https://guistudy.com/tabs/1H9Wy3MCT' },
   { id: 'yi-wan-ci', track: 'sing', tier: 6, title: '一万次悲伤', artist: '逃跑计划', skill: '扫弦弹唱，段落动态', playable: true, url: 'https://yopu.co/view/gXg8vAKP' },
-  { id: 'shijiazhuang', track: 'sing', tier: 8, title: '杀死那个石家庄人', artist: '万能青年旅店', key: 'D', bpm: 93, capo: 2, skill: '116 小节 · 弹唱', playable: true, url: 'https://yopu.co/view/rplYEnk1' },
+  yiWanCiFingerstyleSong,
   { id: 'september', track: 'finger', tier: 7, title: 'Wake Me Up When September Ends', artist: 'Green Day', key: 'C', bpm: 105, skill: '标准调弦 · 55 小节 · 指弹独奏', playable: true, url: 'https://guistudy.com/tabs/HXqA1yTt' },
   { id: 'wonderwall', track: 'sing', tier: 5, title: 'Wonderwall', artist: 'Oasis', chords: 'Em7 G Dsus4 A7sus4 Cadd9', skill: '无名指小指全程不动（锚定指），十六分扫弦', url: find('Wonderwall') },
   { id: 'oasis', track: 'sing', tier: 6, title: 'Don’t Look Back in Anger', artist: 'Oasis', skill: '完整伴奏和段落动态', url: find('Don’t Look Back in Anger') },

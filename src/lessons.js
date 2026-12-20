@@ -1,4 +1,7 @@
 import { easyScores } from './easy-themes.js';
+import { farewellFingerstyleScore } from './farewell-fingerstyle.js';
+import { internationaleSoloScore } from './internationale-fingerstyle.js';
+import { yiWanCiFingerstyleScore } from './yi-wan-ci-fingerstyle.js';
 import { classicScores } from './classic-scores.js';
 import { bars as newYearIntermediateBars } from '../assets/scores/happy-new-year-intermediate/bars.js';
 import { events as newYearIntermediateEvents } from '../assets/scores/happy-new-year-intermediate/events.js';
@@ -207,6 +210,7 @@ export function svgScore(title, directory, bars, rawEvents, meter = 4, imageBase
 export const songScores = {
   ...beginnerScores,
   ...easyScores,
+  'farewell-fs': farewellFingerstyleScore,
   ...classicScores,
   'romantic-ageru-yo': {
     title: '献给你的罗曼蒂克 · 七龙珠',
@@ -216,7 +220,6 @@ export const songScores = {
   'happy-new-year-intermediate': svgScore('新年好 · 中级指弹', 'happy-new-year-intermediate', fullHeightBars(newYearIntermediateBars), newYearIntermediateEvents, 3),
   'twinkle-intermediate': svgScore('小星星 · 中级弹唱', 'twinkle-intermediate', fullHeightBars(twinkleIntermediateBars), twinkleIntermediateEvents, 4),
   'ode-to-joy-d': svgScore('欢乐颂 · D 调指弹', 'ode-to-joy-d', fullHeightBars(odeToJoyDBars), odeToJoyDEvents, 4),
-  'two-tigers-a': svgScore('两只老虎 · A 调弹唱', 'two-tigers-a', fullHeightBars(twoTigersABars), twoTigersAEvents, 4),
   'happy-birthday-fingerstyle': svgScore('生日快乐 · 指弹', 'happy-birthday-fingerstyle', fullHeightBars(birthdayFingerBars), birthdayFingerEvents, 3),
   'sound-of-silence-fs': svgScore('寂静之声 · G♭ 调指弹', 'sound-of-silence-fingerstyle', fullHeightBars(silenceFingerBars), silenceFingerEvents),
   'summer-polaroids': svgScore('夏日最美的三十张拍立得相片', 'summer-polaroids', summerBars, summerEvents),
@@ -227,12 +230,11 @@ export const songScores = {
   'end-of-world-chords': svgScore('The End of the World · 原版指弹', 'end-of-world-guistudy', fullHeightBars(endWorldBars), endWorldEvents, 6),
   'city-of-stars': svgScore('City of Stars · 原版指弹', 'city-of-stars-la-la-land', fullHeightBars(cityOfStarsBars), cityOfStarsEvents, 4, null, null, [{ from: 1, to: 1, times: 4 }]),
   'yi-wan-ci': svgScore('一万次悲伤 · 弹唱', 'yi-wan-ci', yiWanCiBars, yiWanCiEvents, 4, null, yiWanCiMelody),
-  'shijiazhuang': svgScore('杀死那个石家庄人', 'shijiazhuang', shijiazhuangBars, shijiazhuangEvents),
+  'yi-wan-ci-fs': yiWanCiFingerstyleScore,
   'sound-of-silence': svgScore('寂静之声 · E 调弹唱', 'sound-of-silence-guistudy', fullHeightBars(soundOfSilenceBars), soundOfSilenceEvents),
   'por-una-cabeza': svgScore('一步之遥 · 指弹', 'por-una-cabeza', porUnaCabezaBars, porUnaCabezaEvents, 2),
   'september': svgScore('Wake Me Up When September Ends · 指弹', 'september-guistudy', fullHeightBars(septemberBars), septemberEvents, 4, null, null, [{ from: 1, to: 1, times: 3 }]),
-  'castle-in-the-sky': svgScore('天空之城 · 指弹', 'castle-in-the-sky', castleBars, castleEvents),
-  'castle-in-the-sky-easy': svgScore('天空之城 · 指弹简化版', 'castle-in-the-sky-easy', castleEasyBars, castleEasyEvents),
+  'internationale-solo-fs': internationaleSoloScore,
   'internationale-fingerstyle': svgScore('国际歌 · 指弹版', 'internationale-fingerstyle', fingerstyleBars, fingerstyleEvents),
   'cong-cong': svgScore('匆匆那年', 'cong-cong', congCongBars, congCongEvents, 3),
   internationale: svgScore('国际歌 · 扫弦版', 'internationale', internationaleBars, internationaleEvents, 4, null, internationaleMelody),

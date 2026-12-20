@@ -73,17 +73,85 @@ test('离线谱图内的乐谱字形保留坐标与颜色并转换成轮廓', ()
   }
 });
 
-test('四首低把位练习谱逐音符合标准调弦，伴奏带和弦图', () => {
-  for (const id of ['castle-theme','farewell-theme','moon-theme','flowers-verse']) {
+test('低把位练习谱逐音符合标准调弦', () => {
+  for (const id of ['farewell-theme']) {
     const score = songScores[id].levels[0][1];
     assert.ok(score.svgBars.length >= 16);
     for (const e of score.events) {
       assert.ok(e.fret >= 0 && e.fret <= 4);
       assert.deepEqual(e.notes, [[64,59,55,50,45,40][e.string - 1] + e.fret]);
     }
-    if (id === 'flowers-verse') {
-      const svg = Object.values(score.images).map(decodeURIComponent).join('');
-      assert.equal(svg.match(/class="chord-diagram"/g).length, score.svgBars.length);
-    }
+  }
+});
+
+test('《一万次悲伤 · 指弹版》：32 小节 C 调三声部尼龙弦编配，无同弦冲突且和弦图齐全', () => {
+  const { levels } = songScores['yi-wan-ci-fs'];
+  assert.equal(levels.length, 1);
+  const score = levels[0][1];
+  assert.equal(score.guitar, true);
+  assert.equal(score.svgBars.length, 32);
+  assert.equal(score.length, 128);
+  const svg = Object.values(score.images).map(decodeURIComponent).join('');
+  assert.doesNotMatch(svg, /undefined|NaN/);
+  for (const e of score.events) {
+    assert.equal(new Set(e.parts.map(p => p.string)).size, e.notes.length);
+    assert.deepEqual(e.notes, e.parts.map(p => [64, 59, 55, 50, 45, 40][p.string - 1] + p.fret));
+  }
+});
+
+test('《送别》重编版：16 小节 G 调准确旋律与完整指弹双级别，无同弦冲突且和弦图齐全', () => {
+  const { levels } = songScores['farewell-theme'];
+  assert.equal(levels.length, 2);
+  const [melodyLevel, fingerstyleLevel] = levels;
+  assert.equal(melodyLevel[0], '入门旋律');
+  assert.equal(melodyLevel[1].guitar, true);
+  assert.equal(fingerstyleLevel[0], '完整指弹');
+  // 第一句「长亭外，古道边」音高：d(62) B(59) d(62) g(67) | e(64) g(67) d(62)
+  assert.deepEqual(
+    melodyLevel[1].events.slice(0, 7).map(e => [e.at, e.notes[0]]),
+    [[0, 62], [1, 59], [1.5, 62], [2, 67], [4, 64], [5, 67], [6, 62]],
+  );
+  // 完整指弹版带 guitar: true、16 小节、所有事件同弦不冲突且音高符合标准调弦
+  const fs = fingerstyleLevel[1];
+  assert.equal(fs.guitar, true);
+  assert.equal(fs.svgBars.length, 16);
+  const svg = Object.values(fs.images).map(decodeURIComponent).join('');
+  assert.doesNotMatch(svg, /undefined|NaN/);
+  for (const e of fs.events) {
+    assert.equal(new Set(e.parts.map(p => p.string)).size, e.notes.length);
+    assert.deepEqual(e.notes, e.parts.map(p => [64, 59, 55, 50, 45, 40][p.string - 1] + p.fret));
+  }
+});
+
+test('《送别 · 进阶独奏指弹》：24 小节三声部编配，含高把位、无同弦冲突且使用尼龙弦吉他声部', () => {
+  const { levels } = songScores['farewell-fs'];
+  assert.equal(levels.length, 1);
+  const score = levels[0][1];
+  assert.equal(score.guitar, true);
+  assert.equal(score.svgBars.length, 24);
+  assert.equal(score.length, 96);
+  const svg = Object.values(score.images).map(decodeURIComponent).join('');
+  assert.doesNotMatch(svg, /undefined|NaN/);
+  // 包含高把位（5–8 品）尾声与多音柱式和弦
+  assert.ok(score.events.some(e => e.parts.some(p => p.fret >= 7)));
+  assert.ok(score.events.some(e => e.parts.length >= 3));
+  for (const e of score.events) {
+    assert.equal(new Set(e.parts.map(p => p.string)).size, e.notes.length);
+    assert.deepEqual(e.notes, e.parts.map(p => [64, 59, 55, 50, 45, 40][p.string - 1] + p.fret));
+  }
+});
+
+test('《国际歌 · 入门独奏指弹》：33 小节 C 调进行曲尼龙弦编配，无同弦冲突且和弦图齐全', () => {
+  const { levels } = songScores['internationale-solo-fs'];
+  assert.equal(levels.length, 1);
+  const score = levels[0][1];
+  assert.equal(score.guitar, true);
+  assert.equal(score.svgBars.length, 33);
+  assert.equal(score.length, 132);
+  const svg = Object.values(score.images).map(decodeURIComponent).join('');
+  assert.doesNotMatch(svg, /undefined|NaN/);
+  for (const e of score.events) {
+    assert.equal(new Set(e.parts.map(p => p.string)).size, e.notes.length);
+    assert.deepEqual(e.notes, e.parts.map(p => [64, 59, 55, 50, 45, 40][p.string - 1] + p.fret));
   }
 });

@@ -4,7 +4,7 @@ import { chordShapes, melodyScore } from './melody-score.js';
 const tuning = [64, 59, 55, 50, 45, 40];
 
 // 低音按和弦图从六弦往下选。三拍子在第二拍补内声，四拍子在第三拍交替低音。
-function arrange({ bars, meter = 4, capo = 0 }) {
+export function arrange({ bars, meter = 4, capo = 0 }) {
   const chords = [];
   const events = [];
   let leadString;

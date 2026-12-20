@@ -1,3 +1,4 @@
+import { arrange } from './classic-scores.js';
 import { chordShapes, melodyScore } from './melody-score.js';
 
 // 低把位单音。每个音名占一拍，后缀是拍数，- 表示休止。
@@ -34,32 +35,46 @@ const accompaniment = flowers.flatMap((name, i) => {
   });
 });
 
+// 《送别》（John Pond Ordway 曲 · 李叔同填词）G 调 4/4 标准十六小节指弹编配
+const farewellBars = [
+  ['G',   62, 0, 59, 62, 67, 0,  0,  0],
+  ['C:G', 64, 0, 67, 0,  62, 0,  0,  0],
+  ['G',   62, 0, 55, 57, 59, 0,  57, 55],
+  ['D',   57, 0, 0,  0,  0,  0,  0,  0],
+  ['G',   62, 0, 59, 62, 67, 0,  0,  66],
+  ['C:G', 64, 0, 67, 0,  62, 0,  0,  0],
+  ['D',   62, 0, 57, 59, 60, 0,  0,  54],
+  ['G',   55, 0, 0,  0,  0,  0,  0,  0],
+  ['C',   64, 0, 67, 0,  67, 0,  0,  0],
+  ['D:G', 66, 0, 64, 66, 67, 0,  0,  0],
+  ['C:G', 64, 66, 67, 64, 64, 62, 59, 55],
+  ['D',   57, 0, 0,  0,  0,  0,  0,  0],
+  ['G',   62, 0, 59, 62, 67, 0,  0,  66],
+  ['C:G', 64, 0, 67, 0,  62, 0,  0,  0],
+  ['D',   62, 0, 57, 59, 60, 0,  0,  54],
+  ['G',   55, 0, 0,  0,  0,  0,  0,  0],
+];
+const farewellChords = farewellBars.map(([symbol]) => {
+  const parts = symbol.split(':');
+  return parts.length > 1 ? parts : parts[0];
+});
+
 const themes = [
-  { id:'castle-theme', title:'天空之城 · 单音主题', key:'Em', artist:'久石让', tier:1, bpm:72, skill:'弱起与长音 · 前四品',
-    events:melody(`-:3 E:.5 Fs:.5 | G:1.5 Fs:.5 G B | Fs:3 lowB |
-      E:1.5 D:.5 E G | D:3 lowB | lowC:1.5 lowB:.5 lowC G | lowB:2 G G:.5 G:.5 |
-      Fs:2 lowCs Fs | Fs:2 Ds E:.5 Fs:.5 | G:1.5 Fs:.5 G B | Fs:3 lowB |
-      E:1.5 D:.5 E G | D:3 lowB | lowC G:.5 Fs:.5 E G | A:1.5 B:.5 G:2 |
-      G:.5 Fs:.5 E Fs Ds | E:4`) },
-  { id:'farewell-theme', title:'送别', key:'G', artist:'李叔同填词', tier:1, bpm:76, skill:'单音主题 · 二分音符与换弦',
-    events:melody(`d B d g | e:.5 g:.5 d:3 | d G A B | A:.5 G:.5 A:3 |
-      d B d g | e:.5 g:.5 d:3 | d A B:1.5 A:.5 | G:4 |
-      e e e g | g:2 e d | d B d e | d:4 |
-      d B d g | e:.5 g:.5 d:3 | d A B:1.5 A:.5 | G:4`) },
-  { id:'moon-theme', title:'月亮代表我的心', key:'G', artist:'邓丽君', tier:2, bpm:68, skill:'单音主歌 · 跨弦与弱起',
-    events:melody(`-:3 D | G:1.5 B:.5 d g | fs:1.5 e:.5 d:2 |
-      B A G B | A:3 G:.5 A:.5 | B:1.5 A:.5 G:2 | B:1.5 A:.5 G:2 |
-      B A G E | A:3 D | G:1.5 B:.5 d g | fs:1.5 e:.5 d:2 |
-      B A G B | A:3 G:.5 A:.5 | B:1.5 A:.5 G:2 | B:1.5 A:.5 G:2 |
-      A B A G | G:4`) },
-  { id:'flowers-verse', title:'那些花儿 · 分解伴奏', key:'C', artist:'朴树', tier:2, bpm:80, skill:'主歌 · 根音与高三弦',
-    url:'https://chord4.com/tabs/25911', events:accompaniment, chords:flowers },
+  { id:'farewell-theme', title:'送别', key:'G', artist:'奥德威曲 · 李叔同填词', tier:1, bpm:76, skill:'经典旋律 · G 调低把位与指弹',
+    chords:farewellChords,
+    fingerstyle:farewellBars,
+    events:melody(`d B:.5 d:.5 g:2 | e g d:2 | d G:.5 A:.5 B A:.5 G:.5 | A:4 |
+      d B:.5 d:.5 g:1.5 fs:.5 | e g d:2 | d A:.5 B:.5 c:1.5 Fs:.5 | G:4 |
+      e g g:2 | fs e:.5 fs:.5 g:2 | e:.5 fs:.5 g:.5 e:.5 e:.5 d:.5 B:.5 G:.5 | A:4 |
+      d B:.5 d:.5 g:1.5 fs:.5 | e g d:2 | d A:.5 B:.5 c:1.5 Fs:.5 | G:4`) },
 ];
 
-export const easySongs = themes.map(({ events, chords, ...info }) => ({ ...info, track:'finger', playable:true }));
-export const easyScores = Object.fromEntries(themes.map(({ id, title, events, chords }) => {
+export const easySongs = themes.map(({ events, chords, fingerstyle, ...info }) => ({ ...info, track:'finger', playable:true }));
+export const easyScores = Object.fromEntries(themes.map(({ id, title, events, chords, fingerstyle }) => {
   const last = events.at(-1);
   const length = last.at + last.duration;
-  return [id, { title, hints:['显示六线谱','隐藏六线谱'],
-    levels:[[chords ? '分解伴奏' : '入门旋律', melodyScore({ length, events, chords })]] }];
+  const baseScore = melodyScore({ length, events, chords });
+  const levels = [[chords && !fingerstyle ? '分解伴奏' : '入门旋律', fingerstyle ? { ...baseScore, guitar: true } : baseScore]];
+  if (fingerstyle) levels.push(['完整指弹', arrange({ bars: fingerstyle, meter: 4, capo: 0 })]);
+  return [id, { title, hints:['显示六线谱','隐藏六线谱'], levels }];
 }));
