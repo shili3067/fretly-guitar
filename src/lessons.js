@@ -1,3 +1,5 @@
+import { easyScores } from './easy-themes.js';
+import { classicScores } from './classic-scores.js';
 import { bars as newYearIntermediateBars } from '../assets/scores/happy-new-year-intermediate/bars.js';
 import { events as newYearIntermediateEvents } from '../assets/scores/happy-new-year-intermediate/events.js';
 import { bars as twinkleIntermediateBars } from '../assets/scores/twinkle-intermediate/bars.js';
@@ -17,6 +19,7 @@ import { events as summerEvents } from '../assets/scores/summer-polaroids/events
 import { bars as bellsBars } from '../assets/scores/jingle-bells/bars.js';
 import { events as bellsEvents } from '../assets/scores/jingle-bells/events.js';
 import { melody as yiWanCiMelody } from '../assets/scores/yi-wan-ci/melody.js';
+import { romanticAgeruYo } from './romantic-ageru-yo.js';
 import { melodyScore } from './melody-score.js';
 import { events as fingerstyleEvents } from '../assets/scores/internationale-fingerstyle/events.js';
 import { bars as fingerstyleBars } from '../assets/scores/internationale-fingerstyle/bars.js';
@@ -203,6 +206,13 @@ export function svgScore(title, directory, bars, rawEvents, meter = 4, imageBase
 
 export const songScores = {
   ...beginnerScores,
+  ...easyScores,
+  ...classicScores,
+  'romantic-ageru-yo': {
+    title: '献给你的罗曼蒂克 · 七龙珠',
+    hints: ['显示六线谱', '隐藏六线谱'],
+    levels: [['D 调指弹', { ...melodyScore(romanticAgeruYo), guitar: true }]],
+  },
   'happy-new-year-intermediate': svgScore('新年好 · 中级指弹', 'happy-new-year-intermediate', fullHeightBars(newYearIntermediateBars), newYearIntermediateEvents, 3),
   'twinkle-intermediate': svgScore('小星星 · 中级弹唱', 'twinkle-intermediate', fullHeightBars(twinkleIntermediateBars), twinkleIntermediateEvents, 4),
   'ode-to-joy-d': svgScore('欢乐颂 · D 调指弹', 'ode-to-joy-d', fullHeightBars(odeToJoyDBars), odeToJoyDEvents, 4),
@@ -232,12 +242,12 @@ export const songScores = {
     levels: [['C 调单音旋律', melodyScore(odeToJoy)]],
   },
   'red-river': {
-    title: '红河谷 · 女声版（Capo 2）',
+    title: '红河谷 · 女声版',
     hints: ['显示六线谱', '隐藏六线谱'],
     levels: [['女声版 · D 指法 / Capo 2', melodyScore(redRiver)]],
   },
   'red-river-fs': {
-    title: '红河谷 · 入门指弹（Capo 2）',
+    title: '红河谷 · 入门指弹',
     hints: ['显示六线谱', '隐藏六线谱'],
     levels: [['旋律 + 空弦低音 · D 指法 / Capo 2', { ...melodyScore(redRiverFingerstyle), guitar: true }]],
   },

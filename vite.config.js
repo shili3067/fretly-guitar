@@ -1,3 +1,4 @@
+import { tabImages } from './scripts/score-glyphs.mjs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { alphaTab } from '@coderline/alphatab-vite';
@@ -7,7 +8,7 @@ const api = { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true } };
 
 export default defineConfig({
   base: './',
-  plugins: [react(), alphaTab()],
+  plugins: [tabImages(), react(), alphaTab()],
   server: { host: '127.0.0.1', port: 4173, strictPort: true, proxy: api },
   preview: { host: '127.0.0.1', port: 4174, strictPort: true, proxy: api },
 });

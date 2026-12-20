@@ -1,7 +1,7 @@
 import { cursorX } from './score-cursor.js';
 const scoreImages = import.meta.glob('../assets/scores/*/system-*.svg', {
   eager: true,
-  query: '?url',
+  query: '?fretly-tab',
   import: 'default',
 });
 
@@ -30,7 +30,7 @@ export function mountScore(container, score, title, key, selected, unlockedThrou
         return `<g class="score-hit${selected.includes(number) ? ' selected-measure' : ''}${number > unlockedThrough ? ' locked-measure' : ''}" data-measure="${number}" role="button" tabindex="0" aria-label="第 ${number} 小节" aria-pressed="${selected.includes(number)}" aria-disabled="${number > unlockedThrough}">
           <rect class="score-highlight" x="${left}" y="${top}" width="${width}" height="${tabEnd - top}" rx="3"/>
           ${(lyrics ?? []).map((text, i) => `<text class="score-line-lyrics" x="${left + width / 2}" y="${tabEnd + 14 + i * 19}" style="font-size:${Math.min(14, (width - 8) / text.length)}px">${escape(text)}</text>`).join('')}
-          <line class="score-cursor" y1="${top}" y2="${tabEnd}"/>
+          <line class="score-cursor" x1="${left}" x2="${left}" y1="${top}" y2="${tabEnd}"/>
           <rect class="score-click-target" x="${left}" y="0" width="${width}" height="${rowHeight}"/>
         </g>`;
       }).join('')}
@@ -39,20 +39,31 @@ export function mountScore(container, score, title, key, selected, unlockedThrou
     return row;
   });
   const width = Math.max(...Array.from(systems.values(), row => row.width));
+  const total = score.svgBars.length;
+  const all = selected.length === total;
+  const mac = (window.fretlyDesktop?.platform ?? navigator.platform).match(/darwin|mac/i);
+  const selectionText = all ? '全曲' : selected.length === 1 ? `第 ${selected[0]} 小节`
+    : selected.at(-1) - selected[0] === selected.length - 1
+      ? `第 ${selected[0]}–${selected.at(-1)} 小节` : `已选 ${selected.length} 小节`;
   container.innerHTML = `<div class="score-reader" data-selection="${key}">
     <div class="score-tools" role="toolbar" aria-label="曲谱控制">
+      <div class="score-scale">
       <button class="btn btn-sm btn-outline-light" data-zoom-out aria-label="缩小曲谱">−</button>
       <label class="score-zoom">缩放 <input type="range" min="50" max="250" step="10" value="${view.zoom ?? 100}" aria-label="曲谱缩放"><output></output></label>
       <button class="btn btn-sm btn-outline-light" data-zoom-in aria-label="放大曲谱">+</button>
-      <button class="btn btn-sm btn-outline-light" data-fit>适宽</button>
-      <button class="btn btn-sm btn-outline-light" data-paper aria-pressed="${view.paper !== false}">浅色谱纸</button>
-      <button class="btn btn-sm btn-outline-light" data-all>全选</button>
+      <button class="btn btn-sm btn-outline-light" data-fit title="恢复适宽 (0)">适宽</button>
+      </div>
+      <button class="btn btn-sm btn-outline-light" data-paper title="切换浅色和深色谱纸" aria-pressed="${view.paper !== false}">浅色谱纸</button>
+      <span class="score-location" title="当前小节 / 全曲小节数"><b data-now></b> / ${total}</span>
+      <span class="score-range" title="拖动选段，按住 Shift、Ctrl 或 ⌘ 追加或取消小节">${selectionText}</span>
+      <button class="btn btn-sm btn-outline-light" data-all aria-pressed="${all}" aria-keyshortcuts="Meta+A Control+A" title="全选曲谱 (⌘A / Ctrl+A)">全选 <kbd>${mac ? '⌘A' : 'Ctrl+A'}</kbd></button>
       <button class="btn btn-sm btn-outline-light" data-follow aria-pressed="${view.follow !== false}">跟随播放</button>
-      <span class="score-selection-note">拖选小节 · Shift 追加 · 边缘自动滚动</span>
+
     </div>${score.events.some(event => event.frets) ? '<div class="score-grip" data-score-grip>当前弦位</div>' : ''}<div class="score-scroll"><svg class="whole-score" viewBox="0 0 ${width} ${y}" aria-label="${escape(title)}完整六线谱">${rows.join('')}</svg></div></div>`;
   const reader = container.firstElementChild;
   // 全选时不再给每个小节描边，否则整页都是框，看不出正在弹哪一小节
-  reader.classList.toggle('all-selected', selected.length > 1 && selected.length === score.svgBars.length);
+  reader.classList.toggle('all-selected', all);
+  const now = reader.querySelector('[data-now]');
   // 谱面有白字（深底谱）和黑字（白底谱）两种，反色只能用在白字谱上
   const firstImage = reader.querySelector('.score-system image')?.getAttribute('href');
   if (firstImage) fetch(firstImage).then(response => response.text()).then(text => {
@@ -81,7 +92,7 @@ export function mountScore(container, score, title, key, selected, unlockedThrou
     const centerX = viewport.scrollLeft + viewport.clientWidth / 2;
     sheet.style.width = `${view.zoom}%`;
     slider.value = view.zoom;
-    reader.querySelector('output').textContent = `${view.zoom}%`;
+    reader.querySelector('.score-zoom output').textContent = `${view.zoom}%`;
     reader.querySelector('[data-zoom-out]').disabled = view.zoom === 50;
     reader.querySelector('[data-zoom-in]').disabled = view.zoom === 250;
     viewport.scrollTop = centerY * ratio - viewport.clientHeight / 2;
@@ -97,7 +108,7 @@ export function mountScore(container, score, title, key, selected, unlockedThrou
   reader.querySelector('[data-zoom-out]').onclick = () => { setZoom(view.zoom - 10); onViewChange(); };
   reader.querySelector('[data-zoom-in]').onclick = () => { setZoom(view.zoom + 10); onViewChange(); };
   reader.querySelector('[data-fit]').onclick = () => { setZoom(100); onViewChange(); };
-  reader.querySelector('[data-all]').onclick = () => onMeasure(1, score.svgBars.length);
+  reader.querySelector('[data-all]').onclick = () => { if (!all) onMeasure(1, total); };
   reader.querySelector('[data-follow]').onclick = event => {
     view.follow = view.follow === false;
     event.currentTarget.setAttribute('aria-pressed', String(view.follow));
@@ -188,6 +199,7 @@ export function mountScore(container, score, title, key, selected, unlockedThrou
       measures[current]?.classList.remove('current-measure');
       measure.classList.add('current-measure');
       current = index;
+      now.textContent = String(index + 1);
     }
     if (!active || drag || view.follow === false || performance.now() < resumeFollowAt) targetTop = targetLeft = null;
     if (active && !drag && view.follow !== false && performance.now() >= resumeFollowAt) {

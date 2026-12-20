@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@coderline/alphatab": "^1.9.0",
+    "@radix-ui/react-select": "^2.5.1",
     "@remotion/player": "4.0.541",
     "bootstrap": "5.3.3",
     "react": "18.3.1",

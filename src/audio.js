@@ -17,12 +17,15 @@ export class Player {
     }
     for (const event of events) {
       // 扫弦时各弦依次响起（约 12 ms 一根）：下扫从低音弦到高音弦，上扫反过来
+      // 弦位推断使用绝对品位，谱面仍显示夹位起算的相对品位。
+      const frets = event.scoreCapo && event.frets
+        ? event.frets.map(fret => fret == null ? null : fret + event.scoreCapo) : event.frets;
       const notes = [...(event.notes ?? [])].sort((a, b) => event.arrow === '↑' ? b - a : a - b);
       notes.forEach((midi, i) => {
         // 重音：更响、扫得更快（各弦间隔更短）；同一节奏型里的弱音压低
         const stress = (event.accent === true ? 1.9 : event.accent === false ? .55 : 1) * (event.arrow === '↑' ? .75 : 1);
         items.push({ at: event.at, delay: notes.length < 2 ? 0 : !event.arrow ? i * .005 : i * (event.accent ? .011 : .018) * (.8 + Math.random() * .4), midi, beats: event.duration, max: 4.5,
-          layer: event.layer ?? 'main', frets: event.frets, accent: event.accent, legato: Array.isArray(event.legato) ? event.legato.includes(midi) : event.legato, letRing: event.letRing, mute: event.arrow === '×' || event.chord === '闷音',
+          layer: event.layer ?? 'main', frets, accent: event.accent, legato: Array.isArray(event.legato) ? event.legato.includes(midi) : event.legato, letRing: event.letRing, mute: event.arrow === '×' || event.chord === '闷音',
           volume: (event.layer === 'melody' ? .075 : event.layer ? .035 : notes.length > 1 ? .045 : .1) * stress, type: event.layer === 'melody' ? 'piano' : 'steel',
           enabled: event.layer === 'melody' ? melody : event.layer ? () => accompaniment() === event.layer : demo });
       });

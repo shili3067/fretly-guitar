@@ -1,9 +1,11 @@
+import { StudioSelect } from './StudioSelect.jsx';
 import { useState, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TRACK_LABEL } from '../curriculum.js';
+import { capoLabel } from '../song-pitch.js';
 import { Icon } from './Icon.jsx';
 
-const BANDS = [['入门 (1-3)', 1, 3], ['进阶 (4-6)', 4, 6], ['高手 (7-10)', 7, 10]];
+const BANDS = [['1–2 星', 1, 2], ['3–4 星', 3, 4], ['5–6 星', 5, 6], ['7–8 星', 7, 8], ['9–10 星', 9, 10]];
 
 /** 星星排列标注组件（10星制排列） */
 function StarRating({ tier, max = 10 }) {
@@ -56,7 +58,7 @@ function SongCard({ song, api }) {
     TRACK_LABEL[song.track],
     song.key && `${song.key} 调`,
     song.bpm && `♩ ${song.bpm}`,
-    song.capo && `变调夹 ${song.capo} 品`,
+    song.playable && capoLabel(song.capo),
     song.tuning,
   ].filter(Boolean);
 
@@ -77,7 +79,7 @@ function SongCard({ song, api }) {
             {mastered ? (
               <span className="badge badge-mastered"><Icon name="trophy" size={13} /> 已掌握</span>
             ) : open ? (
-              <span className="badge badge-playable"><Icon name="check" size={12} /> 可跟练</span>
+              <span className="badge badge-playable"><Icon name="check" size={12} /> {song.playable ? '可跟练' : '计时练习'}</span>
             ) : (
               <span className="badge badge-locked"><Icon name="lock" size={12} /> 未解锁</span>
             )}
@@ -137,7 +139,7 @@ function SongCard({ song, api }) {
           onClick={() => onPractice(song)}
         >
           <Icon name={open ? 'play' : 'lock'} size={14} />
-          <span>{open ? '开始跟练' : '尚未解锁'}</span>
+          <span>{open ? (song.playable ? '开始跟练' : '开始计时') : '尚未解锁'}</span>
         </button>
       </div>
     </article>
@@ -242,12 +244,8 @@ function SongLibrary({ songs, api }) {
           </div>
           <div className="catalog-sort-wrap">
             <span className="sort-label">排序</span>
-            <select className="catalog-sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-              <option value="tierAsc">难度从易到难</option>
-              <option value="tierDesc">难度从难到易</option>
-              <option value="progress">掌握度优先</option>
-              <option value="time">练习时长优先</option>
-            </select>
+            <StudioSelect label="曲库排序" value={sortBy} onChange={setSortBy}
+              options={[['tierAsc', '难度从易到难'], ['tierDesc', '难度从难到易'], ['progress', '掌握度优先'], ['time', '练习时长优先']]} />
           </div>
         </div>
 
