@@ -329,6 +329,9 @@ function selectBars(from, to = from, toggle = false) {
   config().bars = !toggle ? range : range.every(n => existing.includes(n))
     ? existing.filter(n => !range.includes(n)) : [...new Set([...existing, ...range])];
   if (!config().bars.length) config().bars = [from];
+  if (!config().bars.some(n => Math.floor((n - 1) / 4) === current)) {
+    config().section = Math.floor((Math.min(...config().bars) - 1) / 4);
+  }
   save();
   render();
   if (playing) start();
@@ -612,19 +615,22 @@ function render() {
     const count = sectionCount(songId);
     const totalBars = level().length / meter();
     const goSection = i => selectBars(i * 4 + 1, Math.min((i + 1) * 4, totalBars));
+    const all = selection.length === totalBars;
+    const selectedSections = new Set(selection.map(bar => Math.floor((bar - 1) / 4)));
     section = {
-      now: `第 ${current + 1} / ${count} 段`,
-      note: selection.length === end - first + 1 ? `${first}–${end} 小节` : `已选 ${selection.length} 小节`,
-      prevDisabled: current === 0, prev: () => goSection(current - 1),
-      nextDisabled: current + 1 >= count || current + 1 > max, next: () => goSection(current + 1),
+      all, selectAll: () => { if (!all) selectBars(1, totalBars); },
+      now: all ? '全曲跟练' : selectedSections.size > 1 ? '跨段选区' : `第 ${current + 1} / ${count} 段`,
+      note: all ? `${count} 段 · ${totalBars} 小节` : selection[0] === first && selection.at(-1) === end && selection.length === end - first + 1 ? `${first}–${end} 小节` : `已选 ${selection.length} 小节`,
+      prevDisabled: !all && current === 0, prev: () => goSection(all ? count - 1 : current - 1),
+      nextDisabled: !all && (current + 1 >= count || current + 1 > max), next: () => goSection(all ? 0 : current + 1),
       pills: Array.from({ length: count }, (_, i) => ({
-        done: i < completedSections, current: i === current, disabled: i > max, go: () => goSection(i),
+        done: i < completedSections, selected: selectedSections.has(i), current: !all && selectedSections.size === 1 && selectedSections.has(i), disabled: i > max, go: () => goSection(i),
         title: `第 ${i + 1} 段 · ${i * 4 + 1}–${Math.min((i + 1) * 4, totalBars)} 小节`,
       })),
       bars: { labels: Array.from({ length: end - first + 1 }, (_, i) => String(first + i)), selected: selection.map(n => n - first), choose: i => selectBars(first + i, first + i, true) },
       barsOpen, toggleBars: () => { barsOpen = !barsOpen; render(); },
-      masterDisabled: current !== completedSections,
-      masterLabel: current < completedSections ? '✓ 已掌握' : current > completedSections ? '待解锁' : '掌握本段',
+      masterDisabled: selectedSections.size > 1 || current !== completedSections,
+      masterLabel: selectedSections.size > 1 ? `已掌握 ${completedSections}/${count} 段` : current < completedSections ? '✓ 已掌握' : current > completedSections ? '待解锁' : '掌握本段',
     };
   }
   const hasMelody = index === 3 && Boolean(sungChords(level()) || level().melody);
@@ -635,7 +641,7 @@ function render() {
     beatHidden: listening, restartHidden: listening || free, demoHidden: listening || free || (hasMelody && !level().melody),
     hasDemo, demoOn: hasDemo && Boolean(demo), hasMelody, hasChords: Boolean(sungChords(level())), loop: Boolean(loop),
     melodyOn: Boolean(level().melody ? config().melody !== false : config().demo), accompaniment: config().accompaniment ?? 'off',
-    tone: settings.guitarTone, capo: player.capo, capoVisible,
+    tone: settings.guitarTone, capo: player.capo, capoVisible, song: capoVisible ? songById(songId) : null,
     hints: lesson().hints ?? [], hint: hint ?? 0, hintHidden: listening || free || !lesson().hints?.length,
     devMode: developerUnlock,
   });
@@ -1175,7 +1181,7 @@ actions.micToggle = toggleMic;
 actions.missRep = () => rep(false);
 actions.ladderSuggest = () => { if (ladderSuggestion) { set('bpm', ladderSuggestion); ladderSuggestion = null; renderLadder(); } };
 actions.masterSection = () => {
-  if (index !== 3 || isFree(songId)) return;
+  if (index !== 3 || isFree(songId) || ui.get('panel')?.section?.masterDisabled) return;
   const { current } = sectionBounds();
   if (current !== (sectionMastery[songId] ?? 0)) return;
   stop();
@@ -1205,7 +1211,12 @@ actions.songAccompaniment = value => {
   save();
 };
 actions.hint = value => set('hint', value);
-actions.demo = () => set('demo', !config().demo);
+actions.demo = () => {
+  // 播放器在调度每个音时读取 demo，切换示范声不必重启倒数。
+  config().demo = !config().demo;
+  patchPanel({ demoOn: config().demo });
+  save();
+};
 actions.loop = () => set('loop', true);
 actions.advance = () => set('loop', false);
 actions.chordBacking = () => set('backing', config().backing === false);
@@ -1340,9 +1351,26 @@ $('fullscreen').onclick = async () => {
 // 只有正在打字、弹窗开着、或在课程卡片里（那里空格是重听示范）时不接管。
 const typing = target => Boolean(target.closest?.('textarea, [contenteditable]:not([contenteditable="false"])'))
   || (target.matches?.('input') && !['range', 'checkbox', 'radio', 'button', 'submit'].includes(target.type));
-const ownsSpace = event => event.code === 'Space' && !studyId && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing
+const selectingOption = event => event.target.closest?.('.studio-options') || document.querySelector('.studio-options[data-state="open"], .cd-modal-backdrop');
+const ownsSpace = event => !selectingOption(event) && event.code === 'Space' && !studyId && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing
   && !typing(event.target) && ![...document.querySelectorAll('dialog')].some(dialog => dialog.open);
 window.addEventListener('keydown', event => {
+  // 谱面选区与编辑框的文本选区互不干扰。复用按钮，保持鼠标和键盘行为一致。
+  if (selectingOption(event)) return;
+  if (index === 3 && !studyId && !event.defaultPrevented && !event.isComposing &&
+      !event.shiftKey && !event.altKey && !typing(event.target) &&
+      !event.target.closest?.('select') && !document.querySelector('dialog[open]')) {
+    const primary = event.metaKey || event.ctrlKey;
+    const command = primary && event.code === 'KeyA' ? 'all'
+      : !primary && ['Digit0', 'Numpad0'].includes(event.code) ? 'fit' : null;
+    const button = command && $('visual').querySelector(`.score-tools [data-${command}]`);
+    if (button) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) button.click();
+      return;
+    }
+  }
   if ($('exerciseFocus')?.open && !event.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey &&
       ['Space','Enter','NumpadEnter'].includes(event.code)) {
     event.preventDefault();
@@ -1361,7 +1389,7 @@ window.addEventListener('keyup', event => {
   event.stopPropagation();
 }, true);
 document.addEventListener('keydown', event => {
-  if ([...document.querySelectorAll('dialog')].some(dialog => dialog.open) || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (selectingOption(event) || [...document.querySelectorAll('dialog')].some(dialog => dialog.open) || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
   if (development && event.code === 'KeyP') {
     const now = performance.now();
     pCount = now - lastP > 1000 ? 1 : pCount + 1;
@@ -1384,6 +1412,11 @@ document.addEventListener('keydown', event => {
   pCount = 0;
   if (studyId && event.code !== 'KeyF') return;
   if (event.code === 'KeyF') $('fullscreen').click();
+  else if (event.code === 'KeyV') $('practiceFocus').click();
+  else if (event.code === 'KeyD' && !$('demo').hidden) $('demo').click();
+  else if (ui.get('panel')?.section && event.code === 'KeyL') (config().loop ? actions.advance : actions.loop)();
+  else if (ui.get('panel')?.section && event.code === 'BracketLeft') $('prevSection').click();
+  else if (ui.get('panel')?.section && event.code === 'BracketRight') $('nextSection').click();
   else if (event.code === 'KeyR') $('restart').click();
   else if (['Minus', 'NumpadSubtract'].includes(event.code)) document.querySelector('.tempo-step[data-step="-2"]').click();
   else if (['Equal', 'NumpadAdd'].includes(event.code)) document.querySelector('.tempo-step[data-step="2"]').click();
@@ -1450,6 +1483,36 @@ const study = mountStudy($('studyMenu'), $('studyCourses'), {
   },
 });
 showStudyTime();
+
+actions.logChordStudy = (lessonId, deltaMs = 0, { passed = false, title = '' } = {}) => {
+  const prev = studyProgress[lessonId] ?? { ms: 0, passed: false };
+  const newlyPassed = passed && !prev.passed;
+  const safeDelta = Math.max(0, Math.min(deltaMs, 60_000));
+  studyProgress[lessonId] = {
+    ...prev,
+    ms: (prev.ms ?? 0) + safeDelta,
+    ...(passed ? { passed: true } : {}),
+  };
+  if (safeDelta > 0) {
+    const today = dayKey();
+    const entries = daily[today] ??= {};
+    entries.chords = (entries.chords ?? 0) + safeDelta;
+    awardXp(P, 'theory', safeDelta / 60_000, null);
+    if (!checkIns[today] && sumDay(daily[today]) >= dailyGoal()) {
+      checkIns[today] = true;
+      grant(weakestTrack(), XP_EVENTS.checkIn, '今日打卡');
+    }
+    refreshLevels();
+    checkTimeQuests();
+    renderDay();
+  }
+  if (newlyPassed) {
+    grant('theory', XP_EVENTS.coursePassed, `通过和弦课《${title || lessonId}》`);
+    render();
+  }
+  showStudyTime();
+  save();
+};
 
 store.onStatus(online => {
   $('syncStatus').hidden = online === null;

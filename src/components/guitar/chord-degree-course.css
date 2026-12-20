@@ -1,0 +1,304 @@
+/* ==========================================================================
+   吉他和弦级数课程舞台（基于 UnifiedCourseShell）
+   ========================================================================== */
+
+.cd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(10, 12, 16, 0.86);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px 18px;
+  box-sizing: border-box;
+}
+
+.desktop-mac .cd-modal-backdrop {
+  padding-top: 42px;
+}
+
+.cd-modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cd-modal-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.cd-modal-brand h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.cd-modal-brand small {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.cd-close-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1b1f27;
+  color: #f1f5f9;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cd-close-btn:hover {
+  border-color: #74dcce;
+  color: #adf5ea;
+}
+
+.cd-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+/* 吉他深色主题（与主吉他练习台协调） */
+.uc-shell[data-course-theme="guitar"] {
+  --uc-bg: #121417;
+  --uc-sidebar-bg: #171a1f;
+  --uc-card-bg: #1c2026;
+  --uc-card-inner: #14171c;
+  --uc-tab-bg: #22262e;
+  --uc-border: rgba(255, 255, 255, 0.09);
+  --uc-text: #f1eee9;
+  --uc-heading: #faf8f5;
+  --uc-body: #d7dfe7;
+  --uc-muted: #b4bfca;
+  --uc-accent: #74dcce;
+  --uc-accent-soft: rgba(90, 211, 196, 0.14);
+  --uc-accent-border: rgba(90, 211, 196, 0.45);
+  --uc-accent-text: #9beadf;
+  --uc-emerald: #22c55e;
+  --uc-emerald-text: #4ade80;
+  --uc-amber: #74dcce;
+  --uc-amber-text: #9beadf;
+  --uc-correct-text: #dcfce7;
+  --uc-wrong-text: #fee2e2;
+}
+
+/* 级数和弦图 + 试听卡 */
+.cd-chord-stage {
+  background: var(--uc-card-bg);
+  border: 1px solid var(--uc-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cd-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cd-stage-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cd-degree-badge {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--uc-accent-text);
+  letter-spacing: 0.04em;
+}
+
+.cd-progression-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--uc-heading);
+}
+
+.cd-play-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--uc-accent-border);
+  background: var(--uc-accent-soft);
+  color: var(--uc-accent-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cd-play-btn:hover {
+  background: rgba(90, 211, 196, 0.24);
+}
+
+.cd-diagrams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 10px;
+}
+
+.cd-diagram-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--uc-border);
+  background: var(--uc-card-inner);
+  color: var(--uc-heading);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.cd-diagram-tile:hover,
+.cd-diagram-tile.is-playing {
+  border-color: var(--uc-accent);
+  background: var(--uc-accent-soft);
+}
+
+.cd-controls { display:flex; flex-wrap:wrap; gap:8px }
+.cd-play-btn[aria-pressed=true], .cd-play-btn:last-child { background:#95e5d8; color:#112a2a }
+.cd-play-btn[aria-pressed=false] { background:transparent }
+.cd-diagram-tile:focus-visible, .cd-play-btn:focus-visible { outline:2px solid #a4eee1; outline-offset:2px }
+.cd-diagram-svg { width:min(100%, 184px) }
+.cd-diagram-svg svg.chord-sheet { width:100%; height:auto; display:block }
+.cd-diagram-svg svg.chord-sheet .chord-paper { fill:transparent }
+.cd-diagram-svg svg.chord-sheet line { stroke:#8292a3; stroke-width:1.4 }
+.cd-diagram-svg svg.chord-sheet text { fill:#d4dee9; font-size:16px }
+.cd-diagram-svg svg.chord-sheet text.accent { fill:#fff; font:700 18px system-ui }
+.cd-diagram-svg svg.chord-sheet circle.active { fill:#99eee0; r:10.5px }
+.cd-diagram-svg svg.chord-sheet .barre-shape { fill:#a7caff }
+.cd-diagram-svg svg.chord-sheet text.ink { fill:#0e1b27; font:bold 14px system-ui }
+.cd-diagram-hint { font:12px/20px ui-monospace, monospace; color:#c4d1db }
+.cd-legend { font-size:12px; line-height:1.8; color:var(--uc-muted) }
+.cd-diagram-tile.is-playing .cd-diagram-hint { color:var(--uc-accent-text) }
+
+/* 经典歌曲实战清单 */
+.cd-songs-card {
+  background: var(--uc-card-bg);
+  border: 1px solid var(--uc-border);
+  border-left: 3px solid var(--uc-accent);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cd-songs-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--uc-accent-text);
+  letter-spacing: 0.03em;
+}
+
+.cd-songs-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.cd-song-item {
+  background: var(--uc-card-inner);
+  border: 1px solid var(--uc-border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cd-song-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cd-song-top strong {
+  font-size: 13.5px;
+  color: var(--uc-heading);
+}
+
+.cd-song-top span {
+  font-size: 11.5px;
+  color: var(--uc-muted);
+  white-space: nowrap;
+}
+
+.cd-song-prog {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 11.5px;
+  color: var(--uc-accent-text);
+}
+
+.cd-song-tip {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--uc-body);
+}
+
+.cd-diagram-svg[data-string-index="0"] svg.chord-sheet g[data-string="0"] line,
+.cd-diagram-svg[data-string-index="1"] svg.chord-sheet g[data-string="1"] line,
+.cd-diagram-svg[data-string-index="2"] svg.chord-sheet g[data-string="2"] line,
+.cd-diagram-svg[data-string-index="3"] svg.chord-sheet g[data-string="3"] line,
+.cd-diagram-svg[data-string-index="4"] svg.chord-sheet g[data-string="4"] line,
+.cd-diagram-svg[data-string-index="5"] svg.chord-sheet g[data-string="5"] line { stroke:#fff; stroke-width:3 }
+
+/* 左侧边栏和弦级数课（复用吉他必修课风格 + 单行不换行省略） */
+.chord-study-menu summary {
+  color: var(--accent, #f59e0b);
+  font-size: 13px;
+  padding: 7px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chord-study-menu .chord-menu-summary-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chord-study-menu .chord-menu-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 6px;
+}
+
+.chord-study-menu .chord-menu-title {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chord-study-menu .lesson-no {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  color: var(--muted, #98928a);
+  margin-right: 6px;
+}
