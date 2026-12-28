@@ -165,7 +165,7 @@ export function WorkoutPlayer({ phases, sound, bank, onFinish }) {
               </div>
             ))}
           </dl>
-          <button autoFocus onClick={() => onFinish(stats)}>
+          <button onClick={() => onFinish(stats)}>
             {stats.seconds ? '记录并返回' : '返回跟练'}
           </button>
         </div>
@@ -230,7 +230,6 @@ export function WorkoutPlayer({ phases, sound, bank, onFinish }) {
               </button>
               <button
                 className="mat-primary"
-                autoFocus
                 title="空格暂停或继续"
                 aria-keyshortcuts="Space"
                 onClick={() => act('pause')}

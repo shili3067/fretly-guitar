@@ -165,7 +165,7 @@ function openWindow() {
       titleBarStyle: 'hidden',
       trafficLightPosition: { x: 16, y: 25 },
     }),
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   if (process.platform === 'darwin' && app.dock) {
     try {

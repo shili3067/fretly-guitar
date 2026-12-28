@@ -4,7 +4,7 @@ import { chordShapes, melodyScore } from './melody-score.js';
 const tuning = [64, 59, 55, 50, 45, 40];
 
 // 低音按和弦图从六弦往下选。三拍子在第二拍补内声，四拍子在第三拍交替低音。
-export function arrange({ bars, meter = 4, capo = 0 }) {
+export function arrange({ bars, meter = 4, capo = 0, id }) {
   const chords = [];
   const events = [];
   let leadString;
@@ -28,7 +28,8 @@ export function arrange({ bars, meter = 4, capo = 0 }) {
       if (bass || fill) {
         const root = !i || (second && i === 4);
         const choices = root ? available : available.slice(alternate ? 1 : 2);
-        const part = choices.find(p => p.string !== leadString && p.string > (parts[0]?.string ?? 1) &&
+        const part = choices.find(p => p.string !== leadString &&
+          p.string > (id === 'butter-fly' ? leadString ?? 0 : parts[0]?.string ?? 1) &&
           (!p.fret || !parts[0]?.fret || Math.abs(parts[0].fret - p.fret) <= 4));
         if (part) parts.push({ ...part, role: bass ? 'bass' : 'inner' });
       }

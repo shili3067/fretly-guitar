@@ -1,68 +1,37 @@
-// 《一万次悲伤 · 指弹版》（逃跑计划）
-// C 大调 · 4/4 拍 · 32 小节（4 小节前奏 + 8 小节主歌 + 16 小节双遍副歌 + 4 小节尾声）
-// 旋律参考站内提取的《一万次悲伤》人声旋律线（assets/scores/yi-wan-ci/melody.js），
-// 配以 C–G–Am–Em–F–C–Dm–G 与 F–G–Em–Am–Dm–G–C 尼龙弦三声部指弹编配（guitar: true）。
-import { arrange } from './classic-scores.js';
+import { melody } from '../assets/scores/yi-wan-ci/melody.js';
+import { fingerstyleEditions } from './fingerstyle-editions.js';
 
-const yiWanCiBars = [
-  // ===== Part 1 · 抒情前奏（1–4 小节） =====
-  ['C',  64, 0,  60, 0,  67, 0,  64, 0],
-  ['G',  62, 0,  59, 0,  67, 0,  62, 0],
-  ['Am', 64, 0,  60, 0,  67, 0,  64, 0],
-  ['F',  65, 0,  60, 0,  64, 0,  62, 0],
+// 采用原弹唱谱主歌、两段副歌的实际起拍，简谱首调 1 对应 G 指法。
+// 保留低八度的主歌，过门改写成三小节收束，避免接入下一段反复。
+const verse = ['G:D/F#', 'Em7', 'C', 'G', 'D'];
+const refrain = ['G', 'Em', 'C', 'G', 'Em7', 'C', 'G', 'D'];
+const bars = ['G', 'G', ...verse, 'G', ...verse, ...refrain, ...refrain, 'D', 'C', 'G']
+  .map(chord => [chord, ...Array(16).fill(0)]);
 
-  // ===== Part 2 · 主歌（5–12 小节） =====
-  ['C',  67, 65, 64, 62, 0,  60, 59, 60],
-  ['G',  60, 0,  0,  0,  0,  0,  0,  55],
-  ['Am', 67, 65, 64, 62, 0,  62, 60, 64],
-  ['Em', 64, 0,  0,  0,  0,  64, 62, 60],
-  ['F',  62, 0,  0,  0,  0,  0,  60, 64],
-  ['C',  64, 0,  0,  0,  0,  0,  55, 55],
-  ['Dm', 67, 65, 65, 64, 62, 60, 59, 60],
-  ['G',  60, 0,  0,  60, 60, 62, 60, 67],
+for (const { at, notes } of melody) {
+  if (at >= 115.5) break;
+  if (at < 7.5 && at >= 4) continue;
+  bars[Math.floor(at / 4)][1 + (at % 4) * 4] = notes[0] + 7;
+}
+// 首句两个音位于伴奏第一次起拍之前，不能由小节尾部反推。
+bars[1][1] = 57;
+bars[1][2] = 59;
+// 跨小节连线仅在起音处拨弦。
+for (const at of [12, 20, 24, 28, 36, 44, 48, 52, 60, 64, 76, 80, 84, 88, 92, 96, 108, 112]) {
+  const previous = bars[at / 4 - 1];
+  const current = bars[at / 4];
+  if ((previous[16] || previous[15]) === current[1]) current[1] = 0;
+}
+bars[29][1] = 69;
+bars[29][9] = 66;
+bars[30][1] = 64;
+bars[30][9] = 60;
+bars[31][1] = 55;
 
-  // ===== Part 3 · 副歌第一遍：Oh 一万次悲伤（13–20 小节） =====
-  ['F',  67, 0,  0,  60, 60, 62, 60, 67],
-  ['G',  64, 0,  0,  60, 60, 62, 60, 69],
-  ['Em', 69, 69, 67, 67, 67, 60, 62, 64],
-  ['Am', 64, 0,  0,  60, 60, 62, 64, 62],
-  ['Dm', 60, 60, 0,  60, 60, 62, 64, 62],
-  ['G',  60, 60, 0,  0,  0,  55, 69, 67],
-  ['C',  67, 0,  0,  0,  0,  0,  60, 62],
-  ['G',  62, 0,  0,  60, 60, 62, 60, 67],
-
-  // ===== Part 4 · 副歌第二遍高潮（21–28 小节） =====
-  ['F',  67, 0,  0,  60, 60, 62, 60, 67],
-  ['G',  67, 64, 0,  60, 0,  62, 60, 69],
-  ['Em', 69, 69, 67, 67, 67, 60, 62, 64],
-  ['Am', 64, 0,  0,  55, 67, 65, 64, 62],
-  ['Dm', 60, 60, 0,  60, 60, 62, 64, 62],
-  ['G',  60, 60, 0,  0,  0,  55, 69, 67],
-  ['C',  67, 0,  0,  0,  0,  0,  60, 62],
-  ['G',  62, 0,  0,  0,  64, 0,  62, 0],
-
-  // ===== Part 5 · 抒情尾声（29–32 小节） =====
-  ['F',  64, 0,  60, 0,  67, 0,  64, 0],
-  ['G',  62, 0,  59, 0,  64, 0,  62, 0],
-  ['Am', 60, 0,  64, 0,  62, 0,  59, 0],
-  ['C',  60, 0,  0,  0,  0,  0,  0,  0],
-];
-
-export const yiWanCiFingerstyleSong = {
-  id: 'yi-wan-ci-fs',
-  title: '一万次悲伤 · 指弹版',
-  key: 'C',
-  artist: '逃跑计划',
-  tier: 7,
-  bpm: 96,
-  capo: 0,
-  track: 'finger',
-  playable: true,
-  skill: '32 小节 C 调指弹 · 主歌抒情分解与副歌高潮三声部',
-};
-
-export const yiWanCiFingerstyleScore = {
-  title: yiWanCiFingerstyleSong.title,
-  hints: ['显示六线谱', '隐藏六线谱'],
-  levels: [['指弹独奏 · 32 小节 C 调', arrange({ bars: yiWanCiBars, meter: 4, capo: 0 })]],
-};
+const edition = fingerstyleEditions({
+  id: 'yi-wan-ci', title: '一万次悲伤', artist: '逃跑计划', key: 'G',
+  meter: 4, subdivision: 4, carryLead: true, bars, tiers: [3, 6, 7], speeds: [68, 82, 96],
+  url: 'https://yopu.co/view/gXg8vAKP',
+});
+export const yiWanCiFingerstyleSong = { ...edition.songs[2], id: 'yi-wan-ci-fs' };
+export const yiWanCiFingerstyleScore = edition.scores['yi-wan-ci-hard'];

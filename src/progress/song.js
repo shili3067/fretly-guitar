@@ -6,5 +6,5 @@ export function songProgress(song, score, state) {
   const sections = done ? total : Math.max(0, Math.min(total, state.sectionMastery?.[song.id] ?? 0));
   const minutes = Math.floor((state.progress?.songTime?.[song.id] ?? 0) / 60_000);
   const percent = done ? 100 : total ? Math.round(sections / total * 100) : 0;
-  return { sections, total, minutes, percent, done, label: done ? '全曲已掌握' : total ? `已掌握 ${sections}/${total} 段` : '待导入 SVG' };
+  return { sections, total, minutes, percent, done, label: done ? '全曲已掌握' : total ? `已掌握 ${sections}/${total} 段` : song.reference ? '计时练习' : '待导入 SVG' };
 }

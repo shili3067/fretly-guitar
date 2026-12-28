@@ -537,7 +537,6 @@ export function WorkoutStudio({ customRoutines = [], onSaveCustomRoutines, onLog
               }}
             >
               <input
-                autoFocus
                 aria-label="方案名称"
                 maxLength={80}
                 value={saveName}

@@ -243,7 +243,7 @@ const coreChapters = [
       id: 'fingerstyle', title: '指弹：拇指管低音，三指管高音', minutes: 5, requires: ['open'],
       hook: '指弹就是让右手几根手指分工：拇指弹低音，其他手指弹高音。',
       analogy: '像乐队：拇指是贝斯手，食指、中指、无名指是三个和声歌手，各守一根弦。',
-      why: '你的目标《City of Stars》《天空之城》都是指弹。分工一旦固定，手就不用想了。',
+      why: '你的目标《City of Stars》《雪绒花》都是指弹。分工一旦固定，手就不用想了。',
       explain: [
         '手指代号：P 拇指、i 食指、m 中指、a 无名指。',
         { text: '拇指负责 4、5、6 弦的低音，i m a 分别守 3、2、1 弦。', fig: { type: 'arpeggio', order: ['P', 'i', 'm', 'a'], strings: [5, 3, 2, 1] } },
@@ -264,7 +264,7 @@ const coreChapters = [
         model: '拇指像贝斯手，专弹 4–6 弦的低音；食指、中指、无名指各管 3、2、1 弦。分工固定后，手指不用找弦，只管按顺序弹。',
       },
       quiz: [{ q: 'C 和弦 5–3–2–1 分解，谁先开始？', options: ['第 1 弦的无名指', '第 5 弦的拇指', '第 6 弦'], answer: 1, why: '低音先出来，由拇指弹 5 弦。' }],
-      song: 'castle-in-the-sky-easy',
+      song: 'twinkle-mid',
     }),
     lesson({
       id: 'pick-basics', title: '拨片：下上交替', minutes: 6, requires: ['pulse'],
@@ -324,7 +324,7 @@ const coreChapters = [
         '卡住时把两小节拆开：前一小节最后一拍 + 下一小节第一拍，专练这个交界。',
       ],
       steps: [
-        '在《天空之城》简化版里选两小节，只弹最高的那个声部。',
+        '在《雪绒花》中级版里选两小节，只弹最高的那个声部。',
         '加上每小节第一拍的低音。',
         '两种版本用同一个速度各弹三遍。',
       ],
@@ -335,7 +335,7 @@ const coreChapters = [
         model: '旋律在高音弦上，拇指在低音弦上补伴奏。先把旋律单独弹顺，再在每小节第一拍加低音，低音弹轻一点，让旋律突出。',
       },
       quiz: [{ q: '一加低音就掉拍，先怎么办？', options: ['只加第一拍的低音', '每拍都加低音', '提速'], answer: 0, why: '每次只加一点难度。' }],
-      song: 'castle-in-the-sky-easy',
+      song: 'edelweiss-mid',
     }),
     lesson({
       id: 'bass', title: '听低音，猜和弦', minutes: 6, requires: ['fingerstyle', 'degree'],
@@ -621,7 +621,7 @@ const coreChapters = [
       cover: { type: 'legato', kind: 'H' },
       hook: '右手只拨一次，左手自己把下一个音「弄」响，这就是击弦、勾弦和滑音。',
       analogy: '像打水漂：一次扔出去，石头自己跳好几下。',
-      why: '让旋律像唱歌一样连贯，几乎所有指弹曲和吉他独奏都会用到，《天空之城》里也有。',
+      why: '让旋律像唱歌一样连贯，几乎所有指弹曲和吉他独奏都会用到，可以听《铃儿响叮当》困难版第 8 小节的连音。',
       explain: [
         { text: '击弦（H）：先弹响 5 品，另一根手指像小锤子一样「砸」到 7 品，不用右手，7 品也会响。', fig: { type: 'legato', kind: 'H' } },
         { text: '勾弦（P）：先按住 5 品和 7 品，弹响 7 品后，手指往下（往地面方向）「勾」一下离开，5 品就响了。', fig: { type: 'legato', kind: 'P' } },
@@ -635,7 +635,7 @@ const coreChapters = [
         { q: '击弦后的音比前一个音？', options: ['更高', '更低', '一样'], answer: 0, why: '手指砸到更高的品，弦变短，音变高。' },
         { q: '勾弦时手指应该？', options: ['直直地抬起来', '往地面方向勾一下', '用力往下压'], answer: 1, why: '勾的动作等于用左手拨了一下弦。' },
       ],
-      song: 'castle-in-the-sky-easy',
+      song: 'jingle-bells',
     }),
   ] },
   { title: '07 · 听懂音乐：起源与风格', lessons: [

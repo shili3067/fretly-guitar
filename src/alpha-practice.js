@@ -1,6 +1,6 @@
 import { AlphaTabApi, importer, synth } from '@coderline/alphatab';
 
-export function mountAlphaPractice(dialog) {
+export function mountAlphaPractice(dialog, title, onPlayback) {
   dialog.innerHTML = `
     <div class="record-head"><h2>Guitar Pro 跟练</h2><form method="dialog"><button class="btn btn-outline-light">关闭</button></form></div>
     <div class="alpha-tools">
@@ -8,8 +8,11 @@ export function mountAlphaPractice(dialog) {
       <label>音轨 <select data-track disabled></select></label>
       <button class="btn btn-warning" data-play disabled>播放</button>
       <button class="btn btn-outline-light" data-stop disabled>停止</button>
-      <label><input type="checkbox" data-loop> 循环</label>
-      <label>速度 <select data-speed><option value=".5">50%</option><option value=".75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select></label>
+      <button class="btn btn-outline-light" data-loop aria-pressed="false" disabled>循环关</button>
+      <div class="practice-options" role="group" aria-label="播放速度">
+        <span>速度</span>
+        ${[50, 75, 90, 100, 125].map(rate => `<button type="button" data-speed="${rate}" aria-pressed="${rate === 100}">${rate}%</button>`).join('')}
+      </div>
     </div>
     <p data-status role="status">正在加载示范谱与音色…</p>
     <div class="alpha-sheet"><div data-score></div></div>`;
@@ -18,6 +21,10 @@ export function mountAlphaPractice(dialog) {
   const track = find('[data-track]');
   const play = find('[data-play]');
   const stop = find('[data-stop]');
+  const loop = find('[data-loop]');
+  const speeds = dialog.querySelectorAll('[data-speed]');
+  let speed = 1;
+  let looping = false;
   const base = import.meta.env.BASE_URL;
   const api = new AlphaTabApi(find('[data-score]'), {
     core: { fontDirectory: base + 'font/' },
@@ -33,7 +40,7 @@ export function mountAlphaPractice(dialog) {
   });
   let closed = false;
   let request = 0;
-  dialog.addEventListener('close', () => { closed = true; api.destroy(); }, { once: true });
+  dialog.addEventListener('close', () => { closed = true; onPlayback?.(false); api.destroy(); }, { once: true });
   function selectTrack(index) {
     const selected = api.score.tracks[index];
     api.renderTracks([selected]);
@@ -51,20 +58,36 @@ export function mountAlphaPractice(dialog) {
     track.replaceChildren(...score.tracks.map((part, index) => new Option(part.name || `音轨 ${index + 1}`, index)));
     track.disabled = false;
     track.value = '0';
-    status.textContent = score.title || '曲谱已载入';
+    status.textContent = (score.title || '曲谱已载入') + (onPlayback ? ' · 播放时计入本曲练习' : '');
   });
   api.playerReady.on(() => {
-    play.disabled = stop.disabled = false;
+    play.disabled = stop.disabled = loop.disabled = false;
+    api.isLooping = looping;
+    api.playbackSpeed = speed;
     const selected = api.score.tracks[Number(track.value)];
     for (const part of api.score.tracks) api.changeTrackMute([part], part !== selected);
   });
-  api.playerStateChanged.on(event => { play.textContent = event.state === synth.PlayerState.Playing ? '暂停' : '播放'; });
-  api.error.on(() => { status.textContent = '曲谱或音色加载失败，请尝试另一份文件。'; });
+  api.playerStateChanged.on(event => {
+    if (closed) return;
+    const playing = event.state === synth.PlayerState.Playing;
+    play.textContent = playing ? '暂停' : '播放';
+    onPlayback?.(playing);
+  });
+  api.error.on(() => { onPlayback?.(false); status.textContent = '曲谱或音色加载失败，请尝试另一份文件。'; });
   play.onclick = () => api.playPause();
   stop.onclick = () => api.stop();
   track.onchange = () => selectTrack(Number(track.value));
-  find('[data-loop]').onchange = event => { api.isLooping = event.target.checked; };
-  find('[data-speed]').onchange = event => { api.playbackSpeed = Number(event.target.value); };
+  loop.onclick = () => {
+    looping = !looping;
+    api.isLooping = looping;
+    loop.setAttribute('aria-pressed', String(looping));
+    loop.textContent = looping ? '循环开' : '循环关';
+  };
+  for (const button of speeds) button.onclick = () => {
+    speed = Number(button.dataset.speed) / 100;
+    if (!play.disabled) api.playbackSpeed = speed;
+    for (const option of speeds) option.setAttribute('aria-pressed', String(option === button));
+  };
   find('input[type=file]').onchange = async event => {
     const file = event.target.files[0];
     if (!file) return;
@@ -76,11 +99,16 @@ export function mountAlphaPractice(dialog) {
       if (!score.tracks.length) throw new Error('没有音轨');
       api.stop();
       api.playbackRange = null;
-      play.disabled = stop.disabled = true;
+      play.disabled = stop.disabled = loop.disabled = true;
       api.renderScore(score, [0]);
     } catch {
       if (!closed && id === request) status.textContent = '无法读取这份谱，请选择有效的 Guitar Pro 或 MusicXML 文件。';
     }
   };
+  if (title) {
+    find('h2').textContent = title;
+    status.textContent = '请选择本地 Guitar Pro 或 MusicXML 文件，播放时计入本曲练习。';
+    return;
+  }
   api.tex(String.raw`\title "分解和弦示范" \tempo 72 \instrument 25 . :8 0.5 2.4 2.3 1.2 0.1 1.2 2.3 2.4 | 3.5 2.4 0.3 1.2 0.1 1.2 0.3 2.4`, [0]);
 }

@@ -8,10 +8,11 @@ const FREE_RING = 1.6;
 const SLIDE_SECONDS = .05;
 // All lesson types share the audio clock and the same count-in.
 export class Player {
-  start({ bpm, length, events, backing = [], meter = 4, loop, demo, accompaniment = () => null, melody = () => true, onFrame, onEnd }) {
-    const items = Array.from({ length }, (_, at) => ({
-      at, frequency: at % meter === 0 ? 1000 : 720, duration: .035, volume: .12,
-    }));
+  start({ bpm, length, events, backing = [], meter = 4, clickStep = 1, loop, demo, accompaniment = () => null, melody = () => true, onFrame, onEnd }) {
+    const items = Array.from({ length: Math.ceil(length / clickStep) }, (_, index) => {
+      const at = index * clickStep;
+      return { at, frequency: at % meter === 0 ? 1000 : 720, duration: .035, volume: .12 };
+    });
     for (const { at, midi } of backing) {
       items.push({ at, midi, beats: 2, volume: .07, type: 'steel', layer: 'backing' });
     }
@@ -24,14 +25,16 @@ export class Player {
       notes.forEach((midi, i) => {
         // 重音：更响、扫得更快（各弦间隔更短）；同一节奏型里的弱音压低
         const stress = (event.accent === true ? 1.9 : event.accent === false ? .55 : 1) * (event.arrow === '↑' ? .75 : 1);
+        const role = event.parts?.[event.notes.indexOf(midi)]?.role;
+        const balance = role === 'melody' && notes.length > 1 ? 1.6 : role === 'inner' ? .75 : 1;
         items.push({ at: event.at, delay: notes.length < 2 ? 0 : !event.arrow ? i * .005 : i * (event.accent ? .011 : .018) * (.8 + Math.random() * .4), midi, beats: event.duration, max: 4.5,
           layer: event.layer ?? 'main', frets, accent: event.accent, legato: Array.isArray(event.legato) ? event.legato.includes(midi) : event.legato, letRing: event.letRing, mute: event.arrow === '×' || event.chord === '闷音',
-          volume: (event.layer === 'melody' ? .075 : event.layer ? .035 : notes.length > 1 ? .045 : .1) * stress, type: event.layer === 'melody' ? 'piano' : 'steel',
+          volume: (event.layer === 'melody' ? .075 : event.layer ? .035 : notes.length > 1 ? .045 : .1) * stress * balance, type: event.layer === 'melody' ? 'piano' : 'steel',
           enabled: event.layer === 'melody' ? melody : event.layer ? () => accompaniment() === event.layer : demo });
       });
     }
     planRing(items.filter(item => item.type === 'steel'), { length, meter });
-    return this.playTimeline({ bpm, length, items, loop, countIn: 4, transposable: true, onFrame, onEnd });
+    return this.playTimeline({ bpm, length, items, loop, countIn: 4, clickStep, transposable: true, onFrame, onEnd });
   }
 
   playExample(example, bpm, rate = 1, { onFrame, onEnd } = {}) {
@@ -54,7 +57,7 @@ export class Player {
     return this.playTimeline({ bpm, rate, length, items, onFrame, onEnd });
   }
 
-  async playTimeline({ bpm, rate = 1, length, items, loop = () => false, countIn = 0, transposable = false, onFrame, onEnd }) {
+  async playTimeline({ bpm, rate = 1, length, items, loop = () => false, countIn = 0, clickStep = 1, transposable = false, onFrame, onEnd }) {
     this.stop();
     this.bpm = bpm;
     const generation = this.generation;
@@ -77,7 +80,8 @@ export class Player {
     }
     items.sort((a, b) => a.at - b.at || (a.delay ?? 0) - (b.delay ?? 0));
     let anchorTime = this.audio.currentTime + .08;
-    let anchorBeat = -countIn;
+    const firstBeat = -countIn * clickStep;
+    let anchorBeat = firstBeat;
     let seconds = 60 / (this.bpm * rate);
     let next = -countIn;
     let pending = [];
@@ -86,7 +90,7 @@ export class Player {
     this.beatAtTime = time => beatAt(time);
     this.loopLength = length;
     const itemAt = index => {
-      if (index < 0) return { at: index, frequency: index === -countIn ? 1000 : 720, duration: .035, volume: .12 };
+      if (index < 0) return { at: index * clickStep, frequency: index === -countIn ? 1000 : 720, duration: .035, volume: .12 };
       const cycle = Math.floor(index / items.length);
       if (!items.length || (cycle && !loop())) return null;
       const item = items[index % items.length];
@@ -126,7 +130,7 @@ export class Player {
         }
         next++;
       }
-      onFrame?.(beat < 0 ? Math.max(-countIn, beat) : beat % length);
+      onFrame?.(beat < 0 ? Math.max(firstBeat, beat) : beat % length);
     };
 
     this.updateTempo = bpm => {

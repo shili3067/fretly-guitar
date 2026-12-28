@@ -84,7 +84,7 @@ test('低把位练习谱逐音符合标准调弦', () => {
   }
 });
 
-test('《一万次悲伤 · 指弹版》：32 小节 C 调三声部尼龙弦编配，无同弦冲突且和弦图齐全', () => {
+test('《一万次悲伤 · 指弹版》：32 小节 G 调指弹编配，无同弦冲突且和弦图齐全', () => {
   const { levels } = songScores['yi-wan-ci-fs'];
   assert.equal(levels.length, 1);
   const score = levels[0][1];
@@ -100,9 +100,10 @@ test('《一万次悲伤 · 指弹版》：32 小节 C 调三声部尼龙弦编�
 });
 
 test('《送别》重编版：16 小节 G 调准确旋律与完整指弹双级别，无同弦冲突且和弦图齐全', () => {
-  const { levels } = songScores['farewell-theme'];
-  assert.equal(levels.length, 2);
-  const [melodyLevel, fingerstyleLevel] = levels;
+  const [melodyLevel] = songScores['farewell-theme'].levels;
+  const [fingerstyleLevel] = songScores['farewell-mid'].levels;
+  assert.equal(songScores['farewell-theme'].levels.length, 1);
+  assert.equal(songScores['farewell-mid'].levels.length, 1);
   assert.equal(melodyLevel[0], '入门旋律');
   assert.equal(melodyLevel[1].guitar, true);
   assert.equal(fingerstyleLevel[0], '完整指弹');
@@ -153,5 +154,112 @@ test('《国际歌 · 入门独奏指弹》：33 小节 C 调进行曲尼龙弦�
   for (const e of score.events) {
     assert.equal(new Set(e.parts.map(p => p.string)).size, e.notes.length);
     assert.deepEqual(e.notes, e.parts.map(p => [64, 59, 55, 50, 45, 40][p.string - 1] + p.fret));
+  }
+});
+
+test('同曲三档分别绑定可播放的谱，分组不合并同名导入文件', async () => {
+  const { groupSongs, versionName } = await import('../src/song-groups.js');
+  const { practiceSongs } = await import('../src/practice-songs.js');
+  const groups = groupSongs(songs);
+  const names = new Set(practiceSongs.map(song => song.work));
+  assert.equal(names.size, 5);
+  for (const title of [...names, '送别']) {
+    const { versions } = groups.find(group => group.title === title);
+    assert.deepEqual(versions.map(versionName), ['简单','中级','困难']);
+    assert.ok(versions[0].tier <= 2);
+    const scores = versions.map(v => songScores[v.id].levels[0][1]);
+    assert.equal(new Set(scores.map(score => JSON.stringify(score.events.map(e => e.notes)))).size, 3);
+  }
+  for (const song of practiceSongs) {
+    const score = songScores[song.id].levels[0][1];
+    const svg = Object.values(score.images).map(decodeURIComponent).join('');
+    assert.equal(svg.match(/class="chord-diagram"/g).length, score.svgBars.length);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    for (const e of score.events) {
+      assert.equal(new Set(e.parts.map(p => p.string)).size, e.parts.length);
+      assert.ok(e.parts.every(p => p.fret >= 0 && p.fret <= 5));
+      assert.deepEqual(e.notes, e.parts.map(p => [64,59,55,50,45,40][p.string - 1] + p.fret));
+    }
+  }
+  assert.equal(groupSongs([{id:'a', title:'同名'}, {id:'b', title:'同名', imported:true}]).length, 2);
+});
+
+test('两首重编曲的三档共用同一旋律，旧谱退出选版列表', async () => {
+  const { groupSongs, versionName } = await import('../src/song-groups.js');
+  const groups = groupSongs(songs.filter(song => !song.archived));
+  for (const [title, bars, clickStep] of [['The End of the World', 36, 1.5], ['国际歌', 33, 1]]) {
+    const { versions } = groups.find(group => group.title === title);
+    assert.deepEqual(versions.map(versionName), ['简单', '中级', '困难']);
+    const scores = versions.map(song => songScores[song.id].levels[0][1]);
+    const lead = score => score.events.flatMap(e => e.parts
+      .map((p, i) => p.role === 'melody' ? [e.at, e.notes[i]] : null).filter(Boolean));
+    let previousSoundCount = 0;
+    for (const score of scores) {
+      assert.equal(score.svgBars.length, bars);
+      assert.equal(score.clickStep, clickStep);
+      assert.deepEqual(lead(score), lead(scores[0]));
+      const soundCount = score.events.reduce((total, e) => total + e.notes.length, 0);
+      assert.ok(soundCount > previousSoundCount);
+      previousSoundCount = soundCount;
+      for (const e of score.events) {
+        assert.equal(new Set(e.parts.map(p => p.string)).size, e.notes.length);
+        assert.deepEqual(e.notes, e.parts.map(p => [64,59,55,50,45,40][p.string - 1] + p.fret));
+      }
+    }
+  }
+});
+
+test('双声部入门版只在小节第一拍齐拨，复杂编配有真实可弹的多音', async () => {
+  const { rateSong } = await import('../src/song-difficulty.js');
+  const { chords } = await import('../src/lessons.js');
+  const mid = songScores['twinkle-mid'].levels[0][1];
+  const pinches = mid.events.filter(event => event.notes.length > 1);
+  assert.equal(pinches.length, mid.svgBars.length);
+  assert.ok(pinches.every(event => event.at % 4 === 0 && event.notes.length === 2));
+
+  for (const id of ['moving-bass-study', 'altered-dominant-study']) {
+    const song = songs.find(song => song.id === id);
+    const score = songScores[id].levels[0][1];
+    const rating = rateSong(song, score, chords);
+    assert.ok(rating.tier >= 6 && rating.harmony >= 2);
+    assert.ok(score.events.some(e => e.notes.length >= 3));
+    for (const e of score.events) {
+      assert.equal(new Set(e.parts.map(p => p.string)).size, e.notes.length);
+      assert.deepEqual(e.notes, e.parts.map(p => [64, 59, 55, 50, 45, 40][p.string - 1] + p.fret));
+    }
+  }
+  const song = songs.find(song => song.id === 'twinkle-mid');
+  assert.ok(rateSong({ ...song, bpm: 180 }, mid, chords).tier > rateSong(song, mid, chords).tier);
+});
+
+test('移除纯分解伴奏，新主题三档保留主旋律与实响夹位', async () => {
+  const { themeSongs } = await import('../src/theme-fingerstyle.js');
+  assert.ok(!songs.some(song => /^(childhood|long-time-no-see|wind-rises)-/.test(song.id)));
+  for (const title of new Set(themeSongs.map(song => song.work))) {
+    const versions = themeSongs.filter(song => song.work === title);
+    let lead;
+    let notes = 0;
+    for (const song of versions) {
+      const score = songScores[song.id].levels[0][1];
+      if (song.id.startsWith('stay-at-your-house')) {
+        assert.equal(score.svgBars.length, 48);
+        assert.ok(score.events.some(event => event.at >= 44 * 4 && event.parts.some(part => part.role === 'melody')));
+      }
+      const { events } = score;
+      const melody = events.flatMap(e => e.parts.flatMap((part, i) =>
+        part.role === 'melody' ? [[e.at, e.notes[i]]] : []));
+      lead ??= melody;
+      assert.ok(new Set(melody.map(([, midi]) => midi)).size >= 5);
+      assert.deepEqual(melody, lead);
+      const noteCount = events.reduce((sum, e) => sum + e.notes.length, 0);
+      assert.ok(noteCount > notes);
+      notes = noteCount;
+      for (const e of events) {
+        assert.equal(new Set(e.parts.map(part => part.string)).size, e.parts.length);
+        assert.deepEqual(e.notes, e.parts.map(part =>
+          [64,59,55,50,45,40][part.string - 1] + part.fret + song.capo));
+      }
+    }
+    assert.equal(versions.length, 3);
   }
 });

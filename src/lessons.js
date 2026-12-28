@@ -1,6 +1,10 @@
+import { themeScores } from './theme-fingerstyle.js';
+import { fingerstyleStudyScores } from './fingerstyle-studies.js';
+import { endOfWorld } from './end-of-world-editions.js';
+import { practiceScores } from './practice-songs.js';
 import { easyScores } from './easy-themes.js';
 import { farewellFingerstyleScore } from './farewell-fingerstyle.js';
-import { internationaleSoloScore } from './internationale-fingerstyle.js';
+import { internationaleEditions, internationaleSoloScore } from './internationale-fingerstyle.js';
 import { yiWanCiFingerstyleScore } from './yi-wan-ci-fingerstyle.js';
 import { classicScores } from './classic-scores.js';
 import { bars as newYearIntermediateBars } from '../assets/scores/happy-new-year-intermediate/bars.js';
@@ -43,10 +47,6 @@ import { events as porUnaCabezaEvents } from '../assets/scores/por-una-cabeza/ev
 import { bars as porUnaCabezaBars } from '../assets/scores/por-una-cabeza/bars.js';
 import { events as septemberEvents } from '../assets/scores/september-guistudy/events.js';
 import { bars as septemberBars } from '../assets/scores/september-guistudy/bars.js';
-import { events as castleEvents } from '../assets/scores/castle-in-the-sky/events.js';
-import { bars as castleBars } from '../assets/scores/castle-in-the-sky/bars.js';
-import { events as castleEasyEvents } from '../assets/scores/castle-in-the-sky-easy/events.js';
-import { bars as castleEasyBars } from '../assets/scores/castle-in-the-sky-easy/bars.js';
 import { events as canonCEvents } from '../assets/scores/canon-guistudy/events.js';
 import { bars as canonCBars } from '../assets/scores/canon-guistudy/bars.js';
 import { events as kikujiroEvents } from '../assets/scores/kikujiro-guistudy/events.js';
@@ -58,11 +58,21 @@ import { bars as endWorldBars } from '../assets/scores/end-of-world-guistudy/bar
 import { normalizeScoreEvents } from './score-events.js';
 import { redRiver, redRiverFingerstyle } from './red-river.js';
 import { odeToJoy } from './pd-songs.js';
-import { chordPositions, chordRhythmPatterns, fretboardPatterns, rhythmPatterns, pickPatterns } from './curriculum.js';
+import { addScores } from './catalog-editions.js';
+import { songs, chordPositions, chordRhythmPatterns, fretboardPatterns, rhythmPatterns, pickPatterns } from './curriculum.js';
 export const openStrings = [64, 59, 55, 50, 45, 40];
 // String order is high e to low E. -1 indicates a muted string.
 const shape = (frets, fingers, start = 1, barre = null) => ({ frets, fingers, start, barre });
 export const chords = {
+  Cmaj9: shape([-1, 3, 4, 2, 3, -1], [0, 3, 4, 1, 2, 0], 2),
+  G13: shape([-1, 5, 4, 3, -1, 3], [0, 4, 3, 2, 0, 1], 3),
+  Dm7b5: shape([-1, 6, 5, 6, 5, -1], [0, 4, 2, 3, 1, 0], 5),
+  Bdim7: shape([-1, 3, 1, 3, 2, -1], [0, 4, 1, 3, 2, 0]),
+  E7b9: shape([-1, 6, 7, 6, -1, 0], [0, 2, 3, 1, 0, 0], 6),
+  Fadd9: shape([3, 1, 2, 3, -1, -1], [4, 1, 2, 3, 0, 0]),
+  'Am/G': shape([0, 1, 2, 2, -1, 3], [0, 1, 3, 2, 0, 4]),
+  'Em/B': shape([0, 0, 0, 2, 2, -1], [0, 0, 0, 3, 2, 0]),
+
   C: shape([0, 1, 0, 2, 3, -1], [0, 1, 0, 2, 3, 0]),
   Am: shape([0, 1, 2, 2, 0, -1], [0, 1, 3, 2, 0, 0]),
   G: shape([3, 0, 0, 0, 2, 3], [3, 0, 0, 0, 1, 2]),
@@ -175,8 +185,8 @@ function chordStroke(chord, action) {
   return notes;
 }
 
-export function chordExercise(position, patternIndex) {
-  const { chords: names, progression } = chordPositions[position];
+export function chordExercise(position, patternIndex, song) {
+  const { chords: names, progression } = song ?? chordPositions[position];
   const pattern = chordRhythmPatterns[patternIndex];
   const strokes = pattern ? rhythm(pattern).events : [{ at: 0, arrow: '↓', subdivision: 1 }];
   const beats = pattern?.meter ?? 4;
@@ -184,7 +194,7 @@ export function chordExercise(position, patternIndex) {
     progression,
     meter: beats,
     backing: names.map((chord, bar) => ({
-      at: bar * beats, midi: { C: 36, D: 38, Em: 40, F: 41, Fmaj7: 41, 'F♯m': 42, G: 43, A: 45, Am: 45, Bm: 47 }[chord.split(' ')[0]],
+      at: bar * beats, midi: { C: 36, D: 38, Dm7: 38, Em: 40, F: 41, Fmaj7: 41, 'F♯m': 42, G: 43, A: 45, Am: 45, Bm: 47 }[chord.split(' ')[0]],
     })).filter(item => item.midi),
     length: names.length * beats,
     events: names.flatMap((chord, bar) => strokes.map(stroke => ({
@@ -210,6 +220,13 @@ export function svgScore(title, directory, bars, rawEvents, meter = 4, imageBase
 export const songScores = {
   ...beginnerScores,
   ...easyScores,
+  ...internationaleEditions.scores,
+  ...endOfWorld.scores,
+  ...practiceScores,
+  ...themeScores,
+  ...fingerstyleStudyScores,
+  'farewell-theme': { ...easyScores['farewell-theme'], levels: [easyScores['farewell-theme'].levels[0]] },
+  'farewell-mid': { ...easyScores['farewell-theme'], title: '送别 · 中级指弹', levels: [easyScores['farewell-theme'].levels[1]] },
   'farewell-fs': farewellFingerstyleScore,
   ...classicScores,
   'romantic-ageru-yo': {
@@ -254,6 +271,7 @@ export const songScores = {
     levels: [['旋律 + 空弦低音 · D 指法 / Capo 2', { ...melodyScore(redRiverFingerstyle), guitar: true }]],
   },
 };
+addScores(songScores, songs);
 
 export const lessons = [
   { title: '指板热身', description: '随拍落指。每个光点对应一根弦和一品，圆内数字是左手手指。', hints: ['整组与指法', '只看当前音', '弦与品文字', '隐藏指板'], levels: patterns(fretboardPatterns, fingers) },

@@ -23,9 +23,15 @@ export function checkRequirement(r, ctx) {
         text: r.barre ? '横按换和弦' : '一分钟换和弦', detail: `${best}/${r.count}` };
     }
     case 'section': {
-      const total = ctx.sectionCount?.(r.song) ?? 1;
-      const need = r.sections === 'all' ? total : r.sections;
-      const have = ctx.sections?.[r.song] ?? 0;
+      const counts = song => ({
+        need: r.sections === 'all' ? ctx.sectionCount?.(song) ?? 1 : r.sections,
+        have: ctx.sections?.[song] ?? 0,
+      });
+      let { have, need } = counts(r.song);
+      if (r.previousSong) {
+        const previous = counts(r.previousSong);
+        if (previous.have / previous.need > have / need) ({ have, need } = previous);
+      }
       return { done: have >= need, progress: clamp01(have / need), kind: 'song', text: r.label, detail: `${Math.min(have, need)}/${need}` };
     }
     case 'songs': {

@@ -2,6 +2,7 @@
 // 严格对照站内已验证原版指弹事件（assets/scores/internationale-fingerstyle/events.js）逐小节提取主旋律与和声，
 // C 大调 · 4/4 拍 · 33 小节（1 小节弱起 + 16 小节完整主歌 + 16 小节双遍完整副歌高潮），
 // 尼龙弦三声部独奏编配（guitar: true），每小节附标准和弦图。
+import { fingerstyleEditions } from './fingerstyle-editions.js';
 import { arrange } from './classic-scores.js';
 
 const internationaleBars = [
@@ -71,3 +72,8 @@ export const internationaleSoloScore = {
   hints: ['显示六线谱', '隐藏六线谱'],
   levels: [['入门独奏 · 33 小节 C 调', arrange({ bars: internationaleBars, meter: 4, capo: 0 })]],
 };
+
+export const internationaleEditions = fingerstyleEditions({
+  id: 'internationale', title: '国际歌', artist: '皮埃尔·狄盖特曲',
+  key: 'C', meter: 4, bars: internationaleBars, tiers: [2, 4, 6], speeds: [76, 88, 100],
+});

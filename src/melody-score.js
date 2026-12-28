@@ -2,8 +2,13 @@
 // same events for the printed notes, playback and the moving cursor.
 // 画法对齐导入的曲谱：浅灰弦线、黑色品位数字、谱下符干和符杠表示时值。
 export const chordShapes = {
+  'C#m/G#': [4, -1, 6, 6, 5, 4],
+  Cmaj9: [-1, 3, 2, 4, 3, -1], G13: [3, -1, 3, 4, 5, -1],
+  Dm7b5: [-1, 5, 6, 5, 6, -1], Bdim7: [-1, 2, 3, 1, 3, -1],
+  E7b9: [0, -1, 6, 7, 6, -1], Fadd9: [-1, -1, 3, 2, 1, 3],
+  'Am/G': [3, -1, 2, 2, 1, 0], 'Em/B': [-1, 2, 2, 0, 0, 0],
   C: [-1, 3, 2, 0, 1, 0], 'C/E': [0, 3, 2, 0, 1, 0], 'G/B': [-1, 2, 0, 0, 0, 3],
-  Am: [-1, 0, 2, 2, 1, 0], Fmaj7: [-1, -1, 3, 2, 1, 0], F: [1, 3, 3, 2, 1, 1], Dm: [-1, -1, 0, 2, 3, 1],
+  Am7: [-1, 0, 2, 0, 1, 0], Am: [-1, 0, 2, 2, 1, 0], Dm7: [-1, -1, 0, 2, 1, 1], Fmaj7: [-1, -1, 3, 2, 1, 0], F: [1, 3, 3, 2, 1, 1], Dm: [-1, -1, 0, 2, 3, 1],
   E: [0, 2, 2, 1, 0, 0], 'E/G#': [4, -1, 2, 4, 0, 0], 'A/E': [0, 0, 2, 2, 2, 0],
   'A7/E': [0, 0, 2, 0, 2, 0], 'D/F#': [2, -1, 0, 2, 3, 2], 'C#/F': [1, 4, 3, 1, 2, 1],
   'F#m': [2, 4, 4, 2, 2, 2], 'F#7': [2, 4, 2, 3, 2, 2], 'G#m': [4, 6, 6, 4, 4, 4],
@@ -11,7 +16,7 @@ export const chordShapes = {
   D: [-1, -1, 0, 2, 3, 2], Dmaj7: [-1, -1, 0, 2, 2, 2],
   Daug: [-1, -1, 0, 3, 3, 2], D6: [-1, -1, 0, 2, 0, 2],
   G: [3, 2, 0, 0, 0, 3], A: [-1, 0, 2, 2, 2, 0],
-  A7: [-1, 0, 2, 0, 2, 0], Asus4: [-1, 0, 2, 2, 3, 0],
+  G7: [3, 2, 0, 0, 0, 1], A7: [-1, 0, 2, 0, 2, 0], Asus4: [-1, 0, 2, 2, 3, 0],
   Em: [0, 2, 2, 0, 0, 0], Em7: [0, 2, 2, 0, 3, 0],
   'F#m7': [2, 4, 2, 2, 2, 2], Bm: [-1, 2, 4, 4, 3, 2], Bb: [-1, 1, 3, 3, 3, 1],
 };
@@ -89,7 +94,7 @@ function beatNotation(notes, meter, xAt, top, stemEnd) {
 }
 
 // 一小节的符干、符杠、符尾和附点。同一拍里的八分 / 十六分音符连成一组。
-function rhythm(notes, meter, stemTop, stemEnd) {
+function rhythm(notes, meter, stemTop, stemEnd, groupSize = 1) {
   const out = [];
   const beam = (x1, x2, y) => out.push(`<path class="beam" d="M${x1 - .4} ${y - 2.4}H${x2 + .4}V${y}H${x1 - .4}Z" fill="${INK}"/>`);
   const short = duration => duration < .99;
@@ -101,8 +106,8 @@ function rhythm(notes, meter, stemTop, stemEnd) {
     const dotted = [.75, 1.5, 3, .375].some(value => Math.abs(duration - value) < .01);
     if (dotted) out.push(`<circle cx="${x + 4}" cy="${stemEnd - 5}" r="1.3" fill="${INK}"/>`);
   }
-  for (let beat = 0; beat < meter; beat++) {
-    const group = notes.filter(note => short(note.duration) && note.beat >= beat - 1e-6 && note.beat < beat + 1 - 1e-6);
+  for (let beat = 0; beat < meter; beat += groupSize) {
+    const group = notes.filter(note => short(note.duration) && note.beat >= beat - 1e-6 && note.beat < beat + groupSize - 1e-6);
     if (group.length === 1) {
       const [{ x, duration }] = group;
       const flags = duration <= .26 ? 2 : 1;
@@ -122,7 +127,7 @@ function rhythm(notes, meter, stemTop, stemEnd) {
   return out.join('');
 }
 
-export function melodyScore({ length, events, chords, beatGroups }, meter = 4) {
+export function melodyScore({ length, events, chords, beatGroups, compound }, meter = 4) {
   const barWidth = 210;
   const left = 36;
   const width = left + 4 * barWidth;
@@ -148,7 +153,7 @@ export function melodyScore({ length, events, chords, beatGroups }, meter = 4) {
       parts.push(`<path d="M${start} ${top}V${tabBottom}" stroke="${INK}" stroke-width=".9"/><text x="${start + 3}" y="${top - 6}" fill="${INK}" fill-opacity=".5" font-family="Arial,sans-serif" font-size="9">${bar + 1}</text>`);
       const symbol = chords?.[bar];
       if (Array.isArray(symbol)) {
-        symbol.forEach((name, i) => parts.push(chordDiagram(name, start + 16 + i * 2 * (barWidth - 30) / meter)));
+        symbol.forEach((name, i) => parts.push(chordDiagram(name, start + 16 + i * (compound ? 3 : 2) * (barWidth - 30) / meter)));
       } else if (symbol) parts.push(chordDiagram(symbol, start + (beatGroups ? 16 : 68)));
       const inBar = [];
       const xAt = beat => start + 16 + beat * (barWidth - 30) / meter;
@@ -169,7 +174,7 @@ export function melodyScore({ length, events, chords, beatGroups }, meter = 4) {
       if (beatGroups) {
         const { groups, marks } = beatNotation(inBar, meter, xAt, top, stemEnd);
         parts.push(marks, rhythm(groups, meter, stemTop, stemEnd));
-      } else parts.push(rhythm(inBar, meter, stemTop, stemEnd));
+      } else parts.push(rhythm(inBar, meter, stemTop, stemEnd, compound ? 1.5 : 1));
     }
     parts.push(`<path d="M${end} ${top}V${tabBottom}" stroke="${INK}" stroke-width=".9"/>`);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${lines.join('')}${parts.join('')}</svg>`;

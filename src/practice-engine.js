@@ -1,3 +1,6 @@
+import { chordSongs, selectedChordSong, songSettingsFor } from './chord-songs.js';
+import { rateSong } from './song-difficulty.js';
+import { groupSongs, versionName } from './song-groups.js';
 import { expandScoreRepeats } from './score-events.js';
 import { earStages, FRET_ANSWER_MS, fretboardQuestionSvg, fretboardStages, functionalExample, functionalStages, randomEarQuestion, randomFretQuestion, randomFunctionalQuestion } from './ear-curriculum.js';
 import { mountStudy } from './study-view.js';
@@ -11,7 +14,7 @@ import { isNew, noteUnlock, seedUnlocks } from './unlocks.js';
 import { dayKey, humanDuration, showRecords, sumDay, timeLabel } from './records.js';
 import { Player } from './audio.js';
 import { songProgress } from './progress/song.js';
-import { chordExercise, lessons, pickWarmupLevels, songScores } from './lessons.js';
+import { chordExercise, chords, lessons, pickWarmupLevels, songScores } from './lessons.js';
 import { renderExercise, rhythmStrike, tab } from './views.js';
 import { createStore, loadLocal } from './state.js';
 import { BUDGETS, planDay, SLOTS } from './planner.js';
@@ -60,7 +63,8 @@ const songById = id => songs.find(song => song.id === id);
 const courseTitle = id => studyLessons.find(lesson => lesson.id === id)?.title;
 const studyTime = () => Object.values(studyProgress).reduce((sum, state) => sum + (state.ms ?? 0), 0);
 const showStudyTime = () => { $('studyTotal').textContent = '已学 ' + humanDuration(studyTime()); };
-const fingerstyleId = 'internationale-fingerstyle';
+const legacyFingerstyleId = 'internationale-fingerstyle';
+const fingerstyleId = 'internationale-mid';
 const isFree = id => !songScores[id];
 const sectionCount = id => {
   if (!songScores[id]) return 1;
@@ -107,12 +111,25 @@ const RETIRED = new Set(['rhythm']);
 const slotRules = {};
 const canOpen = i => Boolean(SLOTS[i] && !RETIRED.has(SLOTS[i]) && (developerUnlock || meets(slotRules[SLOTS[i]])));
 // 拨片模式：学过「拨片：下上交替」就开放（以前要先练完《国际歌》指弹版，太晚了）
-const pickOpen = () => developerUnlock || Boolean(studyProgress['pick-basics']?.passed) || songComplete(fingerstyleId);
+const pickOpen = () => developerUnlock || Boolean(studyProgress['pick-basics']?.passed) || (songComplete(fingerstyleId) || songComplete(legacyFingerstyleId));
 // 带和弦名的单音谱是「唱名旋律（钢琴）+ 扫弦伴奏」；指弹谱标了 guitar，和弦名只用来画和弦图，音符仍用吉他弹
 const sungChords = score => (score.chords && !score.guitar ? score.chords : null);
-const canPlaySong = id => allows(songById(id) ?? {}) && (songById(id)?.id !== fingerstyleId || allows({ course: 'fingerstyle' }));
+const canPlaySong = id => allows(songById(id) ?? {});
+// 旧版《送别》的两档共用一个 ID。保留历史累计记录，续练时恢复原来的谱和选段。
+if (songSettings['farewell-theme']?.level === 1) {
+  songSettings['farewell-theme'].level = 0;
+  songSettings['farewell-mid'] ??= { ...songSettings['farewell-theme'] };
+  if (S.songId === 'farewell-theme') S.songId = 'farewell-mid';
+}
 let songId = S.songId && (songScores[S.songId] || songById(S.songId)) ? S.songId : defaultSong;
-if (isFree(songId) || !canPlaySong(songId)) songId = canPlaySong(defaultSong) ? defaultSong : 'red-river';
+const replacementSong = {
+  'end-of-world-chords': 'end-of-world-mid',
+  'internationale': 'internationale-easy',
+  'internationale-solo-fs': 'internationale-mid',
+  [legacyFingerstyleId]: 'internationale-hard',
+};
+if (replacementSong[songId]) songId = S.songId = replacementSong[songId];
+if ((isFree(songId) && !songById(songId)?.reference) || !canPlaySong(songId)) songId = canPlaySong(defaultSong) ? defaultSong : 'red-river';
 
 const tempo = { clamp: clampTempo, render: (value, source) => ui.set('tempo', { bpm: value, source }) };
 actions.setBpm = value => set('bpm', tempo.clamp(value));
@@ -207,14 +224,15 @@ let chordVariant;
 let chordVariantKey;
 // 右手两种：扫弦 / 分解。各自记住上次选的节奏型；闷音档只能扫弦，而且必须有节奏型。
 const isArp = pattern => pattern?.kind === 'arp';
-const mutedStage = () => Boolean(chordPositions[config().level]?.muted);
+const practiceSong = () => index === 2 ? selectedChordSong(config()) : undefined;
+const mutedStage = () => !practiceSong() && Boolean(chordPositions[config().level]?.muted);
 const handMode = () => mutedStage() ? 'strum' : config().hand ?? (isArp(chordRhythmPatterns[config().chordRhythm]) ? 'arp' : 'strum');
 const firstPattern = hand => chordRhythmPatterns.findIndex(item => isArp(item) === (hand === 'arp') && allows(item));
 const rhythmIndex = () => {
   const hand = handMode();
   const chosen = config().chordRhythm ?? firstPattern(hand);
   const pattern = chordRhythmPatterns[chosen];
-  if (pattern && allows(pattern) && isArp(pattern) === (hand === 'arp')) return chosen;
+  if (pattern && (allows(pattern) || practiceSong()?.chordRhythm === chosen) && isArp(pattern) === (hand === 'arp')) return chosen;
   if (chosen === -1 && !mutedStage()) return -1;
   return firstPattern(hand);
 };
@@ -222,10 +240,11 @@ const chordPattern = () => index === 2 ? chordRhythmPatterns[rhythmIndex()] ?? n
 const level = () => {
   const { level: selected } = config();
   const chordRhythm = rhythmIndex();
-  if (!chordPattern()) return lesson().levels[selected][1];
-  const key = `${selected}:${chordRhythm}`;
+  const preset = practiceSong();
+  if (!preset && !chordPattern()) return lesson().levels[selected][1];
+  const key = [selected, chordRhythm, preset?.id].join(':');
   if (chordVariantKey !== key) {
-    chordVariant = chordExercise(selected, chordRhythm);
+    chordVariant = chordExercise(selected, chordRhythm, preset);
     chordVariantKey = key;
   }
   return chordVariant;
@@ -248,7 +267,8 @@ function itemKeys() {
   const slot = slotOf(index);
   if (slot === 'song') return [`song:${songId}`];
   if (slot === 'ear') return [`ear:${currentEarStage().id}`];
-  const name = lesson().levels[config().level]?.[0];
+  const preset = practiceSong();
+  const name = preset?.category === 'pop' ? 'preset:' + preset.id : preset?.title ?? lesson().levels[config().level]?.[0];
   if (slot === 'chords') {
     // 扫弦型记到 rhythm:（沿用原「跟拍扫弦」的速度纪录和等级考核），分解型记到 chords:
     const pattern = chordPattern();
@@ -342,8 +362,17 @@ function drawFreeSong() {
   const minutes = Math.floor((P.songTime[songId] ?? 0) / 60_000);
   const ready = minutes >= SONG_MASTERY_MINUTES;
   const ratio = Math.min(1, minutes / SONG_MASTERY_MINUTES);
-  $('visual').innerHTML = `<div class="free-song" data-song="${songId}"><p class="eyebrow">${TRACK_LABEL[song.track] ?? ''} · 难度 ${song.tier ?? '?'}</p>
-    <h3>${song.title}</h3><p class="free-artist">${song.artist ?? ''}${song.url ? ` · <a href="${song.url}" target="_blank" rel="noopener">谱 ${icon('link', { size: 13 })}</a>` : ''}${(song.links ?? []).map(([label, href]) => ` · <a href="${href}" target="_blank" rel="noopener">${label}</a>`).join('')}</p>
+  const links = song.links ?? (song.url ? [['查看来源', song.url]] : []);
+  $('visual').innerHTML = `<div class="free-song" data-song="${songId}" data-minutes="${minutes}">
+    <p class="eyebrow">${versionName(song)} · 节拍器计时</p>
+    <h3>${song.title}</h3>
+    <p class="free-artist">${song.artist} · ${song.skill ?? ''}</p>
+    <div class="song-time">本曲累计 <output data-song-time>${timeLabel(P.songTime[songId] ?? 0)}</output></div>
+    <div class="reference-links">
+      ${links.map(([name, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join('')}
+      ${song.exercise ? '<button class="btn btn-outline-light" data-exercise>练和弦循环</button>' : ''}
+      <button class="btn btn-outline-light" data-local-score>打开本地谱</button>
+    </div>
     ${song.chords ? `<p class="free-chords">${song.chords.split(' ').map(chord => `<span>${chord}</span>`).join('')}</p>` : ''}
     <div class="free-meter" title="练满 ${SONG_MASTERY_MINUTES} 分钟可确认掌握">${mastered[songId] ? icon('trophy', { size: 16 }) : icon('timer', { size: 16 })}
       <div class="xp-bar"><i style="width:${ratio * 100}%"></i></div><span>${mastered[songId] ? '已掌握' : `${minutes}/${SONG_MASTERY_MINUTES}′`}</span></div>
@@ -351,7 +380,11 @@ function drawFreeSong() {
 }
 
 function drawSong(beat, hint) {
-  if (isFree(songId)) { if ($('visual').querySelector('.free-song')?.dataset.song !== songId) drawFreeSong(); return; }
+  if (isFree(songId)) {
+    const prev = $('visual').querySelector('.free-song')?.dataset;
+    if (prev?.song !== songId || Number(prev.minutes) !== Math.floor((P.songTime[songId] ?? 0) / 60000)) drawFreeSong();
+    return;
+  }
   const current = Math.floor(beat / meter()) + 1;
   const selection = selectedBars();
   const score = level();
@@ -395,14 +428,15 @@ function draw(beat = 0) {
     const focused = $('exerciseFocus').open;
     $(focused ? 'focusNotation' : 'visual').innerHTML = renderExercise(index, level().events, beat, focused ? 0 : hint);
   }
-  const beats = beat < 0 ? 4 : meter();
-  const count = (index === 1 || (index === 2 && chordPositions[config().level]?.muted)) && beat >= 0 && !rhythmStrike(level().events, beat)
-    ? -1 : ((Math.floor(beat) % beats) + beats) % beats;
+  const clickStep = index === 3 ? level().clickStep ?? 1 : 1;
+  const beats = beat < 0 ? 4 : meter() / clickStep;
+  const count = (index === 1 || (index === 2 && mutedStage())) && beat >= 0 && !rhythmStrike(level().events, beat)
+    ? -1 : ((Math.floor(beat / clickStep) % beats) + beats) % beats;
   ui.set('beat', { beats, count });
 }
 
 function playbackButton() {
-  ui.set('playLabel', active ? '暂停' : index === 4 ? (earMode() === 'fb' ? '开始认音' : '开始听音') : '开始跟练');
+  ui.set('playLabel', active ? '暂停' : index === 4 ? (earMode() === 'fb' ? '开始认音' : '开始听音') : index === 3 && isFree(songId) ? '开始计时' : '开始跟练');
 }
 
 function flushSessionXp() {
@@ -429,7 +463,21 @@ function stop(message) {
   save();
 }
 
+function chooseChordSong(item) {
+  const playing = active;
+  if (playing) stop();
+  ladderSuggestion = null;
+  Object.assign(config(), songSettingsFor(item));
+  bpm = S.bpm = tempo.clamp(item.bpm);
+  save();
+  render();
+  if (playing) start();
+  $('practicePanel').scrollTop = 0;
+  if (matchMedia('(max-width:760px)').matches) focusWorkspace();
+}
+
 function set(field, value) {
+  if (field === 'loop' && config().loop === value) return;
   if (field === 'bpm') {
     bpm = tempo.clamp(value);
     S.bpm = bpm;
@@ -441,6 +489,7 @@ function set(field, value) {
   }
   const playing = active;
   if (playing) stop();
+  if (index === 2 && field === 'level') delete config().chordSong;
   config()[field] = value;
   save();
   render();
@@ -568,7 +617,7 @@ function render() {
   const levelItems = lesson().levels.map(([name, , info], i) => {
     const key = `${usingPick() ? 'pick' : slot}:${name}`;
     const open = levelAllowed(i);
-    return { key: i, name, open, info, selected: i === selected, record: P.clean[key]?.bpm, gate: GATE_OF[key], fresh: (index === 0 || index === 2) && freshNow(key, info),
+    return { key: i, name, open, info, selected: !practiceSong() && i === selected, record: P.clean[key]?.bpm, gate: GATE_OF[key], fresh: (index === 0 || index === 2) && freshNow(key, info),
       note: info ? [info.tip, open ? '' : requirements(info)].filter(Boolean).join(' · ') : name,
       group: index === 2 ? stageGroup(info) : undefined };
   });
@@ -580,8 +629,11 @@ function render() {
     const current = rhythmIndex();
     // 口令节奏默认收起，选中其中一个或点开后才全部显示
     const phrasesOpen = phrasesExpanded || Boolean(chordRhythmPatterns[current]?.syllables);
+    const preset = practiceSong();
     chord = {
-      muted, progression: level().progression, backing: config().backing !== false, sing: Boolean(config().sing), noRhythm: current === -1,
+      openReference: preset?.id === 'night-star' ? () => selectPracticeSong('night-star-sing') : null,
+      songs: chordSongs, preset, chooseSong: chooseChordSong, hand, current,
+      muted, progression: preset ? preset.title + ' · ' + preset.chords.join(' → ') : level().progression, backing: config().backing !== false, sing: Boolean(config().sing), noRhythm: current === -1,
       toggleNoRhythm: () => set('chordRhythm', current === -1 ? firstPattern(hand) : -1),
       hands: { labels: ['扫弦', '分解'], selected: hand === 'arp' ? 1 : 0, choose: i => {
         if (i === 1 && muted) { setStatus('闷音档只练扫弦。选「单和弦」或换和弦档就能练分解。'); return; }
@@ -595,7 +647,7 @@ function render() {
           if (isArp(item) !== (hand === 'arp')) return [];
           if (item.syllables && !phrasesOpen) return [];
           const key = `${isArp(item) ? 'chords' : 'rhythm'}:${item.name}`;
-          const open = allows(item);
+          const open = allows(item) || preset?.chordRhythm === i;
           return [{ key: i, name: item.name.replace(/^分解 · /, ''), open, info: item, selected: i === current, record: P.clean[key]?.bpm, gate: GATE_OF[key], fresh: freshNow(key, item),
             note: [item.tip, open ? '' : requirements(item)].filter(Boolean).join(' · '), group: chordRhythmGroup(item) }];
         }),
@@ -636,11 +688,12 @@ function render() {
   const hasMelody = index === 3 && Boolean(sungChords(level()) || level().melody);
   const hasDemo = level().events.some(event => event.notes?.length);
   ui.set('panel', {
-    slotKey: index, title: lesson().title, listening, levels: { items: levelItems, onPick: i => set('level', i), onLocked, sort: index !== 2 },
+    slotKey: index, title: lesson().title, free, listening, levels: { items: levelItems, onPick: i => set('level', i), onLocked, sort: index !== 2 },
     levelHidden: lesson().levels.length === 1, warmupModes, chord, section,
     beatHidden: listening, restartHidden: listening || free, demoHidden: listening || free || (hasMelody && !level().melody),
     hasDemo, demoOn: hasDemo && Boolean(demo), hasMelody, hasChords: Boolean(sungChords(level())), loop: Boolean(loop),
     melodyOn: Boolean(level().melody ? config().melody !== false : config().demo), accompaniment: config().accompaniment ?? 'off',
+    songVersions: index === 3 ? versionsForSong(songId) : null,
     tone: settings.guitarTone, capo: player.capo, capoVisible, song: capoVisible ? songById(songId) : null,
     hints: lesson().hints ?? [], hint: hint ?? 0, hintHidden: listening || free || !lesson().hints?.length,
     devMode: developerUnlock,
@@ -707,12 +760,19 @@ function trackTime() {
   const wasComplete = completed();
   if (lastTick === null) setStatus(wasComplete ? '加练中' : '跟练中');
   else {
-    const delta = Math.min(now - lastTick, 250);
+    // 站外看谱时浏览器会降低后台计时器频率，保留短间隔，排除长时间休眠。
+    const timedSong = index === 3 && isFree(songId);
+    const delta = Math.min(now - lastTick, timedSong ? 2000 : 250);
     const slot = slotOf(index);
     times[slot] = elapsed() + delta;
     const entries = daily[dayKey()] ??= {};
     entries[slot] = (entries[slot] ?? 0) + delta;
     if (index === 3) P.songTime[songId] = (P.songTime[songId] ?? 0) + delta;
+    if (timedSong) {
+      const output = $('visual').querySelector('[data-song-time]');
+      const duration = timeLabel(P.songTime[songId]);
+      if (output && output.value !== duration) output.value = duration;
+    }
     accrueXp(delta);
   }
   lastTick = now;
@@ -788,7 +848,7 @@ function rep(clean, { auto = false } = {}) {
   }
   const track = activityTrack();
   if (result.completed) {
-    grant(track, XP_EVENTS.cleanSet + (result.record ? XP_EVENTS.cleanRecord : 0), result.record ? `新纪录：${lesson().levels[config().level]?.[0] ?? lesson().title} @${bpm}` : `连续 3 遍干净 @${bpm}`);
+    grant(track, XP_EVENTS.cleanSet + (result.record ? XP_EVENTS.cleanRecord : 0), result.record ? `新纪录：${practiceSong()?.title ?? lesson().levels[config().level]?.[0] ?? lesson().title} @${bpm}` : `连续 3 遍干净 @${bpm}`);
     completeQuest('clean');
     if (result.record) completeQuest('speedup');
   }
@@ -796,8 +856,8 @@ function rep(clean, { auto = false } = {}) {
   if (result.suggest && !clean) setStatus('连续两遍有失误：降一点速度，或把选段缩短。');
   else if (auto) setStatus(clean ? '这一遍干净 ✓' : '这一遍有偏差');
   renderLadder();
-  $('cleanRep')?.classList.add('pulse');
-  setTimeout(() => $('cleanRep')?.classList.remove('pulse'), 300);
+  $(clean ? 'cleanRep' : 'missRep')?.classList.add('pulse');
+  setTimeout(() => $(clean ? 'cleanRep' : 'missRep')?.classList.remove('pulse'), 300);
   save();
 }
 
@@ -1022,6 +1082,14 @@ function startEar() {
 }
 
 $('visual').addEventListener('click', event => {
+  if (event.target.closest('[data-local-score]')) {
+    pauseForDialog();
+    openAlphaTab(songById(songId));
+  }
+  if (event.target.closest('[data-exercise]')) {
+    const item = chordSongs.find(entry => entry.id === songById(songId)?.exercise);
+    if (item) { guided = false; go(2); chooseChordSong(item); }
+  }
   if (event.target.closest('[data-master-free]')) { masterSong(songId); drawFreeSong(); }
 });
 actions.earAnswer = pc => { if (active && index === 4 && ear.question && ear.answer === null) answerEar(pc); };
@@ -1079,7 +1147,7 @@ async function start(resume = false) {
   setStatus('四拍预备');
   try {
     await player.start({
-      bpm, length, events: [...(sungChords(score) ? events.map(event => ({ ...event, layer: 'melody' })) : events), ...accompaniment, ...melodyEvents], melody: () => sungChords(score) ? config().demo : config().melody !== false, accompaniment: () => config().accompaniment, backing: config().backing !== false ? score.backing : [], meter: beats, loop: () => !song || loop, demo: () => config().demo,
+      bpm, length, events: [...(sungChords(score) ? events.map(event => ({ ...event, layer: 'melody' })) : events), ...accompaniment, ...melodyEvents], melody: () => sungChords(score) ? config().demo : config().melody !== false, accompaniment: () => config().accompaniment, backing: config().backing !== false ? score.backing : [], meter: beats, clickStep: score.clickStep, loop: () => !song || loop, demo: () => config().demo,
       onFrame: beat => {
         if (refreshTimingDay()) { go(index); return; }
         if (beat >= 0) trackTime();
@@ -1106,6 +1174,7 @@ function go(i, { keepGuided = false } = {}) {
   const fromStudy = Boolean(studyId);
   if (fromStudy) { study.open(null); studyId = null; S.studyId = null; }
   stop();
+  $('practicePanel').scrollTop = 0;
   if (index !== i) phrasesExpanded = false;
   index = i;
   S.slot = slotOf(i);
@@ -1148,30 +1217,32 @@ actions.startToday = () => {
   start();
 };
 actions.budget = value => { S.dailyMinutes = value; save(); render(); };
-actions.play = () => {
-  if (!active) {
+function playExercise(restart = false) {
+  if (restart || !active) {
     if (!studyId && canOpen(index) && (index === 0 || index === 1 || (index === 2 && chordPattern()))) {
       const dialog = $('exerciseFocus');
       if (!dialog.open) {
         dialog.showModal();
+        dialog.querySelector('[data-focus-play]').focus({ preventScroll: true });
         lastFrame = '';
         draw(-4);
       }
     }
-    return start(true);
+    return start(!restart);
   }
   const bar = liveBar;
   stop('已暂停');
   resumePoint = bar === null ? null : { song: songId, bar };
   render();
-};
+}
+actions.play = () => playExercise();
 actions.endFocus = () => {
   if (!$('exerciseFocus').open) return;
   stop('本次跟练已结束');
   $('exerciseFocus').close();
   render();
 };
-actions.restart = () => start();
+actions.restart = () => playExercise(true);
 actions.next = () => {
   const next = nextPlanned();
   if (next && (completed() || developerUnlock)) go(indexOf(next.slot), { keepGuided: guided });
@@ -1186,7 +1257,7 @@ actions.masterSection = () => {
   if (current !== (sectionMastery[songId] ?? 0)) return;
   stop();
   sectionMastery[songId] = current + 1;
-  const track = songById(songId)?.track === 'strum' ? 'strum' : 'finger';
+  const track = activityTrack();
   grant(track, XP_EVENTS.sectionMastered, `《${lesson().title}》第 ${current + 1} 段`);
   if (songComplete(songId)) {
     masterSong(songId);
@@ -1237,9 +1308,9 @@ actions.openChanges = () => {
   if (active) { stop('已暂停'); render(); }
   const available = [...new Set(chordPositions.flatMap((position, i) =>
     allows(position) ? position.chords : []))].filter(name => !name.includes('(') && name !== MUTED);
-  const current = [...new Set(chordPositions[config().level]?.chords.filter(name => !name.includes('(') && name !== MUTED) ?? [])];
+  const current = [...new Set((practiceSong() ?? chordPositions[config().level])?.chords.filter(name => !name.includes('(') && name !== MUTED) ?? [])];
   openChanges($('changesDialog'), {
-    available: [...new Set([...available, 'C', 'G', 'D', 'Am', 'Em', 'A'])],
+    available: [...new Set([...available, ...current, 'C', 'G', 'D', 'Am', 'Em', 'A'])],
     initial: current.length >= 2 ? [current[0], current[1]] : [],
     best: key => P.changes[key]?.best,
     onResult: ({ key, count, barre, record }) => {
@@ -1252,6 +1323,37 @@ actions.openChanges = () => {
   });
 };
 
+function availableSongs() {
+  return songs.filter(song => !song.archived &&
+    (song.reference || songScores[song.id]?.levels[0][1].events.some(event => event.notes?.length)));
+}
+
+function ratedSong(song) {
+  if (song.reference) return { ...song, version: versionName(song) };
+  const difficulty = rateSong(song, songScores[song.id].levels[0][1], chords);
+  return { ...song, version: versionName(song), tier: difficulty.tier, difficulty };
+}
+
+function versionsForSong(id) {
+  const versions = groupSongs(availableSongs()).find(group => group.versions.some(song => song.id === id))?.versions;
+  if (!versions || versions.length < 2) return null;
+  return {
+    current: id,
+    items: versions.map(song => ({ ...ratedSong(song), locked: !canPlaySong(song.id) })),
+    onPick: next => {
+      if (next !== songId && versions.some(song => song.id === next) && canPlaySong(next)) selectPracticeSong(next);
+    },
+  };
+}
+
+function selectPracticeSong(id) {
+  stop(); // 保存旧版本的练习位置，之后才切换到新版本的设置。
+  resumePoint = null;
+  songId = S.songId = id;
+  guided = false;
+  go(3);
+}
+
 const updateLibrary = createSongLibrary($('songList'));
 const lessonIds = studyLessons.map(item => item.id);
 const libraryApi = {
@@ -1261,22 +1363,18 @@ const libraryApi = {
   progressOf: song => songProgress(song, songScores[song.id]?.levels[0][1], S),
   pathOf: song => songScores[song.id] ? songLessons(song, songScores[song.id].levels[0][1], lessonIds) : null,
   canPlay: song => canPlaySong(song.id),
-  lockText: song => requirements(song.id === fingerstyleId ? { course: 'fingerstyle' } : song),
+  lockText: requirements,
   onLesson: id => { $('songLibrary').close(); openStudy(id); },
   onPractice: song => {
     $('songLibrary').close();
-    stop();
-    songId = song.id;
-    S.songId = song.id;
-    guided = false;
-    go(3);
-    $('play').focus({ preventScroll: true });
+    selectPracticeSong(song.id);
   },
 };
 function renderSongs() {
-  const available = songs.filter(song => songScores[song.id]?.levels[0][1].events.some(event => event.notes?.length));
-  $('catalogSummary').textContent = `${available.length} 首可跟练 · ${available.filter(song => mastered[song.id]).length} 首已掌握`;
-  updateLibrary({ songs: available, api: libraryApi });
+  const available = availableSongs();
+  const groups = groupSongs(available);
+  $('catalogSummary').textContent = `${groups.length} 首曲目 · ${available.length} 个版本 · 已掌握 ${available.filter(song => mastered[song.id]).length} 个版本`;
+  updateLibrary({ songs: available.map(ratedSong), api: libraryApi });
 }
 
 // ---------- 导入的曲谱（有谱么） ----------
@@ -1315,7 +1413,7 @@ $('skillStrip').onclick = event => {
   if (button) { pauseForDialog(); openLevels(button.dataset.track); }
 };
 $('fullscreen').innerHTML = icon('expand', { size: 18 });
-$('openSongs').onclick = () => { pauseForDialog(); renderSongs(); $('songLibrary').showModal(); refreshImported().then(() => { if ($('songLibrary').open) renderSongs(); }).catch(() => {}); };
+$('openSongs').onclick = actions.library = () => { pauseForDialog(); renderSongs(); $('songLibrary').showModal(); refreshImported().then(() => { if ($('songLibrary').open) renderSongs(); }).catch(() => {}); };
 
 const records = (celebrated = false) => showRecords({ daily, checkIns, goal: dailyGoal(), titles: SLOT_TITLE, streakDays: streak(checkIns).days, celebrated });
 $('openRecords').onclick = () => { pauseForDialog(); records(); };
@@ -1352,7 +1450,7 @@ $('fullscreen').onclick = async () => {
 const typing = target => Boolean(target.closest?.('textarea, [contenteditable]:not([contenteditable="false"])'))
   || (target.matches?.('input') && !['range', 'checkbox', 'radio', 'button', 'submit'].includes(target.type));
 const selectingOption = event => event.target.closest?.('.studio-options') || document.querySelector('.studio-options[data-state="open"], .cd-modal-backdrop');
-const ownsSpace = event => !selectingOption(event) && event.code === 'Space' && !studyId && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing
+const ownsSpace = event => !selectingOption(event) && !event.target.closest?.('#songVersion[role=combobox]') && event.code === 'Space' && !studyId && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing
   && !typing(event.target) && ![...document.querySelectorAll('dialog')].some(dialog => dialog.open);
 window.addEventListener('keydown', event => {
   // 谱面选区与编辑框的文本选区互不干扰。复用按钮，保持鼠标和键盘行为一致。
@@ -1371,11 +1469,15 @@ window.addEventListener('keydown', event => {
       return;
     }
   }
-  if ($('exerciseFocus')?.open && !event.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey &&
-      ['Space','Enter','NumpadEnter'].includes(event.code)) {
+  if ($('exerciseFocus')?.open && !event.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    const command = {
+      Space: actions.play, KeyR: actions.restart, KeyD: ui.get('panel')?.hasDemo ? actions.demo : null,
+      Minus: () => actions.setBpm(bpm - 2), Equal: () => actions.setBpm(bpm + 2),
+    }[event.code];
+    if (!command) return;
     event.preventDefault();
     event.stopPropagation();
-    if (!event.repeat) (event.code === 'Space' ? actions.play : actions.endFocus)();
+    if (!event.repeat) command();
     return;
   }
   if (!ownsSpace(event)) return;
@@ -1417,7 +1519,7 @@ document.addEventListener('keydown', event => {
   else if (ui.get('panel')?.section && event.code === 'KeyL') (config().loop ? actions.advance : actions.loop)();
   else if (ui.get('panel')?.section && event.code === 'BracketLeft') $('prevSection').click();
   else if (ui.get('panel')?.section && event.code === 'BracketRight') $('nextSection').click();
-  else if (event.code === 'KeyR') $('restart').click();
+  else if (event.code === 'KeyR' && !$('restart').hidden) $('restart').click();
   else if (['Minus', 'NumpadSubtract'].includes(event.code)) document.querySelector('.tempo-step[data-step="-2"]').click();
   else if (['Equal', 'NumpadAdd'].includes(event.code)) document.querySelector('.tempo-step[data-step="2"]').click();
   else if (event.code === 'KeyJ') rep(true);
@@ -1432,18 +1534,8 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('pagehide', () => { study.stop(); stop(); store.flush(S); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    study.suspend();
-    if (studyId) player.stop();
-    store.flush(S);
-  }
-  if (document.hidden && active) {
-    stop('已暂停');
-    render();
-  } else if (!document.hidden) {
-    if (refreshTimingDay()) render();
-    if (studyId) study.resume();
-  }
+  if (document.hidden) store.flush(S);
+  else if (refreshTimingDay()) render();
 });
 
 let lastStudyMs = studyTime();
@@ -1451,7 +1543,7 @@ const study = mountStudy($('studyMenu'), $('studyCourses'), {
   progress: studyProgress,
   onSelect: openStudy,
   onDemo: (example, rate) => player.playExample(example, tempo.clamp(bpm), rate),
-  songsFor: id => songs.filter(song => songScores[song.id]
+  songsFor: id => songs.filter(song => !song.archived && songScores[song.id]
     && songLessons(song, songScores[song.id].levels[0][1], studyLessons.map(lesson => lesson.id)).includes(id))
     .sort((a, b) => a.tier - b.tier).map(song => song.title),
   onFilmDemo: (example, filmBpm, follow) => player.playExample(example, filmBpm, 1, follow),
@@ -1538,15 +1630,44 @@ render();
 setStatus(completed() ? '本项完成 · 继续加练也有经验' : '等待开始');
 save();
 
-$('openAlphaTab').onclick = async () => {
+$('openAlphaTab').onclick = () => openAlphaTab();
+
+// 通用播放器不归入歌曲。只有从曲目进入的本地谱实际播放时才累计。
+function localPracticeClock(song) {
+  let timer = null;
+  const tick = () => {
+    if (refreshTimingDay()) lastTick = null;
+    trackTime();
+  };
+  return playing => {
+    if (playing && timer === null && index === 3 && songId === song.id) {
+      guided = false;
+      lastTick = null;
+      tick();
+      timer = setInterval(tick, 200);
+    } else if (!playing && timer !== null) {
+      clearInterval(timer);
+      timer = null;
+      tick();
+      lastTick = null;
+      commitPendingXp();
+      flushSessionXp();
+      save();
+      drawFreeSong();
+      setStatus('本地谱播放已暂停');
+    }
+  };
+}
+
+async function openAlphaTab(song) {
   $('songLibrary').close();
   const dialog = $('alphaTabDialog');
   dialog.textContent = '正在加载六线谱播放器…';
   dialog.showModal();
   try {
     const { mountAlphaPractice } = await import('./alpha-practice.js');
-    if (dialog.open) mountAlphaPractice(dialog);
+    if (dialog.open) mountAlphaPractice(dialog, song && (song.title + ' · ' + song.artist), song && localPracticeClock(song));
   } catch {
-    if (dialog.open) dialog.textContent = '播放器加载失败，按 Esc 返回。';
+    if (dialog.open) dialog.innerHTML = '<p role="alert">播放器加载失败，请重新打开。</p><form method="dialog"><button class="btn btn-outline-light">返回练习</button></form>';
   }
 };

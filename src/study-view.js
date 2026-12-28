@@ -24,7 +24,6 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
   const closeFilm = () => { filmToken++; film?.destroy(); film = null; };
   let selected = null;
   let current = null;
-  let suspended = null;
   let lastTick = 0;
   let checkpoint = 0;
   let timer;
@@ -169,7 +168,6 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
   }
 
   function stop() {
-    suspended = null;
     film?.pause();
     if (!current) return;
     tick();
@@ -182,22 +180,11 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
   function begin(id) {
     if (current === id) return;
     stop();
-    if (document.hidden) { suspended = id; return; }
     onStart();
     current = id;
     lastTick = checkpoint = performance.now();
     timer = setInterval(tick, 250);
     paint();
-  }
-
-  function suspend() {
-    const id = current;
-    stop();
-    suspended = id;
-  }
-
-  function resume() {
-    if (suspended && suspended === selected) begin(suspended);
   }
 
   // 键盘 ← → 翻页（写字时不翻），手机左右滑动翻页
@@ -426,5 +413,5 @@ export function mountStudy(nav, root, { progress, allowed, onSelect, onStart, on
   }
 
   paint();
-  return { render: paint, stop, open, suspend, resume };
+  return { render: paint, stop, open };
 }

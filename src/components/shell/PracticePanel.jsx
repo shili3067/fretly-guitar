@@ -1,3 +1,4 @@
+import { TEMPO_MIN, TEMPO_MAX } from '../../tempo.js';
 import { StudioSelect } from '../StudioSelect.jsx';
 import { useState, useRef, useLayoutEffect } from 'react';
 import { Choices, Picker } from '../Controls.jsx';
@@ -23,6 +24,25 @@ function SongPitch({ panel }) {
   );
 }
 
+function SongVersion({ versions }) {
+  const { current, items, onPick } = versions;
+  const selected = items.find(song => song.id === current);
+  const options = items.map(song => {
+    const duplicate = items.some(other => other.id !== song.id && other.version === song.version);
+    const name = duplicate ? song.title.split(' · ').slice(1).join(' · ') || song.title
+      : song.version + (song.track === 'finger' ? '指弹' : '');
+    return [song.id, `${name} · ${song.tier} 星${song.locked ? ' · 未解锁' : ''}`, song.locked];
+  });
+  if (items.length <= 3 && new Set(items.map(song => song.version)).size === items.length) {
+    return <div id="songVersion" className="practice-options" role="group" aria-label="切换曲谱版本">
+      {items.map((song, i) => <button key={song.id} disabled={song.locked} title={song.reference ? song.skill : options[i][1]}
+        aria-pressed={song.id === current} onClick={() => onPick(song.id)}>{song.version}</button>)}
+    </div>;
+  }
+  return <StudioSelect id="songVersion" label="切换曲谱版本" value={current}
+    displayValue={`版本 · ${selected.version}`} options={options} onChange={onPick} />;
+}
+
 function Heading() {
   const [focused, setFocused] = useState(false);
   const panel = useUi('panel');
@@ -38,8 +58,13 @@ function Heading() {
         </button>
         <div className="practice-title">
           <p id="index" className="eyebrow">{pill && <Html html={pill} />}</p>
-          <h2 id="title" title={panel?.title}>{panel?.title}</h2>
-          {panel?.capoVisible && <SongPitch panel={panel} />}
+          <h2 id="title" title={panel?.title}>{panel?.chord?.preset?.title ?? panel?.title}</h2>
+          {(panel?.songVersions || panel?.capoVisible) && (
+            <div className="song-controls">
+              {panel.songVersions && <SongVersion versions={panel.songVersions} />}
+              {panel.capoVisible && <SongPitch panel={panel} />}
+            </div>
+          )}
         </div>
         <BeatDots />
         <div className="clock">
@@ -124,13 +149,12 @@ function TimingMeter() {
   );
 }
 
-function HintSelect({ id, wrapId, name, value, options, onChange, hidden }) {
-  return (
-    <label id={wrapId} className="hint-select" hidden={hidden}>
-      <span>{name}</span>
-      <StudioSelect id={id} label={name} value={value} options={options} onChange={onChange} />
-    </label>
-  );
+function OptionButtons({ id, name, value, options, onChange, hidden }) {
+  return <div id={id} className="practice-options" role="group" aria-label={name} hidden={hidden}>
+    <span>{name}</span>
+    {options.map(([key, label]) => <button type="button" key={key} aria-pressed={key === value}
+      onClick={() => { if (key !== value) onChange(key); }}>{label}</button>)}
+  </div>;
 }
 
 const TONES = [['nylon', '尼龙弦'], ['steel', '钢弦']];
@@ -155,27 +179,31 @@ function Console() {
       <div className="transport">
         <button id="play" className="btn btn-warning" aria-keyshortcuts="Space" onClick={actions.play}>{playLabel === '暂停' ? <span aria-hidden="true">Ⅱ</span> : <Icon name="play" size={16} />}{playLabel} <kbd>Space</kbd></button>
         <button id="restart" className="btn btn-outline-light" hidden={p.restartHidden} onClick={actions.restart}>重来 <kbd>R</kbd></button>
-        <button id="demo" title="示范声 (D)" aria-keyshortcuts="D" className="btn btn-outline-light" aria-pressed={p.demoOn} hidden={p.demoHidden} disabled={!p.hasDemo} onClick={actions.demo}>示范声 <kbd>D</kbd></button>
+        <button id="demo" title="示范声 (D)" aria-keyshortcuts="D" className="btn btn-outline-light" aria-pressed={p.demoOn} hidden={p.demoHidden || !p.hasDemo} disabled={!p.hasDemo} onClick={actions.demo}>示范声{p.demoOn ? '开' : '关'} <kbd>D</kbd></button>
         <div id="songMode" role="group" aria-label="播放方式" title="切换循环与连续播放 (L)" hidden={!p.section}>
-          <button id="melodyToggle" className="btn btn-outline-light" aria-pressed={p.melodyOn} hidden={!p.hasMelody} onClick={actions.melodyToggle}>主旋律</button>
+          <button id="melodyToggle" className="btn btn-outline-light" aria-pressed={p.melodyOn} hidden={!p.hasMelody} onClick={actions.melodyToggle}>主旋律{p.melodyOn ? '开' : '关'}</button>
           <button id="loop" className="btn btn-outline-light" aria-pressed={p.loop} onClick={actions.loop}>循环选段</button>
           <button id="advance" className="btn btn-outline-light" aria-pressed={!p.loop} onClick={actions.advance}>连续播放</button>
         </div>
-        <button id="consoleMore" type="button" className="btn btn-outline-light console-more" aria-expanded={more} aria-controls="consoleExtra" onClick={toggleMore}>设置 {more ? '▴' : '▾'}{micOn && !more ? <i className="console-live" title="麦克风开着" /> : null}</button>
+        <button id="micToggle" className="btn btn-outline-light" aria-pressed={Boolean(micOn)} hidden={(p.listening || p.free) && !micOn}
+          onClick={actions.micToggle}><Icon name="sing" size={15} /> {micOn ? '停止听音' : '听我弹'}</button>
+        {p.free && <button className="btn btn-outline-light" onClick={actions.library}>换首歌</button>}
+        <button id="consoleMore" hidden={p.free} type="button" className="btn btn-outline-light console-more" aria-expanded={more}
+          aria-controls="consoleExtra" onClick={toggleMore}>{more ? '收起设置 ▴' : '设置 ▾'}</button>
       </div>
-      <div id="consoleExtra" className="console-extra" hidden={!more}>
-        <button id="micToggle" className="btn btn-outline-light" aria-pressed={Boolean(micOn)} hidden={p.listening} title="用麦克风听你弹，自动判断节奏准不准" onClick={actions.micToggle}><Icon name="sing" size={15} /> 听我弹</button>
+      <div id="consoleExtra" className="console-extra" hidden={!more || p.free}>
         {p.section && p.hasChords && (
-          <HintSelect id="songAccompaniment" name="伴奏" value={p.accompaniment} options={ACCOMPANIMENT} onChange={actions.songAccompaniment} />
+          <OptionButtons id="songAccompaniment" name="伴奏" value={p.accompaniment} options={ACCOMPANIMENT} onChange={actions.songAccompaniment} />
         )}
-        <HintSelect id="guitarTone" name="音色" value={p.tone} options={TONES} onChange={actions.guitarTone} />
-        <HintSelect id="hints" wrapId="hintWrap" name="提示" value={String(p.hint)} options={p.hints.map((text, i) => [String(i), text])} onChange={value => actions.hint(Number(value))} hidden={p.hintHidden} />
+        <OptionButtons id="guitarTone" name="音色" value={p.tone} options={TONES} onChange={actions.guitarTone} />
+        <OptionButtons id="hints" name="提示" value={String(p.hint)} options={p.hints.map((text, i) => [String(i), text])} onChange={value => actions.hint(Number(value))} hidden={p.hintHidden} />
       </div>
     </div>
   );
 }
 
 function Ladder() {
+  const [help, setHelp] = useState(false);
   const p = useUi('panel');
   const ladder = useUi('ladder');
   if (!ladder || p?.listening) return null;
@@ -189,7 +217,9 @@ function Ladder() {
       <button id="cleanRep" className="btn btn-success" title="这一遍弹干净了 (J)" onClick={actions.cleanRep}><Icon name="check" size={16} />干净 <kbd>J</kbd></button>
       <button id="missRep" className="btn btn-outline-light" title="这一遍有失误 (K)" onClick={actions.missRep}><Icon name="x" size={16} />失误 <kbd>K</kbd></button>
       {ladder.suggest && <button id="ladderSuggest" className="btn btn-outline-warning" onClick={actions.ladderSuggest}><Icon name={ladder.suggest > ladder.bpm ? 'up' : 'down'} size={14} /> {ladder.suggest}</button>}
-      <button className="ladder-help" id="ladderNote" type="button" aria-label="速度阶梯说明" title={ladder.note}><Icon name="help" size={16} /></button>
+      <button className="ladder-help" id="ladderNote" type="button" aria-label="速度阶梯说明" aria-expanded={help} aria-controls="ladderDetails"
+        onClick={() => setHelp(!help)}><Icon name="help" size={18} /></button>
+      <small id="ladderDetails" hidden={!help}>{ladder.note}</small>
     </div>
   );
 }
@@ -241,6 +271,50 @@ function EarStages() {
   );
 }
 
+function ChordSongShelf({ chord }) {
+  const [tab, setTab] = useState(chord.hand);
+  const selected = chord.preset;
+  const [category, setCategory] = useState(selected?.category ?? 'pop');
+  const list = chord.songs.filter(song => song.hand === tab && song.category === category);
+  return (
+    <section className="chord-shelf" aria-label="选歌练伴奏">
+      <div className="chord-shelf-head">
+        <strong>选歌练伴奏</strong>
+        <div role="group" aria-label="伴奏方式">
+          {['arp', 'strum'].map(mode => (
+            <button key={mode} type="button" aria-pressed={tab === mode} onClick={() => setTab(mode)}>
+              {mode === 'arp' ? '分解' : '扫弦'}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="歌曲分类">
+          <button aria-pressed={category === 'pop'} onClick={() => setCategory('pop')}>华语流行</button>
+          <button aria-pressed={category === 'basic'} onClick={() => setCategory('basic')}>基础练习</button>
+        </div>
+        <small>通用和弦循环 · 每小节一个和弦 · BPM 为建议起练速度</small>
+      </div>
+      <div className="chord-song-list">
+        {list.map(song => {
+          const chosen = selected?.id === song.id;
+          return (
+            <button type="button" key={song.id} aria-pressed={chosen} onClick={() => chord.chooseSong(song)}>
+              <span><b>{song.title}</b><em>{song.bpm} BPM</em></span>
+              {song.artist && <small>{song.artist}</small>}
+              <span className="chord-cycle">{song.chords.join(' ')}</span>
+              <span>{song.meter}/4 · {song.pattern.replace(/^分解 · /, '')}</span>
+              <span className="chord-strokes">{song.strokes}</span>
+            </button>
+          );
+        })}
+      </div>
+      {chord.openReference && list.includes(selected) && <button className="chord-link" onClick={chord.openReference}>{selected.title} · 查看弹唱谱</button>}
+      <small>{tab === 'arp' ? '低 = 和弦最低弦，数字 = 弦号。拇指拨低音，食指、中指、无名指分别拨 3、2、1 弦。' : '↓ 下扫　↑ 上扫　· 空挥。保持手腕匀速摆动。'}
+        {selected && list.includes(selected) && chord.current !== selected.chordRhythm && '　右手已自定义，点回歌名可恢复预设。'}
+      </small>
+    </section>
+  );
+}
+
 function ControlGrid() {
   const p = useUi('panel');
   if (!p) return null;
@@ -253,6 +327,7 @@ function ControlGrid() {
           <button type="button" className="btn btn-sm btn-outline-warning" onClick={actions.toggleDevMode}>退出开发模式</button>
         </div>
       )}
+      {chord && <ChordSongShelf key={chord.hand} chord={chord} />}
       <div className="control-grid">
         <div id="levelWrap" className="control" hidden={p.levelHidden}>
           <div className="control-head">
@@ -285,7 +360,7 @@ function ControlGrid() {
                 <button id="noRhythm" className="btn btn-sm btn-outline-light" aria-pressed={chord.noRhythm} hidden={chord.muted} title="不跟节奏型，每小节只扫一下，专心换和弦" onClick={chord.toggleNoRhythm}>只换和弦</button>
               </span>
             </div>
-            <Picker id="chordRhythms" label="节奏型" data={chord.rhythms}>
+            <Picker key={chord.preset?.id} id="chordRhythms" label="节奏型" data={chord.rhythms}>
               {chord.showPhrases && <button type="button" className="pick-more" onClick={chord.showPhrases}>口令节奏（倒车请注意…）▸</button>}
             </Picker>
           </div>
@@ -311,17 +386,30 @@ function FocusExercise() {
   const clock = useUi('clock');
   const beat = useUi('beat');
   const play = useUi('playLabel');
+  const tempo = useUi('tempo');
+  const micOn = useUi('micOn');
+  const pattern = panel?.chord?.rhythms.items.find(item => item.selected);
+  const title = panel?.chord?.preset?.title ?? panel?.levels.items.find(item => item.selected)?.name ?? panel?.title;
   const status = useUi('status');
   return <dialog id="exerciseFocus" aria-label="吉他沉浸跟练"
     onCancel={event => {event.preventDefault(); actions.endFocus();}}>
     <div className="exercise-focus-layout">
-      <div className="exercise-focus-heading"><strong>{panel?.levels.items.find(item => item.selected)?.name}</strong>
+      <div className="exercise-focus-heading"><div><strong>{title}</strong>
+        {pattern && <small>{panel.chord.hand === 'arp' ? '分解' : '扫弦'} · {pattern.name}</small>}</div>
         <span>{clock?.timer}</span></div>
       <div className="stage exercise-focus-stage"><div id="focusNotation" /></div>
       <div className="exercise-focus-beats" aria-label="节拍">{Array.from({length:beat?.beats ?? 4},(_,i)=><span key={i} className={beat?.count===i?'lit':''}>{i+1}</span>)}</div>
       <div className="exercise-focus-transport">
-        <button onClick={()=>actions.play()} className="btn btn-warning">{play==='暂停'?'暂停':'继续'} <kbd>空格</kbd></button>
-        <button onClick={()=>actions.endFocus()} className="btn btn-outline-light">结束 <kbd>Enter</kbd></button>
+        {tempo && <div className="practice-options focus-speed" role="group" aria-label="跟练速度">
+          <button aria-label="慢 2 BPM" disabled={tempo.bpm <= TEMPO_MIN} onClick={() => actions.setBpm(tempo.bpm - 2)}>−</button>
+          <output>{tempo.bpm} BPM</output>
+          <button aria-label="快 2 BPM" disabled={tempo.bpm >= TEMPO_MAX} onClick={() => actions.setBpm(tempo.bpm + 2)}>+</button>
+        </div>}
+        <button onClick={actions.play} data-focus-play className="btn btn-warning">{play === '暂停' ? '暂停' : '继续'} <kbd>空格</kbd></button>
+        <button onClick={actions.restart} className="btn btn-outline-light">重来</button>
+        {panel?.hasDemo && <button className="btn btn-outline-light" aria-pressed={panel.demoOn} onClick={actions.demo}>示范声{panel.demoOn ? '开' : '关'}</button>}
+        {micOn && <button className="btn btn-outline-light" onClick={actions.micToggle}>停止听音</button>}
+        <button onClick={actions.endFocus} className="btn btn-outline-light">结束跟练 <kbd>Esc</kbd></button>
       </div>
       {status==='声音未启动，请重试。' && <p role="alert">{status}</p>}
     </div>
@@ -343,8 +431,8 @@ export function PracticePanel() {
         <TimingMeter />
         <SectionBar />
         <EarStages />
-        <ControlGrid />
         <Console />
+        <ControlGrid />
         <div className="practice-feedback"><Review /><Ladder /></div>
       </section>
       <section id="study" className="study-flow" aria-label="必修课程正文" hidden>

@@ -12,7 +12,7 @@ main{min-height:calc(100dvh - 64px);display:grid;grid-template-columns:236px min
 .svg-score{text-align:center}.svg-score small{color:var(--muted)}.stage .svg-score svg{height:clamp(180px,32vh,310px);max-height:none;overflow:hidden}.svg-score+*{margin-top:0}#bars{max-height:85px;overflow:auto}
 .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.score-measure{min-width:0;border:1px solid var(--edge);border-radius:8px;padding:8px;background:var(--stage)}.score-measure.current-measure{border-color:var(--accent)}.score-measure small{font-size:12px;color:var(--muted)}.stage .score-measure svg{display:block;width:100%;height:clamp(75px,15vw,155px);max-height:none;overflow:hidden}.score-measure .playhead{visibility:hidden}
 .stage .score-measure svg{height:auto;max-height:220px}.score-lyrics{border-top:1px solid var(--edge);padding-top:6px;text-align:center;color:var(--text);font-size:clamp(13px,1.8vw,17px);line-height:1.5;overflow-wrap:anywhere}
-.score-position{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.score-position .ribbon{flex:1;height:8px}.stage.has-score{display:block;min-height:0;padding:0}.score-scroll{max-height:clamp(210px,50dvh,600px);overflow:auto;overscroll-behavior:contain}.stage .whole-score{max-height:none;width:100%;height:auto}.stage .whole-score .score-line-lyrics{fill:var(--text);font-family:system-ui,sans-serif}.score-click-target{fill:transparent;cursor:pointer}.score-highlight{fill:transparent;stroke:none}.selected-measure .score-highlight{fill:#e8b76515;stroke:#e8b76550}.current-measure .score-highlight,.score-hit:focus-visible .score-highlight{fill:#e8b76522;stroke:var(--accent);stroke-width:1.5}.stage .score-cursor{visibility:hidden;stroke:var(--accent);stroke-width:2;pointer-events:none}.score-playing .current-measure .score-cursor{visibility:visible}
+.score-position{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.score-position .ribbon{flex:1;height:8px}.stage.has-score{display:block;min-height:0;padding:0}.score-scroll{max-height:clamp(210px,50dvh,600px);overflow:auto;overscroll-behavior:contain}.stage .whole-score{max-height:none;width:100%;height:auto}.stage .whole-score .score-line-lyrics{fill:var(--text);font-family:system-ui,sans-serif}.score-click-target{fill:transparent;cursor:pointer}.score-highlight{fill:transparent;stroke:none}.selected-measure .score-highlight{fill:#e8b76515;stroke:#e8b76550}.current-measure .score-highlight{fill:#e8b76522;stroke:var(--accent);stroke-width:1.5}.stage .score-cursor{visibility:hidden;stroke:var(--accent);stroke-width:2;pointer-events:none}.score-playing .current-measure .score-cursor{visibility:visible}
 .stage .whole-score svg{width:auto;max-height:none;margin:0}
 .stage svg .finger-strike{fill:var(--accent)}.stage svg .finger-hold{fill:#2b5a49;stroke:#8bd3b1;stroke-width:2}.stage svg .finger-release{fill:var(--stage);stroke:#e28d81;stroke-width:2;stroke-dasharray:3 2}.stage svg .finger-number{fill:var(--text);font-weight:700}.finger-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;color:var(--muted);font-size:12px}.finger-legend span:nth-child(1){color:var(--accent)}.finger-legend span:nth-child(2){color:#8bd3b1}.finger-legend span:nth-child(3){color:#e28d81}
 .rhythm .rhythm-slot{position:relative;min-height:67px;padding:6px 0;display:grid;justify-items:center;align-content:start;gap:2px}.rhythm .rhythm-slot strong{font:800 clamp(21px,4vw,46px)/1 ui-monospace,monospace;color:var(--accent)}.rhythm .rhythm-slot strong.upstroke{color:#9ed3e5}.rhythm .empty-stroke strong{color:#777a7e}.rhythm .lit strong{color:#21190f!important}.stroke-label{font-size:11px;white-space:nowrap}.rhythm-slot small{font-size:11px}
@@ -220,7 +220,7 @@ header{--bar-height:64px;position:sticky;top:0;z-index:12;display:grid;grid-temp
 .score-paper .score-system image{filter:grayscale(1) invert(1) contrast(1.7)}
 .stage .score-paper .score-line-lyrics{fill:#333a42}
 .score-paper .selected-measure .score-highlight{fill:#1769cc12;stroke:#1769cc66}
-.score-paper .current-measure .score-highlight,.score-paper .score-hit:focus-visible .score-highlight{fill:#1769cc20;stroke:#1769cc}
+.score-paper .current-measure .score-highlight{fill:#1769cc20;stroke:#1769cc}
 .score-paper .score-hit.drag-measure .score-highlight{fill:#1769cc35;stroke:#1769cc}
 .stage .score-paper .score-cursor{stroke:#1058b1;stroke-width:2}
 .alpha-practice{width:min(96vw,1280px);max-width:none}
@@ -423,7 +423,7 @@ header{--bar-height:64px;position:sticky;top:0;z-index:12;display:grid;grid-temp
 .catalog-search-wrap{position:relative;flex:1 1 240px;display:flex;align-items:center}
 .catalog-search-wrap .search-icon{position:absolute;left:11px;color:var(--muted);pointer-events:none;display:flex;align-items:center}
 .catalog-search{width:100%;height:36px;padding:0 32px 0 34px;color:var(--text);background:var(--panel);border:1px solid var(--edge);border-radius:9px;font-size:13px;transition:border-color .15s}
-.catalog-search:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+
 .search-clear-btn{position:absolute;right:8px;background:none;border:0;color:var(--muted);font-size:16px;padding:0 4px;cursor:pointer;line-height:1}
 .search-clear-btn:hover{color:var(--text)}
 
@@ -1052,13 +1052,187 @@ header{--bar-height:64px;position:sticky;top:0;z-index:12;display:grid;grid-temp
 /* Guitar workspace menus */
 .studio-select,.whole-song{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;background:var(--stage);color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;font:500 13px system-ui;min-height:32px}
 .studio-select svg{color:var(--muted)}
-.studio-select:is(:focus-visible,:hover,[data-state=open]),.whole-song:hover{border-color:var(--accent);outline:none}
+.studio-select:is(:hover,[data-state=open]),.whole-song:hover{border-color:var(--accent);outline:none}
 .studio-options{z-index:1050;background:#222427;color:#f5f4f0;border:1px solid #424447;box-shadow:0 12px 35px #0007;border-radius:11px;min-width:max(134px,var(--radix-select-trigger-width));max-height:min(340px,var(--radix-select-content-available-height));padding:4px;overflow:hidden;-webkit-app-region:no-drag}
 .studio-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 11px;border-radius:7px;font:500 13px system-ui;cursor:pointer;user-select:none;outline:none}
-.studio-option[data-highlighted]{background:#ffffff12}
+.studio-option:not([data-disabled]):hover{background:#ffffff12}
 .studio-option[data-state=checked]{color:#efc273;background:#e8b76520}
 .studio-scroll{height:18px;display:grid;place-items:center;color:#ddd}
 .whole-song[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--stage);font-weight:700}
 .section-bar .section-pill.in-range:not(.current){background:#e8b76524;color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .section-bar:has(.whole-song[aria-pressed=true]) .section-now strong{color:var(--accent)}
 @container(max-width:560px){.studio>.section-bar{gap:4px}.section-bar #masterSection:disabled{display:none}}
+
+/* 同曲不同编配的选择与练习记录 */
+.song-group { width:100%; text-align:left; color:var(--text); font:inherit; cursor:pointer }
+.song-group > span { width:100% }
+.song-group .song-title-wrap { display:grid; gap:4px }
+.group-count { flex:none; color:var(--card-spine); font-size:12px }
+.group-versions { display:flex; gap:8px; flex-wrap:wrap }
+.group-version { flex:1; min-width:64px; display:grid; gap:6px; padding:10px; background:var(--stage); border-radius:8px; font-size:13px; color:var(--card-spine) }
+.group-version[data-kind="中级"] { --card-spine:#8ac6ff }
+.group-version[data-kind="困难"] { --card-spine:#f5ad85 }
+.group-version[data-kind="弹唱"],.group-version[data-kind="扫弦"] { --card-spine:#d6b0ee }
+.group-version small { color:var(--muted); font-variant-numeric:tabular-nums }
+.group-version .song-progress-fill { display:block; background:var(--card-spine) }
+.version-picker { width:min(1020px,calc(100vw - 36px)); padding:20px; background:var(--bg); border-radius:16px }
+.version-picker::backdrop { background:rgb(5 6 8 / 78%); backdrop-filter:blur(5px) }
+.version-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:18px; font-size:20px }
+.version-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr)); gap:12px }
+.version-list .song-card { min-width:0 }
+.version-list .song-skill-tag { white-space:normal }
+.song-catalog .catalog-head { height:auto; padding:0 0 14px; background:transparent }
+.version-list .song-card[data-kind="中级"] { --card-spine:#8ac6ff }
+.version-list .song-card[data-kind="困难"] { --card-spine:#f5ad85 }
+.version-list .song-card-main { flex:1 }
+.version-list .song-progress-box { margin-top:auto }
+
+.song-difficulty{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:11px}
+.song-difficulty strong{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+
+.song-controls{display:flex;align-items:center;gap:10px;flex:none;max-width:100%}
+#songVersion{color:var(--accent);font-weight:650}
+.studio-option[data-disabled]{opacity:.55;cursor:default}
+@container(max-width:740px){
+  .practice-title:has(.song-controls){flex-direction:column;align-items:start;gap:4px}
+  .practice-title:has(.song-controls) #title{max-width:100%}
+  .song-controls{gap:6px;flex-wrap:wrap}
+  #songVersion{min-height:25px;padding:2px 7px}
+}
+
+/* 全局取消焦点描边，键盘操作保留。 */
+:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Bootstrap 把键盘焦点也画成悬停。保留实际悬停、按压与选中状态。 */
+.btn:not(:hover, :active, .active, [aria-pressed="true"]):focus-visible {
+  color: var(--bs-btn-color);
+  background-color: var(--bs-btn-bg);
+  border-color: var(--bs-btn-border-color);
+}
+
+/* 和弦节奏 · 选歌练伴奏 */
+.chord-shelf{grid-column:1/-1;min-width:0;width:100%;container-type:inline-size;margin:10px 0}
+.chord-shelf-head,.chord-shelf-head>div,.chord-song-list button>span:first-child{display:flex;align-items:center;gap:6px}
+.chord-shelf-head{flex-wrap:wrap;gap:10px;font-size:14px}
+.chord-shelf small{font-size:12px;color:var(--muted);line-height:1.6}
+.chord-shelf button{border:1px solid var(--edge);border-radius:9px;padding:5px 14px;background:var(--panel);color:var(--text)}
+.chord-shelf button:hover,.chord-shelf button:focus-visible{border-color:var(--accent)}
+.chord-shelf button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.chord-song-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:9px 0 4px}
+.chord-song-list button{display:grid;gap:4px;min-width:0;padding:10px;text-align:left;align-content:start;font-size:12px}
+.chord-song-list button>span:first-child{justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.chord-song-list em{font:12px ui-monospace,monospace;color:var(--accent)}
+.chord-cycle,.chord-strokes{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.chord-strokes{color:var(--muted);word-spacing:2px}
+@container (max-width:930px){.chord-song-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:560px){.chord-song-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:310px){.chord-song-list{grid-template-columns:1fr}}
+
+/* 选歌与练习控制 */
+.chord-shelf{flex:none}
+.chord-shelf-head>div,.practice-options{display:flex;align-items:center;gap:3px;padding:3px;border-radius:10px;background:var(--bg)}
+.chord-shelf-head button,.practice-options button{min-height:34px;padding:5px 10px;border:1px solid transparent;border-radius:7px;background:none;color:var(--text);font-size:13px;white-space:nowrap}
+.chord-shelf .chord-link{font-size:13px;margin:4px 10px 2px 0;color:var(--accent)}
+.chord-song-list button{grid-template-rows:auto auto 1fr auto auto}
+.chord-song-list button>small{line-height:1.3}
+.chord-song-list .chord-cycle{font-size:13px;font-weight:600;line-height:1.45;padding:5px 0}
+.chord-song-list .chord-strokes{word-spacing:1px}
+.studio>.stage:has(.chord-practice),.studio>.stage:has(.free-song){flex-shrink:0;min-height:min-content;grid-template-columns:minmax(0,1fr)}
+.reference-links,.song-card-actions,.song-time{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reference-links{justify-content:center;margin-block:10px;font-size:14px}
+.song-time{color:var(--muted);font-size:13px;margin:4px 0}
+.song-time output{font:700 24px ui-monospace,monospace;color:var(--accent)}
+.song-card-actions a,.reference-links a{display:inline-flex;align-items:center;min-height:36px;color:var(--accent);text-decoration:none}
+.song-card-actions a{font-size:12px}
+.song-card-actions a:hover,.reference-links a:hover{text-decoration:underline}
+.song-card-actions .btn{margin-left:auto;min-height:36px}
+.free-song{grid-template-columns:minmax(0,1fr)}
+.free-song .free-meter{width:min(100%,320px)}
+.free-song .free-meter span{white-space:nowrap}
+.free-song .free-artist{font-size:14px}
+.practice-options{flex-wrap:wrap;max-width:100%}
+.practice-options span,.focus-speed output{padding-inline:8px;color:var(--muted);font-size:13px}
+.practice-options button:not(:disabled):hover{border-color:var(--accent)}
+.practice-options button[aria-pressed=true],.exercise-focus-transport .btn[aria-pressed=true],.alpha-tools [aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,var(--bg));color:var(--accent)}
+.practice-options button:disabled,.global-tempo .tempo-step:disabled{opacity:.42;cursor:default}
+.console .console-more{margin-left:0}
+.console .transport #micToggle[aria-pressed=true]{background:#d9644a24;color:#ff997e}
+#ladderDetails{flex-basis:100%;color:var(--muted);line-height:1.6}
+.practice-feedback .ladder-help{cursor:pointer;place-items:center;width:34px;height:34px;border-radius:50%}
+.practice-feedback .ladder{min-width:0;max-width:100%}
+.practice-title:has(.song-controls){flex-wrap:wrap;gap:4px 10px}
+.practice-title:has(.song-controls) #index{display:none}
+.exercise-focus-heading small{display:block;font-size:14px;color:var(--muted);padding-top:4px}
+.exercise-focus-transport{flex-wrap:wrap}
+.exercise-focus-transport>.btn,.focus-speed button{min-height:44px}
+.focus-speed{flex-wrap:nowrap;gap:2px;border:1px solid var(--edge)}
+.focus-speed button{width:44px;font-size:21px;line-height:1}
+.focus-speed output{color:var(--accent);font:bold 16px ui-monospace,monospace;min-width:86px;text-align:center}
+.alpha-tools label,.alpha-tools input,.alpha-tools select{min-width:0;max-width:100%}
+.alpha-tools label{flex-wrap:wrap}
+#visual .rhythm-slot.strong strong,#focusNotation .rhythm-slot.strong strong{transform:scale(1.08)}
+.song-catalog #songList{min-height:0;overflow:auto;overscroll-behavior:contain}
+.song-library-container{padding:14px 4px 16px;overflow:visible}
+.catalog-filters{top:0;gap:9px}
+.catalog-details{display:grid;gap:8px}
+.catalog-toggle{display:none}
+.catalog-search::-webkit-search-cancel-button{appearance:none}
+.catalog-search-wrap .search-clear-btn{right:2px;width:34px;height:34px;border-radius:8px}
+.filter-btn{min-height:31px;border-radius:8px}
+.song-card:has(.song-facts[hidden]) .song-skill-tag{max-width:none;white-space:normal;line-height:1.6;font-size:12px}
+@media(min-width:761px){
+  .studio:has(.chord-shelf)>.stage:not(.has-score) svg.chord-sheet{max-height:clamp(120px,20dvh,200px)}
+}
+@container(max-width:620px){
+  .console .transport{gap:5px}
+  .console .transport>.btn{min-height:40px;flex:1 0 auto}
+  .console .transport #play{width:auto;min-width:96px;flex-basis:38%}
+  .console .transport #songMode{flex:1 0 auto}
+  .console .transport #songMode button{flex:auto;min-height:34px}
+  .console .console-extra{gap:7px;justify-content:flex-start}
+  .console .practice-options{flex:1 0 100%;gap:2px}
+  .console .practice-options button{flex:auto;padding-inline:6px;min-height:38px}
+  .section-bar .section-pill{min-width:32px;height:36px}
+  .section-bar .section-nav{width:36px;height:36px}
+  #songVersion.practice-options{padding:2px}
+  #songVersion.practice-options button{padding:4px 7px}
+  .chord-shelf-head button{min-height:36px;padding:5px 8px}
+  .chord-shelf-head{gap:6px}
+  .chord-shelf-head>strong{flex-basis:100%}
+  .chord-song-list button{padding:9px}
+  .chord-song-list .chord-strokes{font-size:11px;word-spacing:0}
+  .studio>.stage:has(.free-song){flex:none;min-height:240px}
+  .free-song{padding:6px}
+  .free-song h3{font-size:20px}
+}
+@media(max-width:760px){
+  main:has(>.workspace-content){align-items:stretch}
+  main>.workspace-content{width:100%}
+  .workspace-menu #chordStudyMenu{display:grid;order:3;min-width:0;width:100%;padding:0 12px;max-height:235px;overflow:auto}
+  .workspace-menu #chordStudyMenu details{min-width:0}
+  .exercise-focus-transport{gap:6px}
+  .exercise-focus-transport kbd{display:none}
+  .exercise-focus-transport>.btn{font-size:14px;padding:6px 10px}
+  .exercise-focus-heading>span{white-space:nowrap}
+  .exercise-focus-layout{grid-template-columns:minmax(0,1fr);padding:14px 12px max(14px,env(safe-area-inset-bottom))}
+  .song-catalog .catalog-head{gap:6px;align-items:center;padding-bottom:10px}
+  .catalog-head #catalogSummary{font-size:11px}
+  .catalog-head .catalog-actions .btn{min-height:36px;font-size:13px;padding:5px 8px}
+  .catalog-filters{position:static;gap:6px;padding:8px}
+  .catalog-filter-rows,.catalog-filter-group,.catalog-details{gap:5px}
+  .catalog-filter-rows>.catalog-filter-group>.filter-label{display:none}
+  .catalog-search-row{flex-direction:row;gap:6px;flex-wrap:nowrap}
+  .catalog-search-row .catalog-search-wrap{flex:1 1 auto;min-width:0}
+  .catalog-search-wrap .catalog-search{min-width:0;font-size:16px}
+  .catalog-toggle{display:block;flex:none;min-height:36px;padding:4px 9px;font-size:13px}
+  .catalog-details:not(.expanded){display:none}
+  .catalog-status-bar{gap:4px;flex-wrap:wrap}
+  .filter-btn{min-height:35px;padding-inline:8px}
+  .catalog-filter-rows>.catalog-filter-group small{display:none}
+  .song-card .song-card-header,.song-group .song-card-header{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .song-card .song-card-actions .btn{font-size:14px;min-height:40px}
+  .song-library-container{padding:9px 1px 12px}
+}
